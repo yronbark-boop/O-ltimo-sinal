@@ -12,7 +12,7 @@ func _ready() -> void:
 
 func _build_cinematic_ui() -> void:
 	overlay = ColorRect.new()
-	overlay.color = Color(0.008, 0.012, 0.02, 1.0)
+	overlay.color = Color(0.008, 0.012, 0.02, 0.20)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(overlay)
 
@@ -57,12 +57,14 @@ func play(player_ref: CharacterBody3D) -> void:
 	subtitle.text = "HELENA\nNão deixe o sinal desaparecer."
 	await get_tree().create_timer(3.0).timeout
 	subtitle.text = ""
-	var fade_out := create_tween()
-	fade_out.tween_property(overlay, "color:a", 1.0, 0.0)
-	fade_out.tween_property(overlay, "color:a", 0.0, 1.6)
-	await fade_out.finished
+	var fade_to_black := create_tween()
+	fade_to_black.tween_property(overlay, "color:a", 1.0, 1.0)
+	await fade_to_black.finished
 	if is_instance_valid(dream_root):
 		dream_root.queue_free()
+	var fade_to_apartment := create_tween()
+	fade_to_apartment.tween_property(overlay, "color:a", 0.0, 1.6)
+	await fade_to_apartment.finished
 	active_player.global_position = Vector3(-4.0, 0.1, -2.5)
 	active_player.visible = true
 	active_player.set_physics_process(true)
