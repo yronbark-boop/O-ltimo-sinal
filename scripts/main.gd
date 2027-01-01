@@ -20,37 +20,116 @@ func _ready() -> void:
 	_build_interactables()
 
 func _build_environment() -> void:
+	# Apartment layout: bedroom on the left, living room on the right,
+	# kitchen at the back and a compact bathroom beside the bedroom.
 	var world_env := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.055, 0.065, 0.08)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.48, 0.53, 0.62)
-	env.ambient_light_energy = 0.55
+	env.ambient_light_color = Color(0.62, 0.59, 0.54)
+	env.ambient_light_energy = 0.72
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_env.environment = env
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-38, -28, 0)
-	sun.light_energy = 0.35
+	sun.rotation_degrees = Vector3(-42, -32, 0)
+	sun.light_color = Color(1.0, 0.86, 0.70)
+	sun.light_energy = 0.42
 	sun.shadow_enabled = true
 	add_child(sun)
 
-	_box("Floor", Vector3(0, -0.15, 0), Vector3(12, 0.3, 10), Color(0.22, 0.21, 0.20))
-	_box("BackLeftWall", Vector3(-4.1, 1.6, -5), Vector3(3.8, 3.2, 0.25), Color(0.30, 0.31, 0.33))
-	_box("BackRightWall", Vector3(4.1, 1.6, -5), Vector3(3.8, 3.2, 0.25), Color(0.30, 0.31, 0.33))
-	_box("LeftWall", Vector3(-6, 1.6, 0), Vector3(0.25, 3.2, 10), Color(0.27, 0.28, 0.30))
-	_box("RightWall", Vector3(6, 1.6, 0), Vector3(0.25, 3.2, 10), Color(0.27, 0.28, 0.30))
-	_box("FrontLeftWall", Vector3(-4.1, 1.6, 5), Vector3(3.8, 3.2, 0.25), Color(0.27, 0.28, 0.30))
-	_box("FrontRightWall", Vector3(4.1, 1.6, 5), Vector3(3.8, 3.2, 0.25), Color(0.27, 0.28, 0.30))
-	_box("Ceiling", Vector3(0, 3.25, 0), Vector3(12, 0.2, 10), Color(0.18, 0.19, 0.21))
+	# Main shell: 18 x 14 metres. The ceiling is intentionally omitted
+	# so the third-person camera can see the character indoors.
+	_box("Floor", Vector3(0, -0.16, 0), Vector3(18, 0.32, 14), Color(0.30, 0.27, 0.23))
+	_box("BackWallLeft", Vector3(-5.3, 1.65, -7), Vector3(7.4, 3.3, 0.25), Color(0.34, 0.34, 0.35))
+	_box("BackWallRight", Vector3(5.3, 1.65, -7), Vector3(7.4, 3.3, 0.25), Color(0.34, 0.34, 0.35))
+	_box("LeftWall", Vector3(-9, 1.65, 0), Vector3(0.25, 3.3, 14), Color(0.29, 0.30, 0.31))
+	_box("RightWall", Vector3(9, 1.65, 0), Vector3(0.25, 3.3, 14), Color(0.29, 0.30, 0.31))
+	_box("FrontWallLeft", Vector3(-5.3, 1.65, 7), Vector3(7.4, 3.3, 0.25), Color(0.29, 0.30, 0.31))
+	_box("FrontWallRight", Vector3(5.3, 1.65, 7), Vector3(7.4, 3.3, 0.25), Color(0.29, 0.30, 0.31))
 
-	# Simple furniture blockout: bedroom and living area.
-	_box("BedBase", Vector3(-3.8, 0.35, -2.8), Vector3(2.4, 0.45, 3.0), Color(0.20, 0.19, 0.18))
-	_box("Mattress", Vector3(-3.8, 0.62, -2.8), Vector3(2.3, 0.18, 2.9), Color(0.48, 0.47, 0.44))
-	_box("Wardrobe", Vector3(4.8, 1.1, -3.8), Vector3(1.2, 2.2, 1.4), Color(0.19, 0.16, 0.14))
-	_box("Sofa", Vector3(2.8, 0.55, 1.3), Vector3(2.8, 1.1, 1.1), Color(0.23, 0.25, 0.27))
-	_box("CoffeeTable", Vector3(2.5, 0.42, 3.0), Vector3(2.0, 0.12, 1.0), Color(0.22, 0.17, 0.13))
-	_box("KitchenCounter", Vector3(-3.8, 0.55, 2.5), Vector3(2.5, 1.1, 0.8), Color(0.24, 0.24, 0.25))
+	# Bedroom partition, with a wide opening toward the living room.
+	_box("BedroomPartitionBack", Vector3(-2.0, 1.55, -4.6), Vector3(0.18, 3.1, 4.8), Color(0.38, 0.36, 0.33))
+	_box("BedroomPartitionFront", Vector3(-2.0, 1.55, 4.8), Vector3(0.18, 3.1, 4.4), Color(0.38, 0.36, 0.33))
+	_box("BedroomDoorHeader", Vector3(-2.0, 2.75, 0.2), Vector3(0.18, 0.7, 2.0), Color(0.38, 0.36, 0.33))
+
+	# Bathroom enclosure and doorway.
+	_box("BathroomBack", Vector3(-6.8, 1.5, 1.0), Vector3(4.2, 3.0, 0.18), Color(0.62, 0.62, 0.58))
+	_box("BathroomSide", Vector3(-4.7, 1.5, 3.0), Vector3(0.18, 3.0, 4.0), Color(0.62, 0.62, 0.58))
+	_box("BathroomFrontLeft", Vector3(-8.8, 1.5, 5.0), Vector3(0.2, 3.0, 0.9), Color(0.62, 0.62, 0.58))
+	_box("BathroomFrontRight", Vector3(-6.2, 1.5, 5.0), Vector3(1.4, 3.0, 0.9), Color(0.62, 0.62, 0.58))
+
+	# Bedroom: bed, headboard, pillows, nightstands and wardrobe.
+	_box("BedroomRug", Vector3(-5.7, 0.025, -2.3), Vector3(5.0, 0.05, 5.4), Color(0.34, 0.29, 0.26))
+	_box("BedBase", Vector3(-6.1, 0.34, -2.4), Vector3(2.8, 0.48, 3.6), Color(0.16, 0.13, 0.12))
+	_box("Mattress", Vector3(-6.1, 0.63, -2.4), Vector3(2.72, 0.20, 3.5), Color(0.70, 0.67, 0.61))
+	_box("Headboard", Vector3(-6.1, 1.05, -4.18), Vector3(2.9, 1.0, 0.18), Color(0.22, 0.17, 0.14))
+	_box("PillowLeft", Vector3(-6.85, 0.80, -3.75), Vector3(1.0, 0.18, 0.62), Color(0.82, 0.79, 0.72))
+	_box("PillowRight", Vector3(-5.35, 0.80, -3.75), Vector3(1.0, 0.18, 0.62), Color(0.82, 0.79, 0.72))
+	_box("Nightstand", Vector3(-8.0, 0.48, -4.0), Vector3(0.8, 0.9, 0.8), Color(0.24, 0.18, 0.14))
+	_box("NightstandTop", Vector3(-8.0, 0.95, -4.0), Vector3(0.86, 0.08, 0.86), Color(0.34, 0.25, 0.18))
+	_box("Wardrobe", Vector3(-3.25, 1.25, -4.7), Vector3(1.4, 2.5, 2.0), Color(0.20, 0.16, 0.13))
+	_box("WardrobeHandleA", Vector3(-3.98, 1.25, -3.9), Vector3(0.04, 0.42, 0.05), Color(0.72, 0.61, 0.39))
+	_box("WardrobeHandleB", Vector3(-3.98, 1.25, -4.5), Vector3(0.04, 0.42, 0.05), Color(0.72, 0.61, 0.39))
+
+	# Living room: rug, sofa, cushions, coffee table and TV unit.
+	_box("LivingRug", Vector3(3.7, 0.025, 2.2), Vector3(6.2, 0.05, 5.0), Color(0.38, 0.34, 0.29))
+	_box("SofaBase", Vector3(5.3, 0.48, 1.2), Vector3(3.2, 0.72, 1.25), Color(0.20, 0.23, 0.25))
+	_box("SofaBack", Vector3(5.3, 1.05, 0.62), Vector3(3.2, 1.0, 0.28), Color(0.17, 0.20, 0.22))
+	_box("SofaArmLeft", Vector3(3.72, 0.78, 1.2), Vector3(0.28, 0.72, 1.25), Color(0.17, 0.20, 0.22))
+	_box("SofaArmRight", Vector3(6.88, 0.78, 1.2), Vector3(0.28, 0.72, 1.25), Color(0.17, 0.20, 0.22))
+	_box("SofaCushionA", Vector3(4.55, 0.88, 1.08), Vector3(0.9, 0.18, 0.9), Color(0.48, 0.39, 0.31))
+	_box("SofaCushionB", Vector3(5.65, 0.88, 1.08), Vector3(0.9, 0.18, 0.9), Color(0.36, 0.39, 0.40))
+	_box("CoffeeTableTop", Vector3(4.8, 0.55, 3.25), Vector3(2.4, 0.14, 1.2), Color(0.25, 0.18, 0.13))
+	_box("CoffeeTableLegA", Vector3(3.85, 0.27, 2.85), Vector3(0.12, 0.55, 0.12), Color(0.12, 0.10, 0.09))
+	_box("CoffeeTableLegB", Vector3(5.75, 0.27, 2.85), Vector3(0.12, 0.55, 0.12), Color(0.12, 0.10, 0.09))
+	_box("CoffeeTableLegC", Vector3(3.85, 0.27, 3.65), Vector3(0.12, 0.55, 0.12), Color(0.12, 0.10, 0.09))
+	_box("CoffeeTableLegD", Vector3(5.75, 0.27, 3.65), Vector3(0.12, 0.55, 0.12), Color(0.12, 0.10, 0.09))
+	_box("TVStand", Vector3(5.2, 0.48, 5.9), Vector3(3.2, 0.9, 0.55), Color(0.20, 0.16, 0.13))
+	_box("Television", Vector3(5.2, 1.45, 5.88), Vector3(2.5, 1.45, 0.12), Color(0.025, 0.03, 0.035))
+
+	# Kitchen at the rear-right, with cabinets, worktop, sink and fridge.
+	_box("KitchenLowerCabinets", Vector3(4.7, 0.48, -5.8), Vector3(5.8, 0.95, 1.0), Color(0.25, 0.20, 0.16))
+	_box("KitchenCountertop", Vector3(4.7, 1.02, -5.8), Vector3(5.95, 0.14, 1.08), Color(0.55, 0.53, 0.48))
+	_box("KitchenUpperCabinets", Vector3(4.7, 2.35, -6.65), Vector3(5.8, 1.25, 0.45), Color(0.22, 0.18, 0.15))
+	_box("Fridge", Vector3(7.7, 1.25, -4.45), Vector3(1.1, 2.5, 1.0), Color(0.62, 0.64, 0.65))
+	_box("FridgeHandle", Vector3(7.2, 1.3, -3.92), Vector3(0.05, 0.65, 0.06), Color(0.24, 0.25, 0.26))
+	_box("DiningTable", Vector3(2.5, 0.78, -2.0), Vector3(2.1, 0.14, 1.2), Color(0.30, 0.22, 0.16))
+	_box("DiningLegA", Vector3(1.65, 0.39, -2.4), Vector3(0.12, 0.78, 0.12), Color(0.16, 0.12, 0.09))
+	_box("DiningLegB", Vector3(3.35, 0.39, -2.4), Vector3(0.12, 0.78, 0.12), Color(0.16, 0.12, 0.09))
+	_box("DiningLegC", Vector3(1.65, 0.39, -1.6), Vector3(0.12, 0.78, 0.12), Color(0.16, 0.12, 0.09))
+	_box("DiningLegD", Vector3(3.35, 0.39, -1.6), Vector3(0.12, 0.78, 0.12), Color(0.16, 0.12, 0.09))
+
+	# Bathroom fixtures.
+	_box("BathroomFloor", Vector3(-6.8, 0.025, 3.0), Vector3(4.0, 0.05, 3.8), Color(0.48, 0.49, 0.47))
+	_box("BathroomVanity", Vector3(-8.0, 0.48, 2.2), Vector3(1.0, 0.95, 0.65), Color(0.76, 0.75, 0.69))
+	_box("BathroomSink", Vector3(-8.0, 1.0, 2.2), Vector3(1.05, 0.12, 0.7), Color(0.88, 0.87, 0.81))
+	_box("BathroomMirror", Vector3(-8.0, 1.85, 1.12), Vector3(1.1, 1.2, 0.06), Color(0.35, 0.43, 0.46))
+	_box("ShowerBase", Vector3(-5.8, 0.12, 4.0), Vector3(1.7, 0.18, 1.5), Color(0.75, 0.75, 0.70))
+	_box("ToiletBase", Vector3(-7.0, 0.35, 4.0), Vector3(0.7, 0.7, 1.0), Color(0.82, 0.81, 0.76))
+
+	# Window frames and dark glass panels.
+	_box("BedroomWindowFrame", Vector3(-6.1, 1.95, -6.82), Vector3(3.0, 1.55, 0.12), Color(0.16, 0.17, 0.18))
+	_box("BedroomWindowGlass", Vector3(-6.1, 1.95, -6.74), Vector3(2.75, 1.3, 0.04), Color(0.12, 0.19, 0.24))
+	_box("LivingWindowFrame", Vector3(5.2, 2.0, 6.82), Vector3(3.2, 1.65, 0.12), Color(0.16, 0.17, 0.18))
+	_box("LivingWindowGlass", Vector3(5.2, 2.0, 6.74), Vector3(2.95, 1.4, 0.04), Color(0.12, 0.19, 0.24))
+
+	# Warm practical lights to give the apartment a lived-in atmosphere.
+	_add_room_light(Vector3(-5.8, 2.85, -1.8), Color(1.0, 0.78, 0.55), 1.25, 7.0)
+	_add_room_light(Vector3(4.8, 2.85, 2.0), Color(1.0, 0.83, 0.66), 1.35, 8.0)
+	_add_room_light(Vector3(4.5, 2.75, -5.0), Color(1.0, 0.82, 0.62), 0.9, 5.5)
+	_add_room_light(Vector3(-6.8, 2.65, 3.0), Color(0.72, 0.82, 1.0), 0.65, 4.0)
+
+func _add_room_light(pos: Vector3, tint: Color, energy: float, range_value: float) -> void:
+	var light := OmniLight3D.new()
+	light.position = pos
+	light.light_color = tint
+	light.light_energy = energy
+	light.omni_range = range_value
+	light.shadow_enabled = true
+	add_child(light)
 
 func _box(node_name: String, pos: Vector3, size: Vector3, color: Color) -> StaticBody3D:
 	var body := StaticBody3D.new()
@@ -62,7 +141,7 @@ func _box(node_name: String, pos: Vector3, size: Vector3, color: Color) -> Stati
 	mesh.mesh = box
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
-	mat.roughness = 0.92
+	mat.roughness = 0.88
 	mesh.material_override = mat
 	body.add_child(mesh)
 	var collision := CollisionShape3D.new()
@@ -100,14 +179,13 @@ func _build_interface() -> void:
 	title.add_theme_font_size_override("font_size", 19)
 	column.add_child(title)
 	status_label = Label.new()
-	status_label.text = "Encontre as chaves."
+	status_label.text = "Explore o apartamento."
 	column.add_child(status_label)
 	prompt_label = Label.new()
-	prompt_label.position = Vector2(0, 0)
 	prompt_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	prompt_label.offset_left = -220
+	prompt_label.offset_left = -250
 	prompt_label.offset_top = -90
-	prompt_label.offset_right = 220
+	prompt_label.offset_right = 250
 	prompt_label.offset_bottom = -55
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt_label.add_theme_font_size_override("font_size", 22)
@@ -115,7 +193,7 @@ func _build_interface() -> void:
 
 func _panel_style() -> StyleBox:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.035, 0.05, 0.82)
+	style.bg_color = Color(0.025, 0.035, 0.05, 0.86)
 	style.set_corner_radius_all(8)
 	style.content_margin_left = 14
 	style.content_margin_right = 14
@@ -126,7 +204,7 @@ func _panel_style() -> StyleBox:
 func _build_interactables() -> void:
 	key_area = Area3D.new()
 	key_area.name = "Keys"
-	key_area.position = Vector3(-3.7, 0.85, -0.6)
+	key_area.position = Vector3(-6.1, 0.95, -1.0)
 	var key_mesh := MeshInstance3D.new()
 	var key_shape := SphereMesh.new()
 	key_shape.radius = 0.13
@@ -147,7 +225,7 @@ func _build_interactables() -> void:
 	add_child(key_area)
 
 	door_pivot = Node3D.new()
-	door_pivot.position = Vector3(-0.85, 0, -4.85)
+	door_pivot.position = Vector3(-0.85, 0, -6.85)
 	add_child(door_pivot)
 	var door := _box("ExitDoor", Vector3.ZERO, Vector3(1.7, 2.8, 0.16), Color(0.16, 0.13, 0.11))
 	door.reparent(door_pivot)
@@ -162,7 +240,7 @@ func _on_key_exited(body: Node3D) -> void:
 		near_key = false
 
 func _process(_delta: float) -> void:
-	near_door = player.global_position.distance_to(Vector3(0, 0, -4.85)) < 2.0
+	near_door = player.global_position.distance_to(Vector3(0, 0, -6.85)) < 2.0
 	if key_found:
 		status_label.text = "Chaves encontradas. Vá até a porta."
 	else:
