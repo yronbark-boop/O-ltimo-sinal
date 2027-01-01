@@ -36,7 +36,8 @@ func _build_environment() -> void:
 	add_child(sun)
 
 	_box("Floor", Vector3(0, -0.15, 0), Vector3(12, 0.3, 10), Color(0.22, 0.21, 0.20))
-	_box("BackWall", Vector3(0, 1.6, -5), Vector3(12, 3.2, 0.25), Color(0.30, 0.31, 0.33))
+	_box("BackLeftWall", Vector3(-4.1, 1.6, -5), Vector3(3.8, 3.2, 0.25), Color(0.30, 0.31, 0.33))
+	_box("BackRightWall", Vector3(4.1, 1.6, -5), Vector3(3.8, 3.2, 0.25), Color(0.30, 0.31, 0.33))
 	_box("LeftWall", Vector3(-6, 1.6, 0), Vector3(0.25, 3.2, 10), Color(0.27, 0.28, 0.30))
 	_box("RightWall", Vector3(6, 1.6, 0), Vector3(0.25, 3.2, 10), Color(0.27, 0.28, 0.30))
 	_box("FrontLeftWall", Vector3(-4.1, 1.6, 5), Vector3(3.8, 3.2, 0.25), Color(0.27, 0.28, 0.30))
@@ -146,10 +147,10 @@ func _build_interactables() -> void:
 	add_child(key_area)
 
 	door_pivot = Node3D.new()
-	door_pivot.position = Vector3(0, 0, 4.85)
+	door_pivot.position = Vector3(-0.85, 0, -4.85)
 	var door := _box("ExitDoor", Vector3.ZERO, Vector3(1.7, 2.8, 0.16), Color(0.16, 0.13, 0.11))
 	door.reparent(door_pivot)
-	door.position = Vector3(0, 1.4, 0)
+	door.position = Vector3(0.85, 1.4, 0)
 	add_child(door_pivot)
 
 func _on_key_entered(body: Node3D) -> void:
@@ -161,7 +162,7 @@ func _on_key_exited(body: Node3D) -> void:
 		near_key = false
 
 func _process(_delta: float) -> void:
-	near_door = player.global_position.distance_to(Vector3(0, 0, 4.85)) < 2.0
+	near_door = player.global_position.distance_to(Vector3(0, 0, -4.85)) < 2.0
 	if key_found:
 		status_label.text = "Chaves encontradas. Vá até a porta."
 	else:
