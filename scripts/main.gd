@@ -18,6 +18,7 @@ func _ready() -> void:
 	_build_player()
 	_build_interface()
 	_build_interactables()
+	_start_opening_sequence()
 
 func _build_environment() -> void:
 	# Apartment layout: bedroom on the left, living room on the right,
@@ -418,3 +419,11 @@ func _build_presentation_details() -> void:
 	# Warm accent lighting gives the practical fixtures a visual purpose.
 	_add_room_light(Vector3(-8.0, 1.55, -4.0), Color(1.0, 0.68, 0.38), 0.28, 2.2)
 	_add_room_light(Vector3(4.8, 2.9, 2.0), Color(1.0, 0.79, 0.58), 0.35, 3.0)
+
+
+func _start_opening_sequence() -> void:
+	var opening := CanvasLayer.new()
+	opening.name = "OpeningSequence"
+	opening.set_script(load("res://scripts/opening_sequence.gd"))
+	add_child(opening)
+	opening.play(player)
