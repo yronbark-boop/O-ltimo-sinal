@@ -28,9 +28,16 @@ func _add_direction_button(parent: Control, label: String, offset: Vector2, butt
 	button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	button.position = offset
 	button.add_theme_font_size_override("font_size", 25)
-	button.button_down.connect(func(): move_vector = vector)
-	button.button_up.connect(func(): if move_vector == vector: move_vector = Vector2.ZERO)
+	button.button_down.connect(_on_direction_down.bind(vector))
+	button.button_up.connect(_on_direction_up.bind(vector))
 	parent.add_child(button)
+
+func _on_direction_down(vector: Vector2) -> void:
+	move_vector = vector
+
+func _on_direction_up(vector: Vector2) -> void:
+	if move_vector == vector:
+		move_vector = Vector2.ZERO
 
 func get_move_vector() -> Vector2:
 	return move_vector
