@@ -148,10 +148,10 @@ func _build_interactables() -> void:
 
 	door_pivot = Node3D.new()
 	door_pivot.position = Vector3(-0.85, 0, -4.85)
+	add_child(door_pivot)
 	var door := _box("ExitDoor", Vector3.ZERO, Vector3(1.7, 2.8, 0.16), Color(0.16, 0.13, 0.11))
 	door.reparent(door_pivot)
 	door.position = Vector3(0.85, 1.4, 0)
-	add_child(door_pivot)
 
 func _on_key_entered(body: Node3D) -> void:
 	if body == player:
