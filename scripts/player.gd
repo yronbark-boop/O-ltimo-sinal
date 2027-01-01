@@ -8,6 +8,7 @@ var camera: Camera3D
 var interact_area: Area3D
 
 func _ready() -> void:
+	_ensure_input_actions()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.34
 	capsule.height = 1.75
@@ -82,3 +83,18 @@ func _on_target_entered(body: Node3D) -> void:
 func _on_target_exited(body: Node3D) -> void:
 	if body.name == "ExitDoor":
 		get_tree().current_scene.set_near_door(false)
+
+func _ensure_input_actions() -> void:
+	var actions := {
+		"move_left": KEY_A,
+		"move_right": KEY_D,
+		"move_forward": KEY_W,
+		"move_back": KEY_S
+	}
+	for action_name in actions:
+		if not InputMap.has_action(action_name):
+			InputMap.add_action(action_name)
+		if InputMap.action_get_events(action_name).is_empty():
+			var key_event := InputEventKey.new()
+			key_event.physical_keycode = actions[action_name]
+			InputMap.action_add_event(action_name, key_event)
