@@ -349,6 +349,9 @@ func _visual_box(node_name: String, pos: Vector3, size: Vector3, color: Color) -
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.roughness = 0.82
+	if color.a < 0.99:
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh_instance.material_override = material
 	add_child(mesh_instance)
 	return mesh_instance
