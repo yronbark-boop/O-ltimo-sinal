@@ -29,13 +29,16 @@ func _ready() -> void:
 	add_child(body_mesh)
 
 	camera_pivot = Node3D.new()
+	camera_pivot.name = "CameraPivot"
 	camera_pivot.position = Vector3(0, 1.55, 0)
 	add_child(camera_pivot)
 	var spring := SpringArm3D.new()
+	spring.name = "SpringArm3D"
 	spring.spring_length = 4.2
 	spring.margin = 0.2
 	camera_pivot.add_child(spring)
 	camera = Camera3D.new()
+	camera.name = "Camera3D"
 	camera.position = Vector3(0, 0, 0)
 	spring.add_child(camera)
 	camera.current = true
