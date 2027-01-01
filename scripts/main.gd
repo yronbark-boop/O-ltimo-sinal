@@ -30,13 +30,22 @@ func _build_environment() -> void:
 	env.ambient_light_color = Color(0.62, 0.59, 0.54)
 	env.ambient_light_energy = 0.72
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ssao_enabled = true
+	env.ssao_radius = 1.6
+	env.ssao_intensity = 1.15
+	env.ssao_power = 1.35
+	env.adjustment_enabled = true
+	env.adjustment_brightness = 1.04
+	env.adjustment_contrast = 1.08
+	env.adjustment_saturation = 0.88
 	world_env.environment = env
 	add_child(world_env)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42, -32, 0)
 	sun.light_color = Color(1.0, 0.86, 0.70)
-	sun.light_energy = 0.42
+	sun.light_energy = 0.32
+	sun.directional_shadow_max_distance = 35.0
 	sun.shadow_enabled = true
 	add_child(sun)
 
@@ -126,6 +135,7 @@ func _build_environment() -> void:
 	_add_room_light(Vector3(-6.8, 2.65, 3.0), Color(0.72, 0.82, 1.0), 0.65, 4.0)
 
 	_build_visual_details()
+	_build_presentation_details()
 
 	# Safe exterior landing and short walkway beyond the exit door.
 	# This prevents the player from stepping into empty space after leaving.
@@ -154,7 +164,9 @@ func _box(node_name: String, pos: Vector3, size: Vector3, color: Color) -> Stati
 	mesh.mesh = box
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
-	mat.roughness = 0.88
+	mat.roughness = 0.78
+	mat.metallic = 0.04
+	mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 	mesh.material_override = mat
 	body.add_child(mesh)
 	var collision := CollisionShape3D.new()
@@ -340,3 +352,69 @@ func _visual_box(node_name: String, pos: Vector3, size: Vector3, color: Color) -
 	add_child(mesh_instance)
 	return mesh_instance
 
+
+
+func _build_presentation_details() -> void:
+	# Additional architectural dressing: layered curtains, ceiling coves,
+	# floor transitions and small practical fixtures. All pieces remain lightweight.
+	var dark_trim := Color(0.12, 0.11, 0.10)
+	var oak := Color(0.27, 0.18, 0.13)
+	var warm_white := Color(0.78, 0.73, 0.64)
+	var tile := Color(0.39, 0.41, 0.40)
+	var brass := Color(0.53, 0.40, 0.22)
+
+	# Bedroom curtains and window sill.
+	_visual_box("BedroomCurtainLeft", Vector3(-7.18, 1.95, -6.56), Vector3(0.72, 1.75, 0.12), Color(0.19, 0.20, 0.21))
+	_visual_box("BedroomCurtainRight", Vector3(-5.02, 1.95, -6.56), Vector3(0.72, 1.75, 0.12), Color(0.19, 0.20, 0.21))
+	_visual_box("BedroomWindowSill", Vector3(-6.1, 1.12, -6.68), Vector3(3.2, 0.12, 0.28), warm_white)
+
+	# Living room curtains, skirting and ceiling light fixture.
+	_visual_box("LivingCurtainLeft", Vector3(3.72, 2.0, 6.55), Vector3(0.58, 1.8, 0.12), Color(0.22, 0.22, 0.23))
+	_visual_box("LivingCurtainRight", Vector3(6.68, 2.0, 6.55), Vector3(0.58, 1.8, 0.12), Color(0.22, 0.22, 0.23))
+	_visual_box("LivingWindowSill", Vector3(5.2, 1.12, 6.68), Vector3(3.35, 0.12, 0.28), warm_white)
+	_visual_box("LivingCeilingFixture", Vector3(4.8, 3.12, 2.0), Vector3(1.05, 0.08, 0.48), dark_trim)
+	_visual_box("LivingCeilingDiffuser", Vector3(4.8, 3.06, 2.0), Vector3(0.82, 0.035, 0.30), warm_white)
+
+	# Bedroom ceiling fixture and bedside wall detail.
+	_visual_box("BedroomCeilingFixture", Vector3(-5.8, 3.12, -1.8), Vector3(0.9, 0.08, 0.42), dark_trim)
+	_visual_box("BedroomCeilingDiffuser", Vector3(-5.8, 3.06, -1.8), Vector3(0.68, 0.035, 0.24), warm_white)
+	_visual_box("BedsideDrawerFront", Vector3(-7.57, 0.53, -3.58), Vector3(0.06, 0.30, 0.48), oak)
+	_visual_box("BedsideDrawerHandle", Vector3(-7.52, 0.55, -3.58), Vector3(0.035, 0.045, 0.14), brass)
+
+	# Kitchen: tiled backsplash grid, cabinet pulls and appliances.
+	for i in range(8):
+		var x := 2.15 + float(i) * 0.72
+		_visual_box("BacksplashVertical_%02d" % i, Vector3(x, 1.48, -6.435), Vector3(0.018, 0.70, 0.012), Color(0.48, 0.48, 0.45))
+	for i in range(2):
+		var z := 1.0 + float(i) * 0.46
+		_visual_box("LowerCabinetPull_%02d" % i, Vector3(3.0 + float(i) * 1.8, 0.66, -5.255), Vector3(0.32, 0.035, 0.035), brass)
+	_visual_box("OvenFront", Vector3(3.2, 0.48, -5.26), Vector3(0.92, 0.58, 0.035), dark_trim)
+	_visual_box("OvenGlass", Vector3(3.2, 0.48, -5.235), Vector3(0.70, 0.34, 0.018), Color(0.035, 0.045, 0.05))
+	_visual_box("KitchenExtractor", Vector3(3.2, 2.05, -6.18), Vector3(1.25, 0.18, 0.48), Color(0.26, 0.27, 0.28))
+	_visual_box("FridgeFreezerSeam", Vector3(7.7, 1.25, -3.935), Vector3(1.02, 0.025, 0.025), Color(0.35, 0.37, 0.38))
+
+	# Dining chairs: simple but readable silhouettes with wooden frames.
+	for i in range(2):
+		var x := 1.55 + float(i) * 1.9
+		_visual_box("DiningChairSeat_%02d" % i, Vector3(x, 0.52, -0.95), Vector3(0.72, 0.12, 0.72), oak)
+		_visual_box("DiningChairBack_%02d" % i, Vector3(x, 0.98, -0.62), Vector3(0.72, 0.85, 0.12), oak)
+		_visual_box("DiningChairLegA_%02d" % i, Vector3(x - 0.26, 0.25, -1.18), Vector3(0.08, 0.5, 0.08), dark_trim)
+		_visual_box("DiningChairLegB_%02d" % i, Vector3(x + 0.26, 0.25, -1.18), Vector3(0.08, 0.5, 0.08), dark_trim)
+
+	# Bathroom tile lines, towel rail and shower hardware.
+	for i in range(5):
+		var x := -8.35 + float(i) * 0.78
+		_visual_box("BathroomTileJoint_%02d" % i, Vector3(x, 1.5, 1.095), Vector3(0.018, 2.8, 0.018), tile)
+	_visual_box("BathroomTowelRail", Vector3(-5.0, 2.08, 2.08), Vector3(0.62, 0.045, 0.06), brass)
+	_visual_box("ShowerGlass", Vector3(-5.0, 1.45, 4.0), Vector3(0.045, 2.55, 1.48), Color(0.42, 0.52, 0.55, 0.24))
+	_visual_box("ShowerGlassFrame", Vector3(-5.02, 1.45, 4.0), Vector3(0.07, 2.65, 1.58), dark_trim)
+
+	# Wall art and a small entry console add lived-in scale to the hall.
+	_visual_box("HallConsole", Vector3(1.0, 0.48, 5.95), Vector3(1.55, 0.82, 0.42), oak)
+	_visual_box("HallConsoleTop", Vector3(1.0, 0.92, 5.95), Vector3(1.62, 0.08, 0.48), warm_white)
+	_visual_box("HallArtworkFrame", Vector3(1.0, 1.95, 6.78), Vector3(0.92, 1.15, 0.08), dark_trim)
+	_visual_box("HallArtwork", Vector3(1.0, 1.95, 6.73), Vector3(0.76, 0.98, 0.025), Color(0.25, 0.29, 0.30))
+
+	# Warm accent lighting gives the practical fixtures a visual purpose.
+	_add_room_light(Vector3(-8.0, 1.55, -4.0), Color(1.0, 0.68, 0.38), 0.28, 2.2)
+	_add_room_light(Vector3(4.8, 2.9, 2.0), Color(1.0, 0.79, 0.58), 0.35, 3.0)
