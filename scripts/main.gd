@@ -411,7 +411,26 @@ func _build_presentation_details() -> void:
 		_visual_box("BathroomTileJoint_%02d" % i, Vector3(x, 1.5, 1.095), Vector3(0.018, 2.8, 0.018), tile)
 	_visual_box("BathroomTowelRail", Vector3(-5.0, 2.08, 2.08), Vector3(0.62, 0.045, 0.06), brass)
 	_visual_box("ShowerGlass", Vector3(-5.0, 1.45, 4.0), Vector3(0.045, 2.55, 1.48), Color(0.42, 0.52, 0.55, 0.24))
-	_visual_box("ShowerGlassFrame", Vector3(-5.02, 1.45, 4.0), Vector3(0.07, 2.65, 1.58), dark_trim)
+	_visual_box("ShowerGlassTopRail", Vector3(-5.02, 2.76, 4.0), Vector3(0.07, 0.06, 1.58), dark_trim)
+	_visual_box("ShowerGlassFrontRail", Vector3(-5.02, 1.45, 4.78), Vector3(0.07, 2.65, 0.06), dark_trim)
+	_visual_box("ShowerGlassBackRail", Vector3(-5.02, 1.45, 3.22), Vector3(0.07, 2.65, 0.06), dark_trim)
+
+	# Fine floor seams create a subtle wood-plank rhythm without expensive textures.
+	for i in range(35):
+		var x := -8.5 + float(i) * 0.5
+		_visual_box("FloorPlankSeam_%02d" % i, Vector3(x, 0.012, 0.0), Vector3(0.012, 0.012, 13.8), Color(0.18, 0.15, 0.13))
+	for i in range(12):
+		var z := -6.0 + float(i) * 1.1
+		_visual_box("FloorBoardJoint_%02d" % i, Vector3(-5.5, 0.013, z), Vector3(6.6, 0.012, 0.012), Color(0.21, 0.17, 0.14))
+		_visual_box("FloorBoardJointLiving_%02d" % i, Vector3(5.5, 0.013, z), Vector3(6.6, 0.012, 0.012), Color(0.21, 0.17, 0.14))
+
+	# Bathroom tile grid is separate from the apartment's wood flooring.
+	for i in range(6):
+		var x := -8.45 + float(i) * 0.66
+		_visual_box("BathroomFloorTileX_%02d" % i, Vector3(x, 0.058, 3.0), Vector3(0.018, 0.012, 3.65), Color(0.32, 0.34, 0.34))
+	for i in range(6):
+		var z := 1.2 + float(i) * 0.68
+		_visual_box("BathroomFloorTileZ_%02d" % i, Vector3(-6.8, 0.059, z), Vector3(3.85, 0.012, 0.018), Color(0.32, 0.34, 0.34))
 
 	# Wall art and a small entry console add lived-in scale to the hall.
 	_visual_box("HallConsole", Vector3(1.0, 0.48, 5.95), Vector3(1.55, 0.82, 0.42), oak)
