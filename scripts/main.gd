@@ -55,11 +55,13 @@ func _build_environment() -> void:
 	_box("BedroomPartitionFront", Vector3(-2.0, 1.55, 4.8), Vector3(0.18, 3.1, 4.4), Color(0.38, 0.36, 0.33))
 	_box("BedroomDoorHeader", Vector3(-2.0, 2.75, 0.2), Vector3(0.18, 0.7, 2.0), Color(0.38, 0.36, 0.33))
 
-	# Bathroom enclosure and doorway.
+	# Fully enclosed bathroom. Its only entrance is the opening in the front wall.
+	# The missing left wall in the previous blockout made the bathroom spill into the bedroom.
 	_box("BathroomBack", Vector3(-6.8, 1.5, 1.0), Vector3(4.2, 3.0, 0.18), Color(0.62, 0.62, 0.58))
-	_box("BathroomSide", Vector3(-4.7, 1.5, 3.0), Vector3(0.18, 3.0, 4.0), Color(0.62, 0.62, 0.58))
-	_box("BathroomFrontLeft", Vector3(-8.8, 1.5, 5.0), Vector3(0.2, 3.0, 0.9), Color(0.62, 0.62, 0.58))
-	_box("BathroomFrontRight", Vector3(-6.2, 1.5, 5.0), Vector3(1.4, 3.0, 0.9), Color(0.62, 0.62, 0.58))
+	_box("BathroomSideRight", Vector3(-4.7, 1.5, 3.0), Vector3(0.18, 3.0, 4.0), Color(0.62, 0.62, 0.58))
+	_box("BathroomSideLeft", Vector3(-8.9, 1.5, 3.0), Vector3(0.18, 3.0, 4.0), Color(0.62, 0.62, 0.58))
+	_box("BathroomFrontLeft", Vector3(-8.0, 1.5, 5.0), Vector3(1.8, 3.0, 0.18), Color(0.62, 0.62, 0.58))
+	_box("BathroomFrontRight", Vector3(-5.6, 1.5, 5.0), Vector3(1.8, 3.0, 0.18), Color(0.62, 0.62, 0.58))
 
 	# Bedroom: bed, headboard, pillows, nightstands and wardrobe.
 	_box("BedroomRug", Vector3(-5.7, 0.025, -2.3), Vector3(5.0, 0.05, 5.4), Color(0.34, 0.29, 0.26))
@@ -70,9 +72,10 @@ func _build_environment() -> void:
 	_box("PillowRight", Vector3(-5.35, 0.80, -3.75), Vector3(1.0, 0.18, 0.62), Color(0.82, 0.79, 0.72))
 	_box("Nightstand", Vector3(-8.0, 0.48, -4.0), Vector3(0.8, 0.9, 0.8), Color(0.24, 0.18, 0.14))
 	_box("NightstandTop", Vector3(-8.0, 0.95, -4.0), Vector3(0.86, 0.08, 0.86), Color(0.34, 0.25, 0.18))
-	_box("Wardrobe", Vector3(-3.25, 1.25, -4.7), Vector3(1.4, 2.5, 2.0), Color(0.20, 0.16, 0.13))
-	_box("WardrobeHandleA", Vector3(-3.98, 1.25, -3.9), Vector3(0.04, 0.42, 0.05), Color(0.72, 0.61, 0.39))
-	_box("WardrobeHandleB", Vector3(-3.98, 1.25, -4.5), Vector3(0.04, 0.42, 0.05), Color(0.72, 0.61, 0.39))
+	# Wardrobe moved away from the bedroom doorway to leave a clear walking lane.
+	_box("Wardrobe", Vector3(-4.05, 1.25, -4.7), Vector3(1.4, 2.5, 2.0), Color(0.20, 0.16, 0.13))
+	_box("WardrobeHandleA", Vector3(-4.78, 1.25, -3.9), Vector3(0.04, 0.42, 0.05), Color(0.72, 0.61, 0.39))
+	_box("WardrobeHandleB", Vector3(-4.78, 1.25, -4.5), Vector3(0.04, 0.42, 0.05), Color(0.72, 0.61, 0.39))
 
 	# Living room: rug, sofa, cushions, coffee table and TV unit.
 	_box("LivingRug", Vector3(3.7, 0.025, 2.2), Vector3(6.2, 0.05, 5.0), Color(0.38, 0.34, 0.29))
@@ -122,6 +125,14 @@ func _build_environment() -> void:
 	_add_room_light(Vector3(4.5, 2.75, -5.0), Color(1.0, 0.82, 0.62), 0.9, 5.5)
 	_add_room_light(Vector3(-6.8, 2.65, 3.0), Color(0.72, 0.82, 1.0), 0.65, 4.0)
 
+	# Safe exterior landing and short walkway beyond the exit door.
+	# This prevents the player from stepping into empty space after leaving.
+	_box("ExitLanding", Vector3(0, -0.18, -10.8), Vector3(8.0, 0.36, 7.6), Color(0.24, 0.25, 0.25))
+	_box("ExitWalkway", Vector3(0, -0.20, -15.0), Vector3(4.5, 0.4, 3.0), Color(0.30, 0.30, 0.29))
+	_box("LandingLeftRail", Vector3(-4.0, 0.55, -10.8), Vector3(0.18, 1.1, 7.6), Color(0.20, 0.21, 0.22))
+	_box("LandingRightRail", Vector3(4.0, 0.55, -10.8), Vector3(0.18, 1.1, 7.6), Color(0.20, 0.21, 0.22))
+	_box("LandingEndWall", Vector3(0, 1.0, -14.6), Vector3(8.0, 2.0, 0.18), Color(0.25, 0.26, 0.27))
+
 func _add_room_light(pos: Vector3, tint: Color, energy: float, range_value: float) -> void:
 	var light := OmniLight3D.new()
 	light.position = pos
@@ -156,7 +167,7 @@ func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Erick"
 	player.set_script(PLAYER_SCRIPT)
-	player.position = Vector3(0, 0.1, 1.5)
+	player.position = Vector3(1.0, 0.1, 1.5)
 	add_child(player)
 
 func _build_interface() -> void:
