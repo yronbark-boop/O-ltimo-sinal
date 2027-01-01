@@ -125,6 +125,8 @@ func _build_environment() -> void:
 	_add_room_light(Vector3(4.5, 2.75, -5.0), Color(1.0, 0.82, 0.62), 0.9, 5.5)
 	_add_room_light(Vector3(-6.8, 2.65, 3.0), Color(0.72, 0.82, 1.0), 0.65, 4.0)
 
+	_build_visual_details()
+
 	# Safe exterior landing and short walkway beyond the exit door.
 	# This prevents the player from stepping into empty space after leaving.
 	_box("ExitLanding", Vector3(0, -0.18, -10.8), Vector3(8.0, 0.36, 7.6), Color(0.24, 0.25, 0.25))
@@ -278,3 +280,63 @@ func try_interact() -> void:
 
 func set_near_door(value: bool) -> void:
 	near_door = value
+
+func _build_visual_details() -> void:
+	# Non-colliding architectural trim and small set-dressing details.
+	var trim := Color(0.16, 0.13, 0.11)
+	var warm_wood := Color(0.31, 0.22, 0.16)
+	var linen := Color(0.72, 0.68, 0.60)
+	var metal := Color(0.34, 0.36, 0.37)
+
+	# Baseboards make the apartment feel less like a bare blockout.
+	_visual_box("BedroomBaseboard", Vector3(-5.5, 0.13, -6.82), Vector3(6.7, 0.18, 0.08), trim)
+	_visual_box("LivingBaseboard", Vector3(5.4, 0.13, 6.82), Vector3(6.6, 0.18, 0.08), trim)
+	_visual_box("LeftBaseboard", Vector3(-8.82, 0.13, 0.0), Vector3(0.08, 0.18, 13.6), trim)
+	_visual_box("RightBaseboard", Vector3(8.82, 0.13, 0.0), Vector3(0.08, 0.18, 13.6), trim)
+
+	# Bedside lamp, book and framed personal photograph.
+	_visual_box("BedsideLampBase", Vector3(-8.0, 1.02, -4.0), Vector3(0.28, 0.06, 0.28), metal)
+	_visual_box("BedsideLampShade", Vector3(-8.0, 1.22, -4.0), Vector3(0.34, 0.30, 0.34), Color(0.72, 0.57, 0.37))
+	_visual_box("BedsideBook", Vector3(-7.72, 1.02, -3.92), Vector3(0.32, 0.06, 0.22), Color(0.24, 0.16, 0.14))
+	_visual_box("BedroomPhotoFrame", Vector3(-3.2, 1.75, -6.82), Vector3(0.72, 0.92, 0.08), warm_wood)
+	_visual_box("BedroomPhoto", Vector3(-3.2, 1.75, -6.76), Vector3(0.58, 0.76, 0.025), Color(0.30, 0.34, 0.34))
+
+	# Living-room details: shelves, books and a low decorative plant.
+	_visual_box("TVScreen", Vector3(5.2, 1.45, 5.80), Vector3(2.34, 1.29, 0.025), Color(0.012, 0.018, 0.025))
+	_visual_box("TVIndicator", Vector3(5.2, 0.80, 5.79), Vector3(0.10, 0.025, 0.025), Color(0.55, 0.18, 0.12))
+	_visual_box("ShelfTop", Vector3(7.45, 1.75, 5.95), Vector3(1.55, 0.10, 0.35), warm_wood)
+	_visual_box("ShelfSideA", Vector3(6.72, 1.48, 5.95), Vector3(0.08, 0.55, 0.35), trim)
+	_visual_box("ShelfSideB", Vector3(8.18, 1.48, 5.95), Vector3(0.08, 0.55, 0.35), trim)
+	_visual_box("ShelfBookA", Vector3(7.0, 1.30, 5.90), Vector3(0.12, 0.32, 0.22), Color(0.34, 0.18, 0.16))
+	_visual_box("ShelfBookB", Vector3(7.18, 1.30, 5.90), Vector3(0.12, 0.32, 0.22), Color(0.22, 0.28, 0.30))
+	_visual_box("PlantPot", Vector3(3.0, 0.32, 4.9), Vector3(0.42, 0.58, 0.42), Color(0.28, 0.19, 0.14))
+	_visual_box("PlantLeaves", Vector3(3.0, 0.86, 4.9), Vector3(0.72, 0.72, 0.72), Color(0.15, 0.25, 0.17))
+
+	# Kitchen backsplash, cabinet divisions, hob and sink insert.
+	_visual_box("KitchenBacksplash", Vector3(4.7, 1.48, -6.48), Vector3(5.55, 0.72, 0.06), Color(0.34, 0.35, 0.34))
+	_visual_box("KitchenHob", Vector3(3.2, 1.12, -5.8), Vector3(1.05, 0.06, 0.72), Color(0.08, 0.09, 0.10))
+	_visual_box("KitchenSinkBasin", Vector3(5.3, 1.12, -5.8), Vector3(1.05, 0.07, 0.62), Color(0.28, 0.31, 0.32))
+	_visual_box("KitchenCabinetDividerA", Vector3(3.75, 0.48, -5.27), Vector3(0.045, 0.82, 0.025), trim)
+	_visual_box("KitchenCabinetDividerB", Vector3(5.55, 0.48, -5.27), Vector3(0.045, 0.82, 0.025), trim)
+	_visual_box("KitchenUpperDividerA", Vector3(3.75, 2.35, -6.40), Vector3(0.045, 1.12, 0.025), trim)
+	_visual_box("KitchenUpperDividerB", Vector3(5.55, 2.35, -6.40), Vector3(0.045, 1.12, 0.025), trim)
+
+	# Bathroom tile accents and mirror frame.
+	_visual_box("BathroomMirrorFrameTop", Vector3(-8.0, 2.48, 1.07), Vector3(1.24, 0.07, 0.10), metal)
+	_visual_box("BathroomMirrorFrameBottom", Vector3(-8.0, 1.22, 1.07), Vector3(1.24, 0.07, 0.10), metal)
+	_visual_box("BathroomTowel", Vector3(-5.0, 1.65, 2.1), Vector3(0.48, 0.72, 0.06), linen)
+
+func _visual_box(node_name: String, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = node_name
+	mesh_instance.position = pos
+	var box := BoxMesh.new()
+	box.size = size
+	mesh_instance.mesh = box
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.82
+	mesh_instance.material_override = material
+	add_child(mesh_instance)
+	return mesh_instance
+
