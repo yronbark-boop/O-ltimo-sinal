@@ -141,8 +141,8 @@ func _build_interactables() -> void:
 	sphere.radius = 1.0
 	key_collision.shape = sphere
 	key_area.add_child(key_collision)
-	key_area.body_entered.connect(func(body): if body == player: near_key = true)
-	key_area.body_exited.connect(func(body): if body == player: near_key = false)
+	key_area.body_entered.connect(_on_key_entered)
+	key_area.body_exited.connect(_on_key_exited)
 	add_child(key_area)
 
 	door_pivot = Node3D.new()
@@ -152,7 +152,16 @@ func _build_interactables() -> void:
 	door.position = Vector3(0, 1.4, 0)
 	add_child(door_pivot)
 
+func _on_key_entered(body: Node3D) -> void:
+	if body == player:
+		near_key = true
+
+func _on_key_exited(body: Node3D) -> void:
+	if body == player:
+		near_key = false
+
 func _process(_delta: float) -> void:
+	near_door = player.global_position.distance_to(Vector3(0, 0, 4.85)) < 2.0
 	if key_found:
 		status_label.text = "Chaves encontradas. Vá até a porta."
 	else:
