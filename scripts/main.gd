@@ -215,7 +215,7 @@ func _panel_style() -> StyleBox:
 func _build_interactables() -> void:
 	key_area = Area3D.new()
 	key_area.name = "Keys"
-	key_area.position = Vector3(-6.1, 0.95, -1.0)
+	key_area.position = Vector3(-4.2, 0.95, -1.0)
 	var key_mesh := MeshInstance3D.new()
 	var key_shape := SphereMesh.new()
 	key_shape.radius = 0.13
