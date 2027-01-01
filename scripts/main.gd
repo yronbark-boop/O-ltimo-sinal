@@ -60,8 +60,8 @@ func _build_environment() -> void:
 	_box("BathroomBack", Vector3(-6.8, 1.5, 1.0), Vector3(4.2, 3.0, 0.18), Color(0.62, 0.62, 0.58))
 	_box("BathroomSideRight", Vector3(-4.7, 1.5, 3.0), Vector3(0.18, 3.0, 4.0), Color(0.62, 0.62, 0.58))
 	_box("BathroomSideLeft", Vector3(-8.9, 1.5, 3.0), Vector3(0.18, 3.0, 4.0), Color(0.62, 0.62, 0.58))
-	_box("BathroomFrontLeft", Vector3(-8.0, 1.5, 5.0), Vector3(1.8, 3.0, 0.18), Color(0.62, 0.62, 0.58))
-	_box("BathroomFrontRight", Vector3(-5.6, 1.5, 5.0), Vector3(1.8, 3.0, 0.18), Color(0.62, 0.62, 0.58))
+	_box("BathroomFrontLeft", Vector3(-8.15, 1.5, 5.0), Vector3(1.5, 3.0, 0.18), Color(0.62, 0.62, 0.58))
+	_box("BathroomFrontRight", Vector3(-5.45, 1.5, 5.0), Vector3(1.5, 3.0, 0.18), Color(0.62, 0.62, 0.58))
 
 	# Bedroom: bed, headboard, pillows, nightstands and wardrobe.
 	_box("BedroomRug", Vector3(-5.7, 0.025, -2.3), Vector3(5.0, 0.05, 5.4), Color(0.34, 0.29, 0.26))
