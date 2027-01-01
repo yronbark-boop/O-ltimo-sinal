@@ -5,6 +5,7 @@ var subtitle: Label
 var title_label: Label
 var dream_root: Node3D
 var active_player: CharacterBody3D
+var previous_environment: Environment
 
 func _ready() -> void:
 	layer = 20
@@ -62,6 +63,9 @@ func play(player_ref: CharacterBody3D) -> void:
 	await fade_to_black.finished
 	if is_instance_valid(dream_root):
 		dream_root.queue_free()
+	var environment_node := get_tree().current_scene.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if environment_node and previous_environment:
+		environment_node.environment = previous_environment
 	var fade_to_apartment := create_tween()
 	fade_to_apartment.tween_property(overlay, "color:a", 0.0, 1.6)
 	await fade_to_apartment.finished
@@ -81,7 +85,6 @@ func _build_dream_space() -> void:
 	dream_root.name = "OpeningDream"
 	get_tree().current_scene.add_child(dream_root)
 
-	var dream_env_node := WorldEnvironment.new()
 	var dream_env := Environment.new()
 	dream_env.background_mode = Environment.BG_COLOR
 	dream_env.background_color = Color(0.008, 0.012, 0.025)
@@ -92,8 +95,10 @@ func _build_dream_space() -> void:
 	dream_env.fog_enabled = true
 	dream_env.fog_light_color = Color(0.10, 0.13, 0.20)
 	dream_env.fog_density = 0.035
-	dream_env_node.environment = dream_env
-	dream_root.add_child(dream_env_node)
+	var environment_node := get_tree().current_scene.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if environment_node:
+		previous_environment = environment_node.environment
+		environment_node.environment = dream_env
 
 	var floor_mesh := MeshInstance3D.new()
 	var floor := PlaneMesh.new()
