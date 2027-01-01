@@ -119,6 +119,61 @@ func _build_dream_space() -> void:
 	_add_dream_box("DoorSilhouette", Vector3(0, 1.4, -0.12), Vector3(2.05, 2.65, 0.08), Color(0.015, 0.025, 0.045))
 	_add_dream_box("DoorLight", Vector3(0, 1.45, -0.20), Vector3(0.025, 2.2, 0.025), Color(0.34, 0.52, 0.72))
 
+	# Helena appears only in the dream, as a distant and deliberately obscured figure.
+	var helena := Node3D.new()
+	helena.name = "HelenaDreamSilhouette"
+	helena.position = Vector3(0, 0, 1.25)
+	dream_root.add_child(helena)
+	var silhouette_material := StandardMaterial3D.new()
+	silhouette_material.albedo_color = Color(0.012, 0.018, 0.030)
+	silhouette_material.roughness = 0.92
+	var dress_mesh := MeshInstance3D.new()
+	var dress := CapsuleMesh.new()
+	dress.radius = 0.34
+	dress.height = 1.35
+	dress_mesh.mesh = dress
+	dress_mesh.position.y = 0.82
+	dress_mesh.material_override = silhouette_material
+	helena.add_child(dress_mesh)
+	var head_mesh := MeshInstance3D.new()
+	var head := SphereMesh.new()
+	head.radius = 0.22
+	head.height = 0.44
+	head_mesh.mesh = head
+	head_mesh.position.y = 1.72
+	head_mesh.material_override = silhouette_material
+	helena.add_child(head_mesh)
+	var hair_mesh := MeshInstance3D.new()
+	var hair := SphereMesh.new()
+	hair.radius = 0.245
+	hair.height = 0.48
+	hair_mesh.mesh = hair
+	hair_mesh.position = Vector3(0, 1.78, 0.045)
+	hair_mesh.material_override = silhouette_material
+	helena.add_child(hair_mesh)
+	var arm_left := MeshInstance3D.new()
+	var arm_shape_left := CapsuleMesh.new()
+	arm_shape_left.radius = 0.10
+	arm_shape_left.height = 0.88
+	arm_left.mesh = arm_shape_left
+	arm_left.position = Vector3(-0.38, 0.95, 0)
+	arm_left.rotation.z = deg_to_rad(-8)
+	arm_left.material_override = silhouette_material
+	helena.add_child(arm_left)
+	var arm_right := MeshInstance3D.new()
+	var arm_shape_right := CapsuleMesh.new()
+	arm_shape_right.radius = 0.10
+	arm_shape_right.height = 0.88
+	arm_right.mesh = arm_shape_right
+	arm_right.position = Vector3(0.38, 0.95, 0)
+	arm_right.rotation.z = deg_to_rad(8)
+	arm_right.material_override = silhouette_material
+	helena.add_child(arm_right)
+	var silhouette_tween := create_tween()
+	silhouette_tween.set_loops()
+	silhouette_tween.tween_property(helena, "position:y", 0.07, 2.4).set_trans(Tween.TRANS_SINE)
+	silhouette_tween.tween_property(helena, "position:y", -0.03, 2.4).set_trans(Tween.TRANS_SINE)
+
 	var light := OmniLight3D.new()
 	light.position = Vector3(0, 2.5, -1.2)
 	light.light_color = Color(0.30, 0.48, 0.78)
