@@ -8,7 +8,7 @@ const ACCELERATION := 9.0
 const DECELERATION := 14.0
 const TURN_SPEED := 10.0
 const GRAVITY := 18.0
-const RIG_SCRIPT = preload("res://scripts/erick_rig.gd")
+const RIG_SCRIPT = preload("res://scripts/character_rig.gd")
 
 var camera_pivot: Node3D
 var camera: Camera3D
