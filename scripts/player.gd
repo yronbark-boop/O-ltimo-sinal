@@ -148,6 +148,8 @@ func _add_capsule(parent: Node3D, node_name: String, radius: float, height: floa
 	var mesh := CapsuleMesh.new()
 	mesh.radius = radius
 	mesh.height = height
+	mesh.radial_segments = 32
+	mesh.rings = 8
 	mesh_node.mesh = mesh
 	mesh_node.position = pos
 	mesh_node.material_override = _material(color)
@@ -159,6 +161,8 @@ func _add_sphere(parent: Node3D, node_name: String, pos: Vector3, scale_value: V
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.5
 	mesh.height = 1.0
+	mesh.radial_segments = 40
+	mesh.rings = 24
 	mesh_node.mesh = mesh
 	mesh_node.position = pos
 	mesh_node.scale = scale_value * 2.0
@@ -178,12 +182,31 @@ func _add_box_mesh(parent: Node3D, node_name: String, pos: Vector3, size: Vector
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
-	mat.roughness = 0.34 if color.r < 0.04 and color.g < 0.04 and color.b < 0.04 else 0.76
-	if color.r < 0.04 and color.g < 0.04 and color.b < 0.04:
-		mat.metallic = 0.12
-		mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
-	elif color.r > 0.45 and color.g > 0.25:
-		mat.roughness = 0.68
+	mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
+	mat.metallic = 0.0
+	mat.roughness = 0.72
+
+	# Skin: broad, soft highlights rather than a plastic-looking shine.
+	if color.r > 0.45 and color.g > 0.25 and color.b > 0.18:
+		mat.roughness = 0.82
+		mat.metallic = 0.0
+		mat.subsurf_scatter_enabled = true
+		mat.subsurf_scatter_strength = 0.12
+		mat.backlight = Color(0.12, 0.055, 0.035)
+
+	# Dark clothing: preserve folds and silhouette under low indoor lighting.
+	elif color.r < 0.04 and color.g < 0.04 and color.b < 0.04:
+		mat.roughness = 0.48
+		mat.metallic = 0.04
+		mat.clearcoat_enabled = true
+		mat.clearcoat = 0.22
+		mat.clearcoat_roughness = 0.38
+
+	# Subtle specular response for the hair, without turning it into plastic.
+	if color.r < 0.06 and color.g < 0.05 and color.b < 0.05:
+		mat.roughness = minf(mat.roughness, 0.52)
+		mat.anisotropy_enabled = true
+		mat.anisotropy = 0.18
 	return mat
 
 func _physics_process(delta: float) -> void:
