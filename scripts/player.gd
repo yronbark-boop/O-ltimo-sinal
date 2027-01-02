@@ -217,12 +217,13 @@ func _add_head_mesh(parent: Node3D, node_name: String, pos: Vector3, skin_color:
 		for segment in range(SEGMENTS):
 			var a := ring * (SEGMENTS + 1) + segment
 			var b := a + SEGMENTS + 1
+			# Reverse the triangle winding so generated normals face outward.
 			surface.add_index(a)
-			surface.add_index(a + 1)
 			surface.add_index(b)
 			surface.add_index(a + 1)
+			surface.add_index(a + 1)
+			surface.add_index(b)
 			surface.add_index(b + 1)
-			surface.add_index(b)
 	surface.generate_normals()
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.name = node_name
