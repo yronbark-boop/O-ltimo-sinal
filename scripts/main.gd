@@ -15,10 +15,18 @@ var door_pivot: Node3D
 
 func _ready() -> void:
 	_build_environment()
+	_start_apartment_ambience()
 	_build_player()
 	_build_interface()
 	_build_interactables()
 	_start_title_menu()
+
+
+func _start_apartment_ambience() -> void:
+	var ambience := Node.new()
+	ambience.name = "ApartmentAmbience"
+	ambience.set_script(preload("res://scripts/apartment_ambience.gd"))
+	add_child(ambience)
 
 func _build_environment() -> void:
 	# Apartment layout: bedroom on the left, living room on the right,
