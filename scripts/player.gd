@@ -238,7 +238,12 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 			middle_joint.name = "MiddleJoint"
 			middle_joint.position = Vector3(0, -spec[3] * 0.92, 0)
 			finger.add_child(middle_joint)
-			_add_capsule(middle_joint, "Distal", spec[2] * 0.82, spec[3] * 0.62, Vector3(0, -spec[3] * 0.30, 0), skin)
+			# Third segment adds a separate fingertip joint instead of one rigid distal piece.
+			var tip_joint := Node3D.new()
+			tip_joint.name = "TipJoint"
+			tip_joint.position = Vector3(0, -spec[3] * 0.48, 0)
+			middle_joint.add_child(tip_joint)
+			_add_capsule(tip_joint, "Distal", spec[2] * 0.72, spec[3] * 0.42, Vector3(0, -spec[3] * 0.22, 0), skin)
 			if limb_name == "LeftArm":
 				left_fingers.append(finger)
 			else:
@@ -296,7 +301,10 @@ func play_door_reach_animation(handle_global_position: Vector3) -> void:
 		reach.tween_property(finger, "rotation:x", curl, 0.34).set_delay(finger_delay)
 		var middle_joint := finger.get_node_or_null("MiddleJoint") as Node3D
 		if middle_joint:
-			reach.tween_property(middle_joint, "rotation:x", deg_to_rad(-48.0 - float(i) * 3.0), 0.34).set_delay(finger_delay + 0.025)
+			reach.tween_property(middle_joint, "rotation:x", deg_to_rad(-38.0 - float(i) * 2.5), 0.34).set_delay(finger_delay + 0.025)
+			var tip_joint := middle_joint.get_node_or_null("TipJoint") as Node3D
+			if tip_joint:
+				reach.tween_property(tip_joint, "rotation:x", deg_to_rad(-22.0 - float(i) * 2.0), 0.30).set_delay(finger_delay + 0.07)
 	var thumb_base := right_wrist.get_node_or_null("ThumbBase") as Node3D
 	var thumb_tip := thumb_base.get_node_or_null("ThumbTip") as Node3D if thumb_base else null
 	if thumb_base:
@@ -362,6 +370,9 @@ func finish_door_interaction() -> void:
 		var middle_joint := finger.get_node_or_null("MiddleJoint") as Node3D
 		if middle_joint:
 			release.tween_property(middle_joint, "rotation:x", 0.0, 0.34)
+			var tip_joint := middle_joint.get_node_or_null("TipJoint") as Node3D
+			if tip_joint:
+				release.tween_property(tip_joint, "rotation:x", 0.0, 0.30)
 	var thumb_base := right_wrist.get_node_or_null("ThumbBase") as Node3D if right_wrist else null
 	if thumb_base:
 		release.tween_property(thumb_base, "rotation", Vector3(0.0, 0.0, deg_to_rad(-38.0)), 0.34)
