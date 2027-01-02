@@ -350,8 +350,22 @@ func swing_door_while_gripping(door_pivot: Node3D, handle: Node3D) -> void:
 			if wrist_delta.length() > 0.20:
 				handle_in_elbow_space = right_wrist.position + wrist_delta.normalized() * 0.20
 			right_wrist.position = right_wrist.position.lerp(handle_in_elbow_space, 0.16)
-			var wrist_goal := Quaternion.from_euler(Vector3(deg_to_rad(-12.0), deg_to_rad(7.0), deg_to_rad(8.0)))
+			# Let the wrist subtly follow the handle's actual rotation as the door swings.
+			var door_yaw := wrapf(door_pivot.global_rotation.y, -PI, PI)
+			var handle_roll := handle.rotation.z
+			var wrist_goal := Quaternion.from_euler(Vector3(
+				deg_to_rad(-12.0) + handle_roll * 0.12,
+				deg_to_rad(7.0) + door_yaw * 0.22,
+				deg_to_rad(8.0) + handle_roll * 0.30
+			))
 			right_wrist.quaternion = right_wrist.quaternion.slerp(wrist_goal, 0.12)
+		# Keep a gentle squeeze while the hand remains on the moving handle.
+		for finger_index in range(right_fingers.size()):
+			var grip_finger := right_fingers[finger_index]
+			var grip_middle := grip_finger.get_node_or_null("MiddleJoint") as Node3D
+			if grip_middle:
+				var squeeze := deg_to_rad(2.0 + float(finger_index) * 0.7)
+				grip_middle.rotation.x = lerpf(grip_middle.rotation.x, deg_to_rad(-38.0 - float(finger_index) * 2.5) - squeeze, 0.10)
 		await get_tree().process_frame
 	await door_motion.finished
 
@@ -575,10 +589,12 @@ func set_facial_expression(expression_name: String, intensity: float = 1.0) -> v
 func _physics_process(delta: float) -> void:
 	var input_vector := Vector2.ZERO
 	var controls := get_tree().current_scene.get_node_or_null("MobileControls")
-	if controls and controls.has_method("get_move_vector"):
-		input_vector = controls.get_move_vector()
-	if input_vector.length() < 0.1:
-		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if not interaction_active:
+		if controls and controls.has_method("get_move_vector"):
+			input_vector = controls.get_move_vector()
+		if input_vector.length() < 0.1:
+			input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	# Lock locomotion during object contact so the hand cannot drift away from the handle.
 	var look_input := Vector2.ZERO
 	if controls and controls.has_method("get_look_vector"):
 		look_input = controls.get_look_vector()
