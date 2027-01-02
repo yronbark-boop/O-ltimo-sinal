@@ -433,6 +433,11 @@ func _physics_process(delta: float) -> void:
 		var camera_blend := 1.0 - exp(-CAMERA_LOOK_SMOOTHING * delta)
 		camera_pivot.rotation.y = lerp_angle(camera_pivot.rotation.y, camera_yaw_target, camera_blend)
 		camera_pivot.rotation.x = lerpf(camera_pivot.rotation.x, camera_pitch_target, camera_blend)
+		# Small breathing and footfall response keeps the third-person camera from feeling rigid.
+		var camera_breath := sin(Time.get_ticks_msec() * 0.00135) * 0.006
+		var camera_step := sin(animation_clock * 2.0) * movement_blend * 0.012
+		camera_pivot.position.x = lerpf(camera_pivot.position.x, sin(animation_clock * 0.5) * 0.008 * (1.0 - movement_blend), delta * 3.0)
+		camera_pivot.position.y = lerpf(camera_pivot.position.y, 1.48 + camera_breath + camera_step, delta * 5.0)
 	# Movement follows the camera heading, so forward always means "where the camera looks".
 	var direction := Vector3(input_vector.x, 0.0, input_vector.y)
 	if camera_pivot:
