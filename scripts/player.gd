@@ -254,40 +254,53 @@ func play_door_reach_animation(handle_global_position: Vector3) -> void:
 	if interaction_active:
 		return
 	interaction_active = true
-	# Aim the arm toward the real handle position in the character's local space.
+	# Convert the handle target into the character visual's local space.
 	var target_local := character_visual.to_local(handle_global_position)
 	var reach_vector := target_local - right_arm.position
 	var reach_direction := reach_vector.normalized()
 	var reach_rotation := Quaternion(Vector3.DOWN, reach_direction).get_euler()
+	reach_rotation.z += deg_to_rad(-9.0)
 	var reach := create_tween()
 	reach.set_parallel(true)
 	reach.set_trans(Tween.TRANS_CUBIC)
 	reach.set_ease(Tween.EASE_OUT)
-	reach.tween_property(right_arm, "rotation", reach_rotation, 0.42)
-	for finger in right_fingers:
-		reach.tween_property(finger, "rotation:x", deg_to_rad(-42.0), 0.34)
+	reach.tween_property(right_arm, "rotation", reach_rotation, 0.46)
+	for i in range(right_fingers.size()):
+		var finger := right_fingers[i]
+		var curl := deg_to_rad([-34.0, -43.0, -48.0, -52.0][i])
+		reach.tween_property(finger, "rotation:x", curl, 0.38)
 		var middle_joint := finger.get_node_or_null("MiddleJoint") as Node3D
 		if middle_joint:
-			reach.tween_property(middle_joint, "rotation:x", deg_to_rad(-58.0), 0.34)
+			reach.tween_property(middle_joint, "rotation:x", deg_to_rad(-54.0 - float(i) * 2.0), 0.38)
 	var thumb_base := right_arm.get_node_or_null("ThumbBase") as Node3D
+	var thumb_tip := thumb_base.get_node_or_null("ThumbTip") as Node3D if thumb_base else null
 	if thumb_base:
-		reach.tween_property(thumb_base, "rotation:x", deg_to_rad(-28.0), 0.34)
+		reach.tween_property(thumb_base, "rotation:x", deg_to_rad(-24.0), 0.36)
+		reach.tween_property(thumb_base, "rotation:z", deg_to_rad(18.0), 0.36)
+	if thumb_tip:
+		reach.tween_property(thumb_tip, "rotation:x", deg_to_rad(-38.0), 0.36)
 	await reach.finished
-	var hold := create_tween()
-	hold.tween_interval(0.20)
-	await hold.finished
+	# Keep the hand in its grasp pose while the handle and door move.
+
+func finish_door_interaction() -> void:
+	if not interaction_active:
+		return
 	var release := create_tween()
 	release.set_parallel(true)
 	release.set_trans(Tween.TRANS_CUBIC)
 	release.set_ease(Tween.EASE_IN_OUT)
-	release.tween_property(right_arm, "rotation", Vector3.ZERO, 0.38)
+	release.tween_property(right_arm, "rotation", Vector3.ZERO, 0.40)
 	for finger in right_fingers:
-		release.tween_property(finger, "rotation:x", 0.0, 0.32)
+		release.tween_property(finger, "rotation:x", 0.0, 0.34)
 		var middle_joint := finger.get_node_or_null("MiddleJoint") as Node3D
 		if middle_joint:
-			release.tween_property(middle_joint, "rotation:x", 0.0, 0.32)
+			release.tween_property(middle_joint, "rotation:x", 0.0, 0.34)
+	var thumb_base := right_arm.get_node_or_null("ThumbBase") as Node3D
 	if thumb_base:
-		release.tween_property(thumb_base, "rotation:x", 0.0, 0.32)
+		release.tween_property(thumb_base, "rotation", Vector3(0.0, 0.0, deg_to_rad(-38.0)), 0.34)
+		var thumb_tip := thumb_base.get_node_or_null("ThumbTip") as Node3D
+		if thumb_tip:
+			release.tween_property(thumb_tip, "rotation", Vector3.ZERO, 0.34)
 	await release.finished
 	interaction_active = false
 
