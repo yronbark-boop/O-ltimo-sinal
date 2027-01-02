@@ -242,6 +242,28 @@ func _surface_normal_texture(kind: String) -> Texture2D:
 	var normal_texture := ImageTexture.create_from_image(height_image)
 	_surface_texture_cache[cache_key] = normal_texture
 	return normal_texture
+func _surface_roughness_texture(kind: String) -> Texture2D:
+	var cache_key := "roughness_" + kind
+	if _surface_texture_cache.has(cache_key):
+		return _surface_texture_cache[cache_key]
+	var image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 18421 + absi(kind.hash())
+	for y in range(256):
+		for x in range(256):
+			var roughness := 0.72 + rng.randf_range(-0.10, 0.10)
+			if kind == "wood":
+				roughness += sin(float(y) * 0.17 + sin(float(x) * 0.027) * 2.4) * 0.07
+			elif kind == "fabric":
+				roughness += 0.08 if x % 6 == 0 or y % 6 == 0 else -0.025
+			elif kind == "stone":
+				roughness += sin(float(x) * 0.095 + float(y) * 0.04) * 0.055
+			roughness = clampf(roughness, 0.38, 0.98)
+			image.set_pixel(x, y, Color(roughness, roughness, roughness, 1.0))
+	var texture := ImageTexture.create_from_image(image)
+	_surface_texture_cache[cache_key] = texture
+	return texture
+
 func _make_surface_material(node_name: String, color: Color) -> StandardMaterial3D:
 	# Small, generated surface maps add grain and subtle material variation
 	# without downloading assets or adding a heavy texture pack to the mobile build.
@@ -278,6 +300,8 @@ func _make_surface_material(node_name: String, color: Color) -> StandardMaterial
 		material.roughness = 0.64
 		texture_kind = "wood"
 	material.albedo_texture = _surface_texture(texture_kind)
+	# Per-pixel roughness variation breaks up the uniform plastic sheen of flat primitives.
+	material.roughness_texture = _surface_roughness_texture(texture_kind)
 	material.normal_enabled = true
 	material.normal_texture = _surface_normal_texture(texture_kind)
 	material.normal_scale = 0.32 if texture_kind == "fabric" else 0.22
