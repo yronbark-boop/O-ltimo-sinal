@@ -173,6 +173,7 @@ func _build_environment() -> void:
 	_build_cinematic_set_dressing()
 	_build_exterior_view()
 	_build_quality_pass_60()
+	_build_quality_pass_61()
 
 	# Safe exterior landing and short walkway beyond the exit door.
 	# This prevents the player from stepping into empty space after leaving.
@@ -1067,3 +1068,44 @@ func _build_quality_pass_60() -> void:
 	# Subtle warm practical illumination; restrained count protects mobile frame time.
 	_add_room_light(Vector3(-8.0, 1.52, -3.72), Color(1.0, 0.69, 0.42), 0.18, 2.2)
 	_add_room_light(Vector3(3.2, 2.65, -5.6), Color(0.92, 0.78, 0.58), 0.12, 3.2)
+
+
+func _build_quality_pass_61() -> void:
+	# Curtain depth pass: layered folds, hems and hardware catch the practical
+	# light more naturally while keeping the geometry inexpensive on Android.
+	var curtain_light := Color(0.255, 0.265, 0.275)
+	var curtain_shadow := Color(0.145, 0.155, 0.165)
+	var rail_metal := Color(0.16, 0.17, 0.18)
+	var warm_brass := Color(0.43, 0.32, 0.18)
+
+	# Bedroom: visible vertical folds break up the two flat curtain panels.
+	for panel_index in range(2):
+		var center_x := -7.18 if panel_index == 0 else -5.02
+		for fold_index in range(4):
+			var fold_x := center_x - 0.24 + float(fold_index) * 0.16
+			var fold_color := curtain_light if fold_index % 2 == 0 else curtain_shadow
+			_visual_box("BedroomCurtainFold_%02d_%02d" % [panel_index, fold_index], Vector3(fold_x, 1.95, -6.475), Vector3(0.055, 1.64, 0.035), fold_color)
+		_visual_box("BedroomCurtainHem_%02d" % panel_index, Vector3(center_x, 1.105, -6.475), Vector3(0.70, 0.055, 0.045), curtain_shadow)
+	_visual_box("BedroomCurtainRod", Vector3(-6.1, 2.91, -6.48), Vector3(3.35, 0.045, 0.045), rail_metal)
+	_visual_box("BedroomCurtainRodCapLeft", Vector3(-7.82, 2.91, -6.48), Vector3(0.10, 0.10, 0.10), warm_brass)
+	_visual_box("BedroomCurtainRodCapRight", Vector3(-4.38, 2.91, -6.48), Vector3(0.10, 0.10, 0.10), warm_brass)
+
+	# Living room: matching folds use a slightly cooler fabric to complement
+	# the blue-grey window light and the warmer interior lamps.
+	for panel_index in range(2):
+		var center_x := 3.72 if panel_index == 0 else 6.68
+		for fold_index in range(3):
+			var fold_x := center_x - 0.18 + float(fold_index) * 0.18
+			var fold_color := Color(0.285, 0.285, 0.295) if fold_index % 2 == 0 else Color(0.17, 0.18, 0.19)
+			_visual_box("LivingCurtainFold_%02d_%02d" % [panel_index, fold_index], Vector3(fold_x, 2.0, 6.485), Vector3(0.060, 1.68, 0.035), fold_color)
+		_visual_box("LivingCurtainHem_%02d" % panel_index, Vector3(center_x, 1.105, 6.485), Vector3(0.56, 0.055, 0.045), Color(0.15, 0.16, 0.17))
+	_visual_box("LivingCurtainRod", Vector3(5.2, 2.94, 6.49), Vector3(3.45, 0.045, 0.045), rail_metal)
+	_visual_box("LivingCurtainRodCapLeft", Vector3(3.43, 2.94, 6.49), Vector3(0.10, 0.10, 0.10), warm_brass)
+	_visual_box("LivingCurtainRodCapRight", Vector3(6.97, 2.94, 6.49), Vector3(0.10, 0.10, 0.10), warm_brass)
+
+	# Fine inner window stops and sill shadow lines add a second architectural
+	# layer around the glazing without introducing extra real-time lights.
+	_visual_box("BedroomWindowInnerStopTop", Vector3(-6.1, 2.70, -6.735), Vector3(2.82, 0.035, 0.035), rail_metal)
+	_visual_box("BedroomWindowInnerStopBottom", Vector3(-6.1, 1.20, -6.735), Vector3(2.82, 0.035, 0.035), rail_metal)
+	_visual_box("LivingWindowInnerStopTop", Vector3(5.2, 2.74, 6.735), Vector3(2.98, 0.035, 0.035), rail_metal)
+	_visual_box("LivingWindowInnerStopBottom", Vector3(5.2, 1.25, 6.735), Vector3(2.98, 0.035, 0.035), rail_metal)
