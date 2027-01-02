@@ -692,6 +692,21 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_procedural_walk(delta)
 
+func _apply_leg_ik(leg: Node3D, knee: Node3D, ankle_target_local: Vector3, pole_local: Vector3, weight: float) -> void:
+	var root_local := leg.position
+	var solution := ProceduralIKSolver.solve_two_bone(root_local, ankle_target_local, pole_local, 0.43, 0.43)
+	var knee_local: Vector3 = solution["joint"]
+	var ankle_local: Vector3 = solution["target"]
+	var upper_direction := (knee_local - root_local).normalized()
+	var hip_goal := Quaternion(Vector3.DOWN, upper_direction)
+	var knee_offset_in_hip := hip_goal.inverse() * (knee_local - root_local)
+	var shin_direction_in_hip := hip_goal.inverse() * (ankle_local - knee_local).normalized()
+	var knee_goal := Quaternion(Vector3.DOWN, shin_direction_in_hip)
+	leg.rotation = leg.rotation.slerp(hip_goal, weight).get_euler()
+	knee.position = knee.position.lerp(knee_offset_in_hip, weight)
+	knee.quaternion = knee.quaternion.slerp(knee_goal, weight)
+
+
 func _update_procedural_walk(delta: float) -> void:
 	var active := movement_blend > 0.08
 	# Advance gait from travelled speed; fade the cycle naturally as the character stops.
@@ -717,11 +732,12 @@ func _update_procedural_walk(delta: float) -> void:
 	var stride := 0.43 * gait_strength * stride_scale
 	var left_lift := pow(maxf(0.0, cos(phase)), 1.35) * 0.38 * gait_strength * lift_scale
 	var right_lift := pow(maxf(0.0, cos(phase + PI)), 1.35) * 0.38 * gait_strength * lift_scale
-	# Opposing hip and arm swing, with a delayed knee bend for softer foot clearance.
-	left_leg.rotation.x = lerpf(left_leg.rotation.x, left_phase * stride, blend)
-	right_leg.rotation.x = lerpf(right_leg.rotation.x, right_phase * stride, blend)
-	left_knee.rotation.x = lerpf(left_knee.rotation.x, -left_lift, blend)
-	right_knee.rotation.x = lerpf(right_knee.rotation.x, -right_lift, blend)
+	# Foot targets drive a two-bone hip/knee solve instead of rotating the
+	# entire leg as one rigid piece. The ankle targets lift and stride independently.
+	var left_ankle_target := left_leg.position + Vector3(0.0, -0.86 + left_lift, -left_phase * stride)
+	var right_ankle_target := right_leg.position + Vector3(0.0, -0.86 + right_lift, -right_phase * stride)
+	_apply_leg_ik(left_leg, left_knee, left_ankle_target, Vector3(0.0, 0.0, 1.0), blend)
+	_apply_leg_ik(right_leg, right_knee, right_ankle_target, Vector3(0.0, 0.0, 1.0), blend)
 	var arm_swing := 0.29 * gait_strength * arm_scale
 	if not interaction_active:
 		left_arm.rotation.x = lerpf(left_arm.rotation.x, -right_phase * arm_swing, blend)
