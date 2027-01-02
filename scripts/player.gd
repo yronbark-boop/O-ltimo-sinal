@@ -99,7 +99,7 @@ func _build_human_model() -> void:
 	_add_box_mesh(character_visual, "JacketSeamLeft", Vector3(-0.205, 1.12, 0.198), Vector3(0.012, 0.42, 0.012), Color(0.065, 0.065, 0.07))
 	_add_box_mesh(character_visual, "JacketSeamRight", Vector3(0.205, 1.12, 0.198), Vector3(0.012, 0.42, 0.012), Color(0.065, 0.065, 0.07))
 	_add_capsule(character_visual, "Neck", 0.095, 0.18, Vector3(0, 1.52, 0), skin)
-	_add_sphere(character_visual, "Head", Vector3(0, 1.69, 0), Vector3(0.205, 0.255, 0.19), skin)
+	_add_head_mesh(character_visual, "Head", Vector3(0, 1.69, 0), skin)
 	head_visual = character_visual.get_node("Head") as Node3D
 	_add_sphere(character_visual, "MessyLongHairTop", Vector3(0, 1.87, -0.015), Vector3(0.22, 0.15, 0.21), hair)
 	_add_sphere(character_visual, "LongHairBack", Vector3(0, 1.69, -0.105), Vector3(0.205, 0.29, 0.12), hair)
@@ -194,6 +194,42 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 		_add_sphere(knee, "KneeJoint", Vector3.ZERO, Vector3(0.09, 0.10, 0.09), cloth)
 		_add_capsule(knee, "Shin", 0.085, 0.43, Vector3(0, -0.22, 0), cloth)
 	return pivot
+
+func _add_head_mesh(parent: Node3D, node_name: String, pos: Vector3, skin_color: Color) -> void:
+	# A tapered smooth head silhouette: slightly narrower jaw, fuller cheek area.
+	const RINGS := 24
+	const SEGMENTS := 32
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ring in range(RINGS + 1):
+		var vertical := -1.0 + 2.0 * float(ring) / float(RINGS)
+		var ring_radius := sqrt(maxf(0.0, 1.0 - vertical * vertical))
+		var height_factor := clampf((vertical + 1.0) * 0.5, 0.0, 1.0)
+		var jaw_taper := lerpf(0.78, 1.0, height_factor)
+		for segment in range(SEGMENTS + 1):
+			var angle := TAU * float(segment) / float(SEGMENTS)
+			var x := cos(angle) * 0.205 * ring_radius * jaw_taper
+			var z := sin(angle) * 0.19 * ring_radius
+			var y := vertical * 0.255
+			surface.set_uv(Vector2(float(segment) / float(SEGMENTS), float(ring) / float(RINGS)))
+			surface.add_vertex(Vector3(x, y, z))
+	for ring in range(RINGS):
+		for segment in range(SEGMENTS):
+			var a := ring * (SEGMENTS + 1) + segment
+			var b := a + SEGMENTS + 1
+			surface.add_index(a)
+			surface.add_index(a + 1)
+			surface.add_index(b)
+			surface.add_index(a + 1)
+			surface.add_index(b + 1)
+			surface.add_index(b)
+	surface.generate_normals()
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = node_name
+	mesh_node.mesh = surface.commit()
+	mesh_node.position = pos
+	mesh_node.material_override = _material(skin_color)
+	parent.add_child(mesh_node)
 
 func _add_capsule(parent: Node3D, node_name: String, radius: float, height: float, pos: Vector3, color: Color) -> void:
 	var mesh_node := MeshInstance3D.new()
