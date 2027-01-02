@@ -57,10 +57,13 @@ func open(root: Node) -> void:
 	screen.add_child(shade)
 
 	var content := VBoxContainer.new()
-	content.position = Vector2(64, 0)
+	content.anchor_left = 0.08
+	content.anchor_right = 0.92
 	content.anchor_top = 0.20
 	content.anchor_bottom = 0.82
-	content.custom_minimum_size = Vector2(390, 0)
+	content.offset_left = 0
+	content.offset_right = 0
+	content.custom_minimum_size = Vector2(0, 0)
 	content.add_theme_constant_override("separation", 15)
 	screen.add_child(content)
 
