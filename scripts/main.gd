@@ -2,6 +2,9 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const CONTROLS_SCRIPT = preload("res://scripts/mobile_controls.gd")
+const SAVE = preload("res://scripts/save_game.gd")
+const KEY_POSITION := Vector3(-7.75, 1.02, -3.68)   # sobre o criado-mudo
+const DOOR_POSITION := Vector3(0, 0, -6.85)
 
 var player: CharacterBody3D
 var prompt_label: Label
@@ -12,18 +15,27 @@ var near_door := false
 var door_open := false
 var key_area: Area3D
 var door_pivot: Node3D
+var playing := false
+var controls: CanvasLayer
+var hud: CanvasLayer
+var pause_panel: Control
+var _autosave := 0.0
+var _materials := {}
 
 func _ready() -> void:
 	_build_environment()
 	_build_player()
 	_build_interface()
 	_build_interactables()
+	_merge_static_meshes()
+	_set_playing(false)
 	_start_title_menu()
 
 func _build_environment() -> void:
 	# Apartment layout: bedroom on the left, living room on the right,
 	# kitchen at the back and a compact bathroom beside the bedroom.
 	var world_env := WorldEnvironment.new()
+	world_env.name = "WorldEnvironment"
 	var env := Environment.new()
 	# Cinematic city grade: cool overcast exterior, warm practical lights indoors.
 	var sky := Sky.new()
@@ -75,10 +87,22 @@ func _build_environment() -> void:
 	# Main shell: 18 x 14 metres, including a closed ceiling.
 	_box("ApartmentCeiling", Vector3(0, 3.42, 0), Vector3(18, 0.24, 14), Color(0.24, 0.23, 0.21))
 	_box("Floor", Vector3(0, -0.16, 0), Vector3(18, 0.32, 14), Color(0.30, 0.27, 0.23))
-	_box("BackWallLeftLower", Vector3(-8.3, 0.5875, -7), Vector3(1.4, 1.175, 0.25), Color(0.34, 0.34, 0.35))
-	_box("BackWallLeftUpper", Vector3(-8.3, 3.0125, -7), Vector3(1.4, 0.575, 0.25), Color(0.34, 0.34, 0.35))
-	_box("BackWallLeftWindowRight", Vector3(-3.1, 1.65, -7), Vector3(3.0, 3.3, 0.25), Color(0.34, 0.34, 0.35))
-	_box("BackWallRight", Vector3(5.3, 1.65, -7), Vector3(7.4, 3.3, 0.25), Color(0.34, 0.34, 0.35))
+	var back := Color(0.34, 0.34, 0.35)
+	var front := Color(0.29, 0.30, 0.31)
+	# parede dos fundos: janela do quarto e vão exato da porta de saída
+	_wall(-9.0, -7.6, -7.0, 0.0, 3.3, back)
+	_wall(-7.6, -4.6, -7.0, 0.0, 1.175, back)
+	_wall(-7.6, -4.6, -7.0, 2.725, 3.3, back)
+	_wall(-4.6, -0.85, -7.0, 0.0, 3.3, back)
+	_wall(-0.85, 0.85, -7.0, 2.8, 3.3, back)
+	_wall(0.85, 9.0, -7.0, 0.0, 3.3, back)
+	_blocker(Vector3(-6.1, 1.95, -7.0), Vector3(3.0, 1.55, 0.25))
+	# parede da frente: janela da sala
+	_wall(-9.0, 3.6, 7.0, 0.0, 3.3, front)
+	_wall(3.6, 6.8, 7.0, 0.0, 1.2, front)
+	_wall(3.6, 6.8, 7.0, 2.8, 3.3, front)
+	_wall(6.8, 9.0, 7.0, 0.0, 3.3, front)
+	_blocker(Vector3(5.2, 2.0, 7.0), Vector3(3.2, 1.6, 0.25))
 	_box("LeftWall", Vector3(-9, 1.65, 0), Vector3(0.25, 3.3, 14), Color(0.29, 0.30, 0.31))
 	_box("RightWall", Vector3(9, 1.65, 0), Vector3(0.25, 3.3, 14), Color(0.29, 0.30, 0.31))
 	_box("FrontWallLeft", Vector3(-5.3, 1.65, 7), Vector3(7.4, 3.3, 0.25), Color(0.29, 0.30, 0.31))
@@ -148,7 +172,7 @@ func _build_environment() -> void:
 	_box("BathroomSink", Vector3(-8.0, 1.0, 1.55), Vector3(1.05, 0.12, 0.7), Color(0.88, 0.87, 0.81))
 	_box("BathroomMirror", Vector3(-8.0, 1.85, 1.12), Vector3(1.1, 1.2, 0.06), Color(0.35, 0.43, 0.46))
 	_box("ShowerBase", Vector3(-5.8, 0.12, 4.0), Vector3(1.7, 0.18, 1.5), Color(0.75, 0.75, 0.70))
-	_box("ToiletBase", Vector3(-7.0, 0.35, 4.0), Vector3(0.7, 0.7, 1.0), Color(0.82, 0.81, 0.76))
+	_box("ToiletBase", Vector3(-8.4, 0.35, 3.4), Vector3(0.7, 0.7, 1.0), Color(0.82, 0.81, 0.76))
 
 	# Window frames and dark glass panels.
 	_box("BedroomWindowFrameTop", Vector3(-6.1, 2.72, -6.82), Vector3(3.0, 0.10, 0.12), Color(0.16, 0.17, 0.18))
@@ -172,6 +196,11 @@ func _build_environment() -> void:
 	_build_presentation_details()
 	_build_cinematic_set_dressing()
 	_build_exterior_view()
+	_blocker(Vector3(1.0, 0.48, 5.95), Vector3(1.6, 0.96, 0.46))      # aparador
+	for chair_x in [1.55, 3.45]:
+		_blocker(Vector3(chair_x, 0.55, -0.9), Vector3(0.72, 1.1, 0.72))
+	_blocker(Vector3(-5.0, 1.45, 4.0), Vector3(0.08, 2.6, 1.5))       # vidro do box
+	_blocker(Vector3(7.75, 1.2, 2.55), Vector3(0.3, 2.4, 0.3))        # luminária
 
 	# Safe exterior landing and short walkway beyond the exit door.
 	# This prevents the player from stepping into empty space after leaving.
@@ -181,13 +210,28 @@ func _build_environment() -> void:
 	_box("LandingRightRail", Vector3(4.0, 0.55, -10.8), Vector3(0.18, 1.1, 7.6), Color(0.20, 0.21, 0.22))
 	_box("LandingEndWall", Vector3(0, 1.0, -14.6), Vector3(8.0, 2.0, 0.18), Color(0.25, 0.26, 0.27))
 
+func _wall(x0: float, x1: float, z: float, y0: float, y1: float, color: Color) -> void:
+	_box("Wall", Vector3((x0 + x1) / 2.0, (y0 + y1) / 2.0, z), Vector3(x1 - x0, y1 - y0, 0.25), color)
+
+## Colisão invisível (vidros, móveis feitos só de peças visuais).
+func _blocker(pos: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	add_child(body)
+
 func _add_room_light(pos: Vector3, tint: Color, energy: float, range_value: float) -> void:
 	var light := OmniLight3D.new()
 	light.position = pos
 	light.light_color = tint
 	light.light_energy = energy
 	light.omni_range = range_value
-	light.shadow_enabled = true
+	# sombras só nas luzes principais: cada sombra extra custa caro no celular
+	light.shadow_enabled = energy >= 1.0
 	add_child(light)
 
 var _surface_texture_cache: Dictionary = {}
@@ -266,6 +310,14 @@ func _surface_roughness_texture(kind: String) -> Texture2D:
 	return texture
 
 func _make_surface_material(node_name: String, color: Color) -> StandardMaterial3D:
+	var material := _new_surface_material(node_name, color)
+	var signature := str([color, material.metallic, material.roughness, material.transparency,
+		material.emission_enabled, material.emission_energy_multiplier, material.normal_scale, material.albedo_texture.get_rid()])
+	if not _materials.has(signature):
+		_materials[signature] = material
+	return _materials[signature]
+
+func _new_surface_material(node_name: String, color: Color) -> StandardMaterial3D:
 	# Small, generated surface maps add grain and subtle material variation
 	# without downloading assets or adding a heavy texture pack to the mobile build.
 	var material := StandardMaterial3D.new()
@@ -336,9 +388,7 @@ func _box(node_name: String, pos: Vector3, size: Vector3, color: Color) -> Stati
 	var box := BoxMesh.new()
 	box.size = size
 	mesh.mesh = box
-	var mat := _make_surface_material(node_name, color)
-	mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
-	mesh.material_override = mat
+	mesh.material_override = _make_surface_material(node_name, color)
 	body.add_child(mesh)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -352,7 +402,7 @@ func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Erick"
 	player.set_script(PLAYER_SCRIPT)
-	player.position = Vector3(1.0, 0.1, 1.5)
+	player.position = Vector3(-4.2, 0.1, -2.0)
 	add_child(player)
 
 func _build_interface() -> void:
@@ -361,7 +411,10 @@ func _build_interface() -> void:
 	layer.set_script(CONTROLS_SCRIPT)
 	add_child(layer)
 
-	var hud := CanvasLayer.new()
+	controls = layer
+	layer.pause_requested.connect(_show_pause)
+
+	hud = CanvasLayer.new()
 	hud.name = "HUD"
 	add_child(hud)
 	var panel := PanelContainer.new()
@@ -400,7 +453,8 @@ func _panel_style() -> StyleBox:
 func _build_interactables() -> void:
 	key_area = Area3D.new()
 	key_area.name = "Keys"
-	key_area.position = Vector3(-4.2, 0.95, -1.0)
+	key_area.position = KEY_POSITION
+	key_area.scale = Vector3.ONE * 0.5
 	var key_mat := StandardMaterial3D.new()
 	key_mat.albedo_color = Color(0.82, 0.66, 0.25)
 	key_mat.metallic = 0.82
@@ -435,7 +489,7 @@ func _build_interactables() -> void:
 		key_area.add_child(tooth)
 	var key_collision := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
-	sphere.radius = 1.0
+	sphere.radius = 2.0
 	key_collision.shape = sphere
 	key_area.add_child(key_collision)
 	key_area.body_entered.connect(_on_key_entered)
@@ -443,10 +497,10 @@ func _build_interactables() -> void:
 	add_child(key_area)
 
 	door_pivot = Node3D.new()
-	door_pivot.position = Vector3(-0.85, 0, -6.85)
+	door_pivot.position = Vector3(-0.85, 0, -7.0)
 	add_child(door_pivot)
 	var door := _box("ExitDoor", Vector3.ZERO, Vector3(1.7, 2.8, 0.16), Color(0.16, 0.13, 0.11))
-	door.reparent(door_pivot)
+	door.reparent(door_pivot, false)
 	door.position = Vector3(0.85, 1.4, 0)
 
 func _on_key_entered(body: Node3D) -> void:
@@ -457,37 +511,150 @@ func _on_key_exited(body: Node3D) -> void:
 	if body == player:
 		near_key = false
 
-func _process(_delta: float) -> void:
-	near_door = player.global_position.distance_to(Vector3(0, 0, -6.85)) < 2.0
-	if key_found:
+func _process(delta: float) -> void:
+	if not playing:
+		return
+	near_door = player.global_position.distance_to(DOOR_POSITION) < 1.7
+	if door_open:
+		status_label.text = "A saída está aberta."
+	elif key_found:
 		status_label.text = "Chaves encontradas. Vá até a porta."
 	else:
 		status_label.text = "Encontre as chaves no quarto."
+	var prompt := ""
 	if near_key and not key_found:
-		prompt_label.text = "Toque em INTERAGIR para pegar as chaves"
-	elif near_door:
-		prompt_label.text = "Toque em INTERAGIR para abrir a porta"
-	else:
-		prompt_label.text = ""
+		prompt = "Toque em INTERAGIR para pegar as chaves"
+	elif near_door and not door_open:
+		prompt = "Toque em INTERAGIR para abrir a porta" if key_found else "A porta está trancada. Preciso das chaves."
+	prompt_label.text = prompt
+	controls.can_interact = (near_key and not key_found) or (near_door and key_found and not door_open)
+	_autosave += delta
+	if _autosave > 5.0 and player.is_on_floor():
+		save_progress()
 
 func try_interact() -> void:
+	if not playing:
+		return
 	if near_key and not key_found:
-		key_found = true
-		key_area.queue_free()
-		near_key = false
-		status_label.text = "Você encontrou as chaves."
+		_take_key()
+		save_progress()
 	elif near_door and key_found and not door_open:
 		door_open = true
 		var door_tween := create_tween()
 		door_tween.set_trans(Tween.TRANS_SINE)
 		door_tween.set_ease(Tween.EASE_OUT)
-		door_tween.tween_property(door_pivot, "rotation:y", deg_to_rad(-85.0), 0.9)
-		status_label.text = "A saída está aberta. Próxima etapa: o carro."
-	elif near_door and not key_found:
-		status_label.text = "A porta está trancada. Preciso das chaves."
+		door_tween.tween_property(door_pivot, "rotation:y", deg_to_rad(85.0), 0.9)
+		save_progress()
+
+func _take_key() -> void:
+	key_found = true
+	near_key = false
+	if is_instance_valid(key_area):
+		key_area.queue_free()
 
 func set_near_door(value: bool) -> void:
 	near_door = value
+
+func save_progress() -> void:
+	_autosave = 0.0
+	if playing:
+		SAVE.write({"position": player.global_position, "yaw": player.rotation.y,
+			"key_found": key_found, "door_open": door_open})
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if player and player.is_on_floor():
+			save_progress()
+
+func _set_playing(value: bool) -> void:
+	playing = value
+	controls.visible = value
+	hud.visible = value
+	player.control_enabled = value
+
+func start_new_game() -> void:
+	DirAccess.remove_absolute(SAVE.PATH)
+	_start_opening_sequence()
+
+func continue_game() -> void:
+	var data := SAVE.read()
+	if data.is_empty():
+		start_new_game()
+		return
+	if data.key_found:
+		_take_key()
+	door_open = data.door_open
+	if door_open:
+		door_pivot.rotation.y = deg_to_rad(85.0)
+	player.global_position = data.position
+	player.rotation.y = data.yaw
+	player.yaw = data.yaw
+	player.snap_camera()
+	_set_playing(true)
+
+## Chamado ao fim da abertura.
+func finish_opening() -> void:
+	_set_playing(true)
+	save_progress()
+
+func _show_pause() -> void:
+	if not playing or pause_panel:
+		return
+	save_progress()
+	_set_playing(false)
+	hud.visible = false
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	pause_panel = ColorRect.new()
+	pause_panel.color = Color(0.0, 0.004, 0.01, 0.82)
+	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(pause_panel)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_panel.add_child(center)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 18)
+	center.add_child(column)
+	for entry in [["CONTINUAR", _resume], ["SALVAR E VOLTAR AO MENU", func(): get_tree().reload_current_scene()]]:
+		var button := Button.new()
+		button.text = entry[0]
+		button.custom_minimum_size = Vector2(420, 72)
+		button.add_theme_font_size_override("font_size", 22)
+		button.pressed.connect(entry[1])
+		column.add_child(button)
+
+func _resume() -> void:
+	pause_panel.get_parent().queue_free()
+	pause_panel = null
+	_set_playing(true)
+
+## Junta as caixas estáticas por material e região: muito menos chamadas de desenho.
+func _merge_static_meshes() -> void:
+	var batches := {}
+	var found: Array[MeshInstance3D] = []
+	for child in get_children():
+		if child is MeshInstance3D:
+			found.append(child)
+		elif child is StaticBody3D:
+			for sub in child.get_children():
+				if sub is MeshInstance3D:
+					found.append(sub)
+	for mi in found:
+		if not mi.mesh is BoxMesh or mi.material_override == null:
+			continue
+		var at := mi.global_position
+		var key := [mi.material_override, int(floor(at.x / 9.0)), int(floor(at.z / 7.5)), mi.cast_shadow]
+		if not batches.has(key):
+			batches[key] = SurfaceTool.new()
+		batches[key].append_from(mi.mesh, 0, mi.global_transform)
+		mi.free()
+	for key in batches:
+		var merged := MeshInstance3D.new()
+		merged.mesh = batches[key].commit()
+		merged.material_override = key[0]
+		merged.cast_shadow = key[3]
+		add_child(merged)
 
 func _build_visual_details() -> void:
 	# Non-colliding architectural trim and small set-dressing details.
@@ -646,12 +813,7 @@ func _start_title_menu() -> void:
 	title_menu.open(self)
 
 func _start_opening_sequence() -> void:
-	var controls := get_node_or_null("MobileControls")
-	var hud := get_node_or_null("HUD")
-	if controls:
-		controls.visible = false
-	if hud:
-		hud.visible = false
+	_set_playing(false)
 	var opening := CanvasLayer.new()
 	opening.name = "OpeningSequence"
 	opening.set_script(load("res://scripts/opening_sequence.gd"))
@@ -660,7 +822,7 @@ func _start_opening_sequence() -> void:
 
 
 func _build_exterior_view() -> void:
-	# Raccoon City-inspired opening atmosphere: dense mid-rise blocks,
+	# City atmosphere: dense mid-rise blocks,
 	# weathered brick, fire escapes, rooftop tanks and a layered city street.
 	var brick_colors := [Color(0.30, 0.17, 0.14), Color(0.35, 0.20, 0.16), Color(0.28, 0.25, 0.22), Color(0.24, 0.25, 0.25)]
 	var sides := [-1.0, 1.0]
@@ -672,7 +834,7 @@ func _build_exterior_view() -> void:
 		var facade_z := near_z + toward_apartment * 3.05
 		var brick: Color = brick_colors[side_index]
 		# Close residential building, deliberately taller than the window view.
-		_visual_box("RaccoonResidentialBlock_%02d" % side_index, Vector3(-5.7 if side < 0 else 5.4, 6.0, near_z), Vector3(13.5, 20.0, 6.1), brick)
+		_visual_box("ResidentialBlock_%02d" % side_index, Vector3(-5.7 if side < 0 else 5.4, 6.0, near_z), Vector3(13.5, 20.0, 6.1), brick)
 		# Stone lintels and floor bands give the facade a believable old-city rhythm.
 		for floor_index in range(9):
 			var y := -2.7 + float(floor_index) * 2.15
@@ -709,7 +871,7 @@ func _build_exterior_view() -> void:
 		_visual_box("DistantRoof_%02d" % side_index, Vector3(9.0 * side, 15.8, side * 43.0), Vector3(17.2, 0.55, 7.2), Color(0.12, 0.14, 0.15))
 
 	# Lower street canyon glimpsed between buildings, with lamps and traffic silhouettes.
-	_visual_box("RaccoonStreetSurface", Vector3(0.0, -5.0, 0.0), Vector3(42.0, 0.25, 58.0), Color(0.075, 0.085, 0.09))
+	_visual_box("CityStreetSurface", Vector3(0.0, -5.0, 0.0), Vector3(42.0, 0.25, 58.0), Color(0.075, 0.085, 0.09))
 	for i in range(6):
 		var street_x := -15.0 + float(i) * 6.0
 		_visual_box("StreetLaneMark_%02d" % i, Vector3(street_x, -4.86, 0.0), Vector3(0.10, 0.025, 45.0), Color(0.42, 0.39, 0.31))

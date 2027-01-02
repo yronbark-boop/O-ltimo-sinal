@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const SAVE = preload("res://scripts/save_game.gd")
+
 var game_root: Node
 var backdrop: Control
 
@@ -59,12 +61,13 @@ func open(root: Node) -> void:
 	var content := VBoxContainer.new()
 	content.anchor_left = 0.08
 	content.anchor_right = 0.92
-	content.anchor_top = 0.20
-	content.anchor_bottom = 0.82
+	content.anchor_top = 0.05
+	content.anchor_bottom = 0.92
 	content.offset_left = 0
 	content.offset_right = 0
 	content.custom_minimum_size = Vector2(0, 0)
-	content.add_theme_constant_override("separation", 15)
+	content.add_theme_constant_override("separation", 10)
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	screen.add_child(content)
 
 	var eyebrow := Label.new()
@@ -90,8 +93,14 @@ func open(root: Node) -> void:
 	divider.color = Color(0.55, 0.43, 0.27, 0.8)
 	content.add_child(divider)
 
-	var start := _make_button("NOVO JOGO", true)
-	start.pressed.connect(_start_game)
+	var has_save := not SAVE.read().is_empty()
+	if has_save:
+		var resume := _make_button("CONTINUAR", true)
+		resume.pressed.connect(_continue_game)
+		content.add_child(resume)
+
+	var start := _make_button("NOVO JOGO", not has_save)
+	start.pressed.connect(_ask_new_game.bind(has_save))
 	content.add_child(start)
 
 	var settings := _make_button("CONFIGURAÇÕES")
@@ -132,54 +141,77 @@ func _make_button(caption: String, selected := false) -> Button:
 	button.add_theme_color_override("font_hover_color", Color(1.0, 0.91, 0.72))
 	return button
 
+func _ask_new_game(has_save: bool) -> void:
+	if not has_save:
+		_start_game()
+		return
+	var panel := _open_panel("COMEÇAR DE NOVO?")
+	var note := Label.new()
+	note.text = "O progresso salvo será substituído."
+	panel.add_child(note)
+	var yes := _make_button("SIM, NOVO JOGO", true)
+	yes.pressed.connect(_start_game)
+	panel.add_child(yes)
+	_add_back(panel, "CANCELAR")
+
 func _start_game() -> void:
 	queue_free()
-	game_root.call_deferred("_start_opening_sequence")
+	game_root.call_deferred("start_new_game")
+
+func _continue_game() -> void:
+	queue_free()
+	game_root.call_deferred("continue_game")
+
+## Painéis desenhados na própria tela (janelas do sistema ficam minúsculas no celular).
+func _open_panel(heading: String) -> VBoxContainer:
+	var shade := ColorRect.new()
+	shade.color = Color(0.0, 0.004, 0.008, 0.94)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	var column := VBoxContainer.new()
+	column.custom_minimum_size = Vector2(460, 0)
+	column.add_theme_constant_override("separation", 14)
+	center.add_child(column)
+	var title := Label.new()
+	title.text = heading
+	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", Color(0.86, 0.80, 0.66))
+	column.add_child(title)
+	return column
+
+func _add_back(column: VBoxContainer, caption := "VOLTAR") -> void:
+	var back := _make_button(caption)
+	back.pressed.connect(func(): column.get_parent().get_parent().queue_free())
+	column.add_child(back)
+
+func _add_slider(column: VBoxContainer, caption: String, from: float, to: float, value: float, changed: Callable) -> void:
+	var label := Label.new()
+	label.text = caption
+	column.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = from
+	slider.max_value = to
+	slider.step = 0.05
+	slider.value = value
+	slider.custom_minimum_size = Vector2(460, 44)
+	slider.value_changed.connect(changed)
+	column.add_child(slider)
 
 func _show_settings() -> void:
-	var dialog := Window.new()
-	dialog.title = "CONFIGURAÇÕES"
-	dialog.size = Vector2i(430, 210)
-	dialog.min_size = Vector2i(360, 190)
-	dialog.transient = true
-	dialog.exclusive = true
-	var layout := VBoxContainer.new()
-	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layout.add_theme_constant_override("separation", 12)
-	layout.add_theme_constant_override("margin_left", 22)
-	layout.add_theme_constant_override("margin_right", 22)
-	layout.add_theme_constant_override("margin_top", 18)
-	layout.add_theme_constant_override("margin_bottom", 18)
-	dialog.add_child(layout)
-	var heading := Label.new()
-	heading.text = "VOLUME GERAL"
-	heading.add_theme_color_override("font_color", Color(0.82, 0.78, 0.69))
-	layout.add_child(heading)
-	var volume := HSlider.new()
-	volume.min_value = 0.0
-	volume.max_value = 100.0
-	volume.step = 1.0
-	var master_bus := AudioServer.get_bus_index("Master")
-	volume.value = AudioServer.get_bus_volume_linear(master_bus) * 100.0 if master_bus >= 0 else 80.0
-	volume.value_changed.connect(_set_master_volume)
-	layout.add_child(volume)
-	var note := Label.new()
-	note.text = "As opções de legenda e qualidade gráfica serão adicionadas quando esses sistemas estiverem integrados."
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_font_size_override("font_size", 12)
-	note.add_theme_color_override("font_color", Color(0.58, 0.60, 0.60))
-	layout.add_child(note)
-	add_child(dialog)
-	dialog.popup_centered()
-
-func _set_master_volume(value: float) -> void:
-	var master_bus := AudioServer.get_bus_index("Master")
-	if master_bus >= 0:
-		AudioServer.set_bus_volume_linear(master_bus, maxf(value / 100.0, 0.0001))
+	var panel := _open_panel("CONFIGURAÇÕES")
+	var bus := AudioServer.get_bus_index("Master")
+	_add_slider(panel, "Volume geral", 0.0, 1.0, db_to_linear(AudioServer.get_bus_volume_db(bus)),
+		func(v: float): AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(v, 0.0001))))
+	_add_slider(panel, "Sensibilidade da câmera", 0.4, 2.0, game_root.player.look_sensitivity,
+		func(v: float): game_root.player.look_sensitivity = v)
+	_add_back(panel)
 
 func _show_credits() -> void:
-	var dialog := AcceptDialog.new()
-	dialog.title = "O ÚLTIMO SINAL"
-	dialog.dialog_text = "Uma experiência original de terror e mistério.\nDesenvolvimento em andamento."
-	add_child(dialog)
-	dialog.popup_centered()
+	var panel := _open_panel("O ÚLTIMO SINAL")
+	var text := Label.new()
+	text.text = "Uma experiência original de terror e mistério.\nDesenvolvimento em andamento.\n\nCorpo base do personagem: MakeHuman (CC0).\nMotor: Godot Engine (licença MIT)."
+	panel.add_child(text)
+	_add_back(panel)

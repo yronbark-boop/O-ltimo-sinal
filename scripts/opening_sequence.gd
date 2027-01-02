@@ -46,7 +46,10 @@ func _build_cinematic_ui() -> void:
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	subtitle.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	subtitle.anchor_left = 0.0
+	subtitle.anchor_right = 1.0
+	subtitle.anchor_top = 1.0
+	subtitle.anchor_bottom = 1.0
 	subtitle.offset_left = 70
 	subtitle.offset_right = -70
 	subtitle.offset_top = -125
@@ -95,45 +98,50 @@ func play(player_ref: CharacterBody3D) -> void:
 	var fade_to_apartment := create_tween()
 	fade_to_apartment.tween_property(overlay, "color:a", 0.0, 1.6)
 	await fade_to_apartment.finished
-	# Erick wakes up in his own bed, rather than appearing already standing.
-	active_player.global_position = Vector3(-6.1, 0.72, -2.4)
-	active_player.rotation.y = 0.0
-	active_player.visible = true
-	active_player.set_physics_process(false)
-	var player_camera := active_player.get_node_or_null("CameraPivot/SpringArm3D/Camera3D") as Camera3D
-	var camera_pivot := active_player.get_node_or_null("CameraPivot") as Node3D
-	var character_visual := active_player.get_node_or_null("ErickVisual") as Node3D
-	if player_camera:
-		player_camera.current = true
-	if camera_pivot:
-		camera_pivot.rotation.x = deg_to_rad(-34.0)
-		camera_pivot.position.y = 0.95
-	if character_visual:
-		character_visual.rotation.x = deg_to_rad(-82.0)
-		var wake_tween := create_tween()
-		wake_tween.set_parallel(true)
-		wake_tween.tween_property(character_visual, "rotation:x", 0.0, 2.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		if camera_pivot:
-			wake_tween.tween_property(camera_pivot, "rotation:x", deg_to_rad(-10.0), 2.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-			wake_tween.tween_property(camera_pivot, "position:y", 1.48, 2.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		await wake_tween.finished
-	active_player.set_physics_process(true)
+	await _wake_up()
 	subtitle.text = "Um ano se passou desde o desaparecimento de Helena."
 	await get_tree().create_timer(3.0).timeout
 	subtitle.text = ""
-	var main_scene := get_tree().current_scene
-	if main_scene:
-		var controls := main_scene.get_node_or_null("MobileControls")
-		var hud := main_scene.get_node_or_null("HUD")
-		if controls:
-			controls.visible = true
-		if hud:
-			hud.visible = true
+	get_tree().current_scene.finish_opening()
 	queue_free()
+
+## Erick desperta deitado na própria cama, senta na beirada e levanta.
+func _wake_up() -> void:
+	var rig: Node3D = active_player.character_visual
+	var stand := Vector3(-4.2, 0.02, -2.0)
+	active_player.global_position = stand
+	active_player.face(Vector3(1, 0, 0))
+	active_player.yaw = deg_to_rad(90.0)
+	active_player.pitch = deg_to_rad(-28.0)
+	active_player.snap_camera()
+	active_player.visible = true
+	active_player.camera.current = true
+	rig.top_level = true
+	# deitado de costas, cabeça no travesseiro
+	rig.global_transform = Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, PI / 2.0), Vector3(-5.9, 0.86, -1.75))
+	await get_tree().create_timer(1.8).timeout
+	var seated := Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(-4.80, -0.16, -2.0))
+	var sit_down := create_tween().set_parallel(true)
+	sit_down.tween_property(rig, "global_transform", seated, 2.0).set_trans(Tween.TRANS_SINE)
+	sit_down.tween_method(_pose_sit.bind(rig), 0.0, 1.0, 2.0)
+	await sit_down.finished
+	await get_tree().create_timer(1.0).timeout
+	var get_up := create_tween().set_parallel(true)
+	get_up.tween_property(rig, "global_transform", Transform3D(Basis(Vector3.UP, -PI / 2.0), stand), 1.4).set_trans(Tween.TRANS_SINE)
+	get_up.tween_method(_pose_sit.bind(rig), 1.0, 0.0, 1.4)
+	await get_up.finished
+	rig.top_level = false
+	rig.transform = Transform3D.IDENTITY
+	active_player.set_physics_process(true)
+
+func _pose_sit(amount: float, rig: Node3D) -> void:
+	rig.sit = amount
+	rig.animate(get_process_delta_time(), Vector3.ZERO)
 
 func _build_dream_space() -> void:
 	dream_root = Node3D.new()
 	dream_root.name = "OpeningDream"
+	dream_root.position.y = -40.0   # espaço próprio, separado do apartamento
 	get_tree().current_scene.add_child(dream_root)
 
 	var dream_env := Environment.new()
@@ -220,7 +228,7 @@ func _build_dream_space() -> void:
 	arm_right.rotation.z = deg_to_rad(8)
 	arm_right.material_override = silhouette_material
 	helena.add_child(arm_right)
-	var silhouette_tween := create_tween()
+	var silhouette_tween := helena.create_tween()
 	silhouette_tween.set_loops()
 	silhouette_tween.tween_property(helena, "position:y", 0.07, 2.4).set_trans(Tween.TRANS_SINE)
 	silhouette_tween.tween_property(helena, "position:y", -0.03, 2.4).set_trans(Tween.TRANS_SINE)
@@ -238,7 +246,7 @@ func _build_dream_space() -> void:
 	camera.position = Vector3(0, 1.7, 7.0)
 	camera.fov = 58.0
 	dream_root.add_child(camera)
-	camera.look_at(Vector3(0, 1.35, 0), Vector3.UP)
+	camera.look_at(dream_root.position + Vector3(0, 1.35, 0), Vector3.UP)
 	camera.current = true
 	var camera_tween := create_tween()
 	camera_tween.tween_property(camera, "position", Vector3(0, 1.55, 4.8), 12.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
