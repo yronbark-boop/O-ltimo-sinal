@@ -297,8 +297,7 @@ func _calculate_right_arm_ik(target_global_position: Vector3) -> Dictionary:
 	return _calculate_arm_ik(right_arm, right_elbow, right_wrist, target_global_position)
 
 
-# Public interaction hook: call this for either arm when an object supplies a
-# world-space hand target. The caller remains responsible for finger/grip poses.
+# Public positional IK hook retained for callers that only know a hand point.
 func apply_arm_ik_target(side: String, target_global_position: Vector3, pole_local: Vector3 = Vector3(0.0, 0.0, 1.0)) -> bool:
 	var arm: Node3D = left_arm if side.to_lower() == "left" else right_arm
 	if not arm:
@@ -313,6 +312,70 @@ func apply_arm_ik_target(side: String, target_global_position: Vector3, pole_loc
 	elbow.rotation = pose["elbow"]
 	wrist.position = pose["wrist_position"]
 	return true
+
+
+# Full hand-contact entry point. The supplied transform is the desired palm
+# pose in world space; the solver places the elbow, then the wrist is aligned
+# to the target transform. grip_strength is normalized from 0 (open) to 1 (closed).
+func apply_hand_contact_target(side: String, target_global_transform: Transform3D, grip_strength: float = 1.0, pole_local: Vector3 = Vector3(0.0, 0.0, 1.0)) -> bool:
+	var use_left := side.to_lower() == "left"
+	var arm: Node3D = left_arm if use_left else right_arm
+	var elbow: Node3D = arm.get_node_or_null("Elbow") as Node3D if arm else null
+	var wrist: Node3D = elbow.get_node_or_null("Wrist") as Node3D if elbow else null
+	if not arm or not elbow or not wrist:
+		return false
+	var pose := _calculate_arm_ik(arm, elbow, wrist, target_global_transform.origin, pole_local)
+	arm.rotation = pose["shoulder"]
+	elbow.position = pose["elbow_position"]
+	elbow.rotation = pose["elbow"]
+	wrist.global_transform = target_global_transform
+	var fingers: Array[Node3D] = left_fingers if use_left else right_fingers
+	var curl := clampf(grip_strength, 0.0, 1.0)
+	for index in range(fingers.size()):
+		var finger := fingers[index]
+		finger.rotation.x = lerpf(0.0, deg_to_rad(-38.0 - float(index) * 4.0), curl)
+		var middle := finger.get_node_or_null("MiddleJoint") as Node3D
+		if middle:
+			middle.rotation.x = lerpf(0.0, deg_to_rad(-36.0 - float(index) * 2.0), curl)
+			var tip := middle.get_node_or_null("TipJoint") as Node3D
+			if tip:
+				tip.rotation.x = lerpf(0.0, deg_to_rad(-24.0), curl)
+	var thumb := wrist.get_node_or_null("ThumbBase") as Node3D
+	if thumb:
+		thumb.rotation = Vector3(deg_to_rad(-24.0 * curl), deg_to_rad(-16.0 * curl), deg_to_rad(18.0 * curl - 38.0))
+	return true
+
+
+func release_hand_contact(side: String) -> void:
+	var use_left := side.to_lower() == "left"
+	var arm: Node3D = left_arm if use_left else right_arm
+	var fingers: Array[Node3D] = left_fingers if use_left else right_fingers
+	if not arm:
+		return
+	var elbow := arm.get_node_or_null("Elbow") as Node3D
+	var wrist := elbow.get_node_or_null("Wrist") as Node3D if elbow else null
+	var release := create_tween()
+	release.set_parallel(true)
+	release.set_trans(Tween.TRANS_CUBIC)
+	release.set_ease(Tween.EASE_OUT)
+	release.tween_property(arm, "rotation", Vector3.ZERO, 0.28)
+	if elbow:
+		release.tween_property(elbow, "position", Vector3(0.0, -0.39, 0.0), 0.28)
+		release.tween_property(elbow, "rotation", Vector3.ZERO, 0.28)
+	if wrist:
+		release.tween_property(wrist, "position", Vector3(0.0, -0.32, 0.0), 0.28)
+		release.tween_property(wrist, "rotation", Vector3.ZERO, 0.28)
+	for finger in fingers:
+		release.tween_property(finger, "rotation", Vector3.ZERO, 0.24)
+		var middle := finger.get_node_or_null("MiddleJoint") as Node3D
+		if middle:
+			release.tween_property(middle, "rotation", Vector3.ZERO, 0.24)
+			var tip := middle.get_node_or_null("TipJoint") as Node3D
+			if tip:
+				release.tween_property(tip, "rotation", Vector3.ZERO, 0.22)
+	var thumb := wrist.get_node_or_null("ThumbBase") as Node3D if wrist else null
+	if thumb:
+		release.tween_property(thumb, "rotation", Vector3(0.0, 0.0, deg_to_rad(-38.0)), 0.24)
 
 
 func play_door_reach_animation(handle_global_position: Vector3) -> void:
@@ -704,6 +767,20 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_procedural_walk(delta)
 
+func _resolve_foot_target(ankle_target_local: Vector3) -> Vector3:
+	# Probe the real floor below the animated ankle target. This keeps the foot
+	# from sinking through uneven walkable surfaces when collision is available.
+	var candidate_global := character_visual.to_global(ankle_target_local)
+	var ray_start := candidate_global + Vector3.UP * 0.34
+	var ray_end := candidate_global - Vector3.UP * 0.82
+	var query := PhysicsRayQueryParameters3D.create(ray_start, ray_end, 1, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return ankle_target_local
+	var grounded_global: Vector3 = hit["position"] + Vector3.UP * 0.065
+	return character_visual.to_local(grounded_global)
+
+
 func _apply_leg_ik(leg: Node3D, knee: Node3D, ankle_target_local: Vector3, pole_local: Vector3, weight: float) -> void:
 	var root_local := leg.position
 	var solution := IK_SOLVER.solve_two_bone(root_local, ankle_target_local, pole_local, 0.43, 0.43)
@@ -748,6 +825,8 @@ func _update_procedural_walk(delta: float) -> void:
 	# entire leg as one rigid piece. The ankle targets lift and stride independently.
 	var left_ankle_target := left_leg.position + Vector3(0.0, -0.86 + left_lift, -left_phase * stride)
 	var right_ankle_target := right_leg.position + Vector3(0.0, -0.86 + right_lift, -right_phase * stride)
+	left_ankle_target = _resolve_foot_target(left_ankle_target)
+	right_ankle_target = _resolve_foot_target(right_ankle_target)
 	_apply_leg_ik(left_leg, left_knee, left_ankle_target, Vector3(0.0, 0.0, 1.0), blend)
 	_apply_leg_ik(right_leg, right_knee, right_ankle_target, Vector3(0.0, 0.0, 1.0), blend)
 	var arm_swing := 0.29 * gait_strength * arm_scale
