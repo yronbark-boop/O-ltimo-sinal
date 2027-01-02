@@ -54,12 +54,12 @@ func _build_environment() -> void:
 	sun.shadow_enabled = true
 	add_child(sun)
 
-	# Main shell: 18 x 14 metres. The ceiling is intentionally omitted
-	# so the third-person camera can see the character indoors.
+	# Main shell: 18 x 14 metres, including a closed ceiling.
+	_box("ApartmentCeiling", Vector3(0, 3.42, 0), Vector3(18, 0.24, 14), Color(0.24, 0.23, 0.21))
 	_box("Floor", Vector3(0, -0.16, 0), Vector3(18, 0.32, 14), Color(0.30, 0.27, 0.23))
 	_box("BackWallLeftLower", Vector3(-8.3, 0.5875, -7), Vector3(1.4, 1.175, 0.25), Color(0.34, 0.34, 0.35))
 	_box("BackWallLeftUpper", Vector3(-8.3, 3.0125, -7), Vector3(1.4, 0.575, 0.25), Color(0.34, 0.34, 0.35))
-	_box("BackWallRight", Vector3(-3.1, 1.65, -7), Vector3(3.0, 3.3, 0.25), Color(0.34, 0.34, 0.35))
+	_box("BackWallLeftWindowRight", Vector3(-3.1, 1.65, -7), Vector3(3.0, 3.3, 0.25), Color(0.34, 0.34, 0.35))
 	_box("BackWallRight", Vector3(5.3, 1.65, -7), Vector3(7.4, 3.3, 0.25), Color(0.34, 0.34, 0.35))
 	_box("LeftWall", Vector3(-9, 1.65, 0), Vector3(0.25, 3.3, 14), Color(0.29, 0.30, 0.31))
 	_box("RightWall", Vector3(9, 1.65, 0), Vector3(0.25, 3.3, 14), Color(0.29, 0.30, 0.31))
@@ -533,6 +533,12 @@ func _start_title_menu() -> void:
 	title_menu.open(self)
 
 func _start_opening_sequence() -> void:
+	var controls := get_node_or_null("MobileControls")
+	var hud := get_node_or_null("HUD")
+	if controls:
+		controls.visible = false
+	if hud:
+		hud.visible = false
 	var opening := CanvasLayer.new()
 	opening.name = "OpeningSequence"
 	opening.set_script(load("res://scripts/opening_sequence.gd"))
