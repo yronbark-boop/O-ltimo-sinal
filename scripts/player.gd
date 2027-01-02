@@ -197,10 +197,16 @@ func _physics_process(delta: float) -> void:
 	var direction := Vector3(input_vector.x, 0, input_vector.y)
 	if direction.length() > 1.0:
 		direction = direction.normalized()
+	var run_requested := Input.is_action_pressed("move_run")
+	var cautious_requested := Input.is_action_pressed("move_cautious")
+	if controls and controls.has_method("is_run_held"):
+		run_requested = run_requested or controls.is_run_held()
+	if controls and controls.has_method("is_cautious_held"):
+		cautious_requested = cautious_requested or controls.is_cautious_held()
 	var desired_speed := SPEED
-	if Input.is_action_pressed("move_run"):
+	if run_requested:
 		desired_speed = SPEED * 1.55
-	elif Input.is_action_pressed("move_cautious"):
+	elif cautious_requested:
 		desired_speed = SPEED * 0.48
 	var desired_velocity := direction * desired_speed
 	var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
@@ -213,9 +219,9 @@ func _physics_process(delta: float) -> void:
 	var requested_mode := 0
 	if direction.length() > 0.05:
 		requested_mode = 1
-		if Input.is_action_pressed("move_run"):
+		if run_requested:
 			requested_mode = 3
-		elif Input.is_action_pressed("move_cautious"):
+		elif cautious_requested:
 			requested_mode = 2
 	if requested_mode != movement_mode:
 		movement_mode = requested_mode
