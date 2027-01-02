@@ -12,6 +12,9 @@ var animation_clock := 0.0
 var moving_amount := 0.0
 var left_arm: Node3D
 var right_arm: Node3D
+var left_fingers: Array[Node3D] = []
+var right_fingers: Array[Node3D] = []
+var interaction_active := false
 var left_leg: Node3D
 var right_leg: Node3D
 var left_knee: Node3D
@@ -203,23 +206,40 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 		_add_capsule(pivot, "WristCuff", 0.080, 0.075, Vector3(0, -0.695, 0), Color(0.018, 0.018, 0.021))
 		_add_box_mesh(pivot, "SleeveFoldOuter", Vector3(0.073, -0.48, 0.012), Vector3(0.012, 0.075, 0.13), Color(0.038, 0.038, 0.043))
 		_add_box_mesh(pivot, "SleeveFoldInner", Vector3(-0.073, -0.50, 0.012), Vector3(0.012, 0.060, 0.12), Color(0.032, 0.032, 0.037))
-		# Layered palm and individual fingers give the hands a clearer silhouette.
+		# Articulated hand: each finger has its own base and two curling segments.
 		_add_sphere(pivot, "Palm", Vector3(0, -0.755, 0), Vector3(0.060, 0.070, 0.043), skin)
-		_add_capsule(pivot, "FingerIndex", 0.012, 0.085, Vector3(-0.038, -0.835, 0.006), skin)
-		_add_capsule(pivot, "FingerMiddle", 0.013, 0.095, Vector3(-0.013, -0.842, 0.006), skin)
-		_add_capsule(pivot, "FingerRing", 0.012, 0.090, Vector3(0.013, -0.840, 0.006), skin)
-		_add_capsule(pivot, "FingerLittle", 0.010, 0.075, Vector3(0.037, -0.832, 0.006), skin)
-		var thumb := MeshInstance3D.new()
-		thumb.name = "Thumb"
-		var thumb_mesh := CapsuleMesh.new()
-		thumb_mesh.radius = 0.013
-		thumb_mesh.height = 0.075
-		thumb_mesh.radial_segments = 16
-		thumb.mesh = thumb_mesh
-		thumb.position = Vector3(-0.061, -0.790, 0.018)
-		thumb.rotation.z = deg_to_rad(-38.0)
-		thumb.material_override = _material(skin)
-		pivot.add_child(thumb)
+		var finger_specs := [
+			["Index", Vector3(-0.038, -0.812, 0.006), 0.011, 0.075],
+			["Middle", Vector3(-0.013, -0.818, 0.006), 0.012, 0.083],
+			["Ring", Vector3(0.013, -0.816, 0.006), 0.011, 0.078],
+			["Little", Vector3(0.037, -0.808, 0.006), 0.009, 0.066]
+		]
+		for spec in finger_specs:
+			var finger := Node3D.new()
+			finger.name = "Finger" + spec[0]
+			finger.position = spec[1]
+			pivot.add_child(finger)
+			_add_capsule(finger, "Proximal", spec[2], spec[3], Vector3(0, -spec[3] * 0.48, 0), skin)
+			var middle_joint := Node3D.new()
+			middle_joint.name = "MiddleJoint"
+			middle_joint.position = Vector3(0, -spec[3] * 0.92, 0)
+			finger.add_child(middle_joint)
+			_add_capsule(middle_joint, "Distal", spec[2] * 0.82, spec[3] * 0.62, Vector3(0, -spec[3] * 0.30, 0), skin)
+			if limb_name == "LeftArm":
+				left_fingers.append(finger)
+			else:
+				right_fingers.append(finger)
+		var thumb_base := Node3D.new()
+		thumb_base.name = "ThumbBase"
+		thumb_base.position = Vector3(-0.052, -0.775, 0.020)
+		thumb_base.rotation.z = deg_to_rad(-38.0)
+		pivot.add_child(thumb_base)
+		_add_capsule(thumb_base, "ThumbProximal", 0.013, 0.075, Vector3(0, -0.025, 0), skin)
+		var thumb_tip := Node3D.new()
+		thumb_tip.name = "ThumbTip"
+		thumb_tip.position = Vector3(0, -0.060, 0)
+		thumb_base.add_child(thumb_tip)
+		_add_capsule(thumb_tip, "ThumbDistal", 0.011, 0.052, Vector3(0, -0.018, 0), skin)
 	else:
 		_add_capsule(pivot, "Thigh", 0.13, 0.48, Vector3(0, -0.22, 0), cloth)
 		var knee := Node3D.new()
@@ -229,6 +249,35 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 		_add_sphere(knee, "KneeJoint", Vector3.ZERO, Vector3(0.09, 0.10, 0.09), cloth)
 		_add_capsule(knee, "Shin", 0.085, 0.43, Vector3(0, -0.22, 0), cloth)
 	return pivot
+
+func play_door_reach_animation() -> void:
+	if interaction_active:
+		return
+	interaction_active = true
+	var reach := create_tween()
+	reach.set_parallel(true)
+	reach.set_trans(Tween.TRANS_SINE)
+	reach.set_ease(Tween.EASE_IN_OUT)
+	reach.tween_property(right_arm, "rotation:x", deg_to_rad(-48.0), 0.28)
+	reach.tween_property(right_arm, "rotation:z", deg_to_rad(-18.0), 0.28)
+	reach.tween_property(right_arm, "rotation:y", deg_to_rad(12.0), 0.28)
+	for finger in right_fingers:
+		reach.tween_property(finger, "rotation:x", deg_to_rad(-52.0), 0.24)
+	await reach.finished
+	var hold := create_tween()
+	hold.tween_interval(0.22)
+	await hold.finished
+	var release := create_tween()
+	release.set_parallel(true)
+	release.set_trans(Tween.TRANS_SINE)
+	release.set_ease(Tween.EASE_OUT)
+	release.tween_property(right_arm, "rotation:x", 0.0, 0.32)
+	release.tween_property(right_arm, "rotation:z", -0.035, 0.32)
+	release.tween_property(right_arm, "rotation:y", 0.0, 0.32)
+	for finger in right_fingers:
+		release.tween_property(finger, "rotation:x", 0.0, 0.30)
+	await release.finished
+	interaction_active = false
 
 func _add_head_mesh(parent: Node3D, node_name: String, pos: Vector3, skin_color: Color) -> void:
 	# A tapered smooth head silhouette: slightly narrower jaw, fuller cheek area.
