@@ -27,6 +27,16 @@ var facial_expression := "neutral"
 var facial_intensity := 0.0
 var blink_clock := 0.0
 var blink_phase := 0.0
+var left_pupil_visual: Node3D
+var right_pupil_visual: Node3D
+var left_lid_visual: Node3D
+var right_lid_visual: Node3D
+var target_left_brow_rotation := 0.0
+var target_right_brow_rotation := 0.0
+var target_mouth_height := 0.018
+var target_mouth_y := 1.615
+var target_eye_open := 1.0
+var expression_smoothing := 13.0
 var skin_detail_texture: Texture2D
 var skin_normal_texture: Texture2D
 var skin_roughness_texture: Texture2D
@@ -130,6 +140,10 @@ func _build_human_model() -> void:
 	left_eye_visual = character_visual.get_node("LeftEye") as Node3D
 	right_eye_visual = character_visual.get_node("RightEye") as Node3D
 	mouth_visual = character_visual.get_node("Mouth") as Node3D
+	left_pupil_visual = character_visual.get_node("LeftPupil") as Node3D
+	right_pupil_visual = character_visual.get_node("RightPupil") as Node3D
+	left_lid_visual = character_visual.get_node("LeftUpperEyelid") as Node3D
+	right_lid_visual = character_visual.get_node("RightUpperEyelid") as Node3D
 	_add_sphere(character_visual, "LeftEyebrow", Vector3(-0.075, 1.745, 0.177), Vector3(0.052, 0.012, 0.012), hair)
 	_add_sphere(character_visual, "RightEyebrow", Vector3(0.075, 1.745, 0.177), Vector3(0.052, 0.012, 0.012), hair)
 	left_brow_visual = character_visual.get_node("LeftEyebrow") as Node3D
@@ -395,45 +409,55 @@ func set_facial_expression(expression_name: String, intensity: float = 1.0) -> v
 	_apply_facial_expression()
 
 func _apply_facial_expression() -> void:
-	if not left_brow_visual or not right_brow_visual or not mouth_visual:
-		return
+	# Set expression targets; _process blends toward them for non-mechanical transitions.
 	var amount := facial_intensity
-	left_brow_visual.rotation.z = 0.0
-	right_brow_visual.rotation.z = 0.0
-	mouth_visual.scale.y = 0.018
-	mouth_visual.position.y = 1.615
+	target_left_brow_rotation = 0.0
+	target_right_brow_rotation = 0.0
+	target_mouth_height = 0.018
+	target_mouth_y = 1.615
+	target_eye_open = 1.0
 	match facial_expression:
 		"concerned":
-			left_brow_visual.rotation.z = -0.20 * amount
-			right_brow_visual.rotation.z = 0.20 * amount
-			mouth_visual.scale.y = 0.018 + 0.010 * amount
+			target_left_brow_rotation = -0.20 * amount
+			target_right_brow_rotation = 0.20 * amount
+			target_mouth_height = 0.028
+			target_eye_open = 0.94
 		"sad":
-			left_brow_visual.rotation.z = 0.16 * amount
-			right_brow_visual.rotation.z = -0.16 * amount
-			mouth_visual.position.y = 1.610 - 0.006 * amount
-			mouth_visual.scale.y = 0.018 + 0.009 * amount
+			target_left_brow_rotation = 0.16 * amount
+			target_right_brow_rotation = -0.16 * amount
+			target_mouth_y = 1.609 - 0.006 * amount
+			target_mouth_height = 0.027
+			target_eye_open = 0.88
 		"angry":
-			left_brow_visual.rotation.z = 0.22 * amount
-			right_brow_visual.rotation.z = -0.22 * amount
-			mouth_visual.scale.y = 0.018 + 0.012 * amount
+			target_left_brow_rotation = 0.22 * amount
+			target_right_brow_rotation = -0.22 * amount
+			target_mouth_height = 0.030
+			target_eye_open = 0.86
 		"surprised":
-			left_brow_visual.position.y = 1.745 + 0.012 * amount
-			right_brow_visual.position.y = 1.745 + 0.012 * amount
-			mouth_visual.scale.y = 0.018 + 0.040 * amount
+			target_mouth_height = 0.058
+			target_eye_open = 1.28
 		"relieved":
-			left_brow_visual.rotation.z = -0.06 * amount
-			right_brow_visual.rotation.z = 0.06 * amount
-			mouth_visual.scale.y = 0.018 + 0.008 * amount
+			target_left_brow_rotation = -0.06 * amount
+			target_right_brow_rotation = 0.06 * amount
+			target_mouth_height = 0.026
+			target_eye_open = 1.04
 		"focused":
-			left_brow_visual.rotation.z = 0.10 * amount
-			right_brow_visual.rotation.z = -0.10 * amount
-			mouth_visual.scale.y = 0.018
-	if facial_expression != "surprised":
-		left_brow_visual.position.y = 1.745
-		right_brow_visual.position.y = 1.745
+			target_left_brow_rotation = 0.10 * amount
+			target_right_brow_rotation = -0.10 * amount
+			target_mouth_height = 0.018
+			target_eye_open = 0.90
+
 
 func _process(delta: float) -> void:
-	# Subtle autonomous blinking; expression changes remain available to story scripts.
+	# Smooth facial acting and natural blinks. All targets are bounded to avoid drift.
+	var face_blend := 1.0 - exp(-expression_smoothing * delta)
+	if left_brow_visual and right_brow_visual and mouth_visual:
+		left_brow_visual.rotation.z = lerpf(left_brow_visual.rotation.z, target_left_brow_rotation, face_blend)
+		right_brow_visual.rotation.z = lerpf(right_brow_visual.rotation.z, target_right_brow_rotation, face_blend)
+		mouth_visual.scale.y = lerpf(mouth_visual.scale.y, target_mouth_height, face_blend)
+		mouth_visual.position.y = lerpf(mouth_visual.position.y, target_mouth_y, face_blend)
+		left_brow_visual.position.y = lerpf(left_brow_visual.position.y, 1.745 + (0.012 * facial_intensity if facial_expression == "surprised" else 0.0), face_blend)
+		right_brow_visual.position.y = lerpf(right_brow_visual.position.y, 1.745 + (0.012 * facial_intensity if facial_expression == "surprised" else 0.0), face_blend)
 	blink_clock += delta
 	if blink_clock >= 3.2:
 		blink_clock = 0.0
@@ -443,10 +467,18 @@ func _process(delta: float) -> void:
 	var blink_amount := 0.0
 	if blink_phase > 0.0:
 		blink_amount = sin((0.16 - blink_phase) / 0.16 * PI)
-	var eye_scale := 1.0 - blink_amount * 0.88
+	var eye_scale := target_eye_open * (1.0 - blink_amount * 0.90)
 	if left_eye_visual and right_eye_visual:
-		left_eye_visual.scale.y = 0.036 * eye_scale
-		right_eye_visual.scale.y = 0.036 * eye_scale
+		left_eye_visual.scale.y = lerpf(left_eye_visual.scale.y, 0.036 * eye_scale, face_blend)
+		right_eye_visual.scale.y = lerpf(right_eye_visual.scale.y, 0.036 * eye_scale, face_blend)
+	if left_pupil_visual and right_pupil_visual:
+		left_pupil_visual.scale.y = lerpf(left_pupil_visual.scale.y, 0.012 * eye_scale, face_blend)
+		right_pupil_visual.scale.y = lerpf(right_pupil_visual.scale.y, 0.012 * eye_scale, face_blend)
+	if left_lid_visual and right_lid_visual:
+		var lid_drop := (1.0 - minf(target_eye_open, 1.0)) * 0.008 + blink_amount * 0.010
+		left_lid_visual.position.y = lerpf(left_lid_visual.position.y, 1.721 - lid_drop, face_blend)
+		right_lid_visual.position.y = lerpf(right_lid_visual.position.y, 1.721 - lid_drop, face_blend)
+
 
 func _physics_process(delta: float) -> void:
 	var input_vector := Vector2.ZERO
