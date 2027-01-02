@@ -95,12 +95,29 @@ func play(player_ref: CharacterBody3D) -> void:
 	var fade_to_apartment := create_tween()
 	fade_to_apartment.tween_property(overlay, "color:a", 0.0, 1.6)
 	await fade_to_apartment.finished
-	active_player.global_position = Vector3(-4.0, 0.1, -2.5)
+	# Erick wakes up in his own bed, rather than appearing already standing.
+	active_player.global_position = Vector3(-6.1, 0.72, -2.4)
+	active_player.rotation.y = 0.0
 	active_player.visible = true
-	active_player.set_physics_process(true)
+	active_player.set_physics_process(false)
 	var player_camera := active_player.get_node_or_null("CameraPivot/SpringArm3D/Camera3D") as Camera3D
+	var camera_pivot := active_player.get_node_or_null("CameraPivot") as Node3D
+	var character_visual := active_player.get_node_or_null("ErickVisual") as Node3D
 	if player_camera:
 		player_camera.current = true
+	if camera_pivot:
+		camera_pivot.rotation.x = deg_to_rad(-34.0)
+		camera_pivot.position.y = 0.95
+	if character_visual:
+		character_visual.rotation.x = deg_to_rad(-82.0)
+		var wake_tween := create_tween()
+		wake_tween.set_parallel(true)
+		wake_tween.tween_property(character_visual, "rotation:x", 0.0, 2.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		if camera_pivot:
+			wake_tween.tween_property(camera_pivot, "rotation:x", deg_to_rad(-10.0), 2.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			wake_tween.tween_property(camera_pivot, "position:y", 1.48, 2.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		await wake_tween.finished
+	active_player.set_physics_process(true)
 	subtitle.text = "Um ano se passou desde o desaparecimento de Helena."
 	await get_tree().create_timer(3.0).timeout
 	subtitle.text = ""
