@@ -12,6 +12,11 @@ var near_door := false
 var door_open := false
 var key_area: Area3D
 var door_pivot: Node3D
+var opening_controller: CanvasLayer
+var near_bathroom := false
+var near_computer := false
+var opening_stage := 0 # 0 wash face, 1 research, 2 find keys, 3 leave
+var cutscene_busy := false
 
 func _ready() -> void:
 	_build_environment()
@@ -19,6 +24,7 @@ func _ready() -> void:
 	_build_player()
 	_build_interface()
 	_build_interactables()
+	_build_computer_station()
 	_start_title_menu()
 
 
@@ -607,38 +613,78 @@ func _on_key_exited(body: Node3D) -> void:
 		near_key = false
 
 func _process(_delta: float) -> void:
-	# The key has a restrained idle motion so it reads as a discoverable object.
+	if not is_instance_valid(player) or cutscene_busy:
+		return
 	if is_instance_valid(key_area) and not key_found:
 		var key_time := Time.get_ticks_msec() * 0.001
 		key_area.position.y = 0.95 + sin(key_time * 1.7) * 0.055
 		key_area.rotation.y = sin(key_time * 0.65) * 0.12
+	near_bathroom = player.global_position.distance_to(Vector3(-7.1, 0.0, 2.0)) < 1.65
+	near_computer = player.global_position.distance_to(Vector3(-1.05, 0.0, -4.65)) < 1.8
+	near_key = player.global_position.distance_to(key_area.global_position) < 1.35 if is_instance_valid(key_area) and not key_found else false
 	near_door = player.global_position.distance_to(Vector3(0, 0, -6.85)) < 2.0
-	if key_found:
-		status_label.text = "Chaves encontradas. Vá até a porta."
-	else:
-		status_label.text = "Encontre as chaves no quarto."
-	if near_key and not key_found:
-		prompt_label.text = "Toque em INTERAGIR para pegar as chaves"
-	elif near_door:
-		prompt_label.text = "Toque em INTERAGIR para abrir a porta"
-	else:
-		prompt_label.text = ""
+	match opening_stage:
+		0:
+			status_label.text = "Lave o rosto no banheiro."
+			prompt_label.text = "Toque em INTERAGIR para lavar o rosto" if near_bathroom else "Vá até o banheiro."
+		1:
+			status_label.text = "Pesquise no computador sobre o lugar do sonho."
+			prompt_label.text = "Toque em INTERAGIR para pesquisar" if near_computer else "Vá até o computador."
+		2:
+			status_label.text = "Pegue suas chaves antes de sair."
+			prompt_label.text = "Toque em INTERAGIR para pegar as chaves" if near_key else ("Encontre as chaves no quarto." if not key_found else "Vá até a porta.")
+		_:
+			status_label.text = "Saia do apartamento."
+			prompt_label.text = "Toque em INTERAGIR para abrir a porta" if near_door else "Vá até a porta."
 
 func try_interact() -> void:
-	if near_key and not key_found:
+	if cutscene_busy:
+		return
+	if opening_stage == 0 and near_bathroom:
+		cutscene_busy = true
+		opening_controller.play_face_wash(player)
+		await opening_controller.cutscene_finished
+		cutscene_busy = false
+		opening_stage = 1
+	elif opening_stage == 1 and near_computer:
+		cutscene_busy = true
+		opening_controller.play_research(player)
+		await opening_controller.cutscene_finished
+		cutscene_busy = false
+		opening_stage = 2
+	elif opening_stage >= 2 and near_key and not key_found:
 		key_found = true
 		key_area.queue_free()
 		near_key = false
+		opening_stage = 3
 		status_label.text = "Você encontrou as chaves."
-	elif near_door and key_found and not door_open:
+	elif opening_stage >= 3 and near_door and key_found and not door_open:
 		door_open = true
 		var door_tween := create_tween()
 		door_tween.set_trans(Tween.TRANS_SINE)
 		door_tween.set_ease(Tween.EASE_OUT)
 		door_tween.tween_property(door_pivot, "rotation:y", deg_to_rad(-85.0), 0.9)
-		status_label.text = "A saída está aberta. Próxima etapa: o carro."
+		status_label.text = "A saída está aberta."
 	elif near_door and not key_found:
 		status_label.text = "A porta está trancada. Preciso das chaves."
+
+func _build_computer_station() -> void:
+	# Compact desk and monitor placed in the open bedroom/living-room passage.
+	_visual_box("ResearchDesk", Vector3(-1.10, 0.78, -5.15), Vector3(1.75, 0.12, 0.82), Color(0.20, 0.14, 0.10))
+	_visual_box("ResearchDeskLegA", Vector3(-1.78, 0.39, -4.86), Vector3(0.08, 0.78, 0.08), Color(0.10, 0.08, 0.07))
+	_visual_box("ResearchDeskLegB", Vector3(-0.42, 0.39, -4.86), Vector3(0.08, 0.78, 0.08), Color(0.10, 0.08, 0.07))
+	_visual_box("ResearchDeskLegC", Vector3(-1.78, 0.39, -5.44), Vector3(0.08, 0.78, 0.08), Color(0.10, 0.08, 0.07))
+	_visual_box("ResearchDeskLegD", Vector3(-0.42, 0.39, -5.44), Vector3(0.08, 0.78, 0.08), Color(0.10, 0.08, 0.07))
+	var monitor_mat := StandardMaterial3D.new()
+	monitor_mat.albedo_color = Color(0.018, 0.035, 0.052)
+	monitor_mat.emission_enabled = true
+	monitor_mat.emission = Color(0.035, 0.10, 0.15)
+	monitor_mat.emission_energy_multiplier = 0.65
+	var monitor := _visual_box("ResearchMonitor", Vector3(-1.10, 1.38, -5.40), Vector3(0.92, 0.62, 0.07), Color(0.018, 0.035, 0.052))
+	monitor.material_override = monitor_mat
+	_visual_box("ResearchMonitorStand", Vector3(-1.10, 1.02, -5.37), Vector3(0.12, 0.28, 0.12), Color(0.12, 0.13, 0.14))
+	_visual_box("ResearchKeyboard", Vector3(-1.10, 0.87, -4.98), Vector3(0.56, 0.035, 0.20), Color(0.055, 0.06, 0.065))
+	_add_room_light(Vector3(-1.10, 1.65, -5.65), Color(0.32, 0.55, 0.78), 0.32, 2.6)
 
 func set_near_door(value: bool) -> void:
 	near_door = value
@@ -863,11 +909,11 @@ func _start_opening_sequence() -> void:
 		controls.visible = false
 	if hud:
 		hud.visible = false
-	var opening := CanvasLayer.new()
-	opening.name = "OpeningSequence"
-	opening.set_script(load("res://scripts/opening_sequence.gd"))
-	add_child(opening)
-	opening.play(player)
+	opening_controller = CanvasLayer.new()
+	opening_controller.name = "OpeningSequence"
+	opening_controller.set_script(load("res://scripts/opening_sequence.gd"))
+	add_child(opening_controller)
+	opening_controller.play(player)
 
 
 func _build_exterior_view() -> void:
