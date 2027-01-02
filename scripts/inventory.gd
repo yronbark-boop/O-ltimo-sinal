@@ -17,11 +17,9 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var main := get_tree().current_scene
-	if is_instance_valid(main) and "key_found" in main and main.key_found and not key_was_found:
+	if is_instance_valid(main) and main.get("key_found") == true and not key_was_found:
 		key_was_found = true
 		add_item("Chaves do apartamento", "Chaves", "Abrem a porta de saída do apartamento.", 1)
-	if Input.is_action_just_pressed("inventory"):
-		toggle_inventory()
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_I:
