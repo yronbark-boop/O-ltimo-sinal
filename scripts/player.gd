@@ -12,6 +12,7 @@ var animation_clock := 0.0
 var moving_amount := 0.0
 var left_arm: Node3D
 var right_arm: Node3D
+var right_wrist: Node3D
 var left_fingers: Array[Node3D] = []
 var right_fingers: Array[Node3D] = []
 var interaction_active := false
@@ -206,19 +207,25 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 		_add_capsule(pivot, "WristCuff", 0.080, 0.075, Vector3(0, -0.695, 0), Color(0.018, 0.018, 0.021))
 		_add_box_mesh(pivot, "SleeveFoldOuter", Vector3(0.073, -0.48, 0.012), Vector3(0.012, 0.075, 0.13), Color(0.038, 0.038, 0.043))
 		_add_box_mesh(pivot, "SleeveFoldInner", Vector3(-0.073, -0.50, 0.012), Vector3(0.012, 0.060, 0.12), Color(0.032, 0.032, 0.037))
-		# Articulated hand: each finger has its own base and two curling segments.
-		_add_sphere(pivot, "Palm", Vector3(0, -0.755, 0), Vector3(0.060, 0.070, 0.043), skin)
+		# Separate wrist pivot lets the hand roll independently from the forearm.
+		var wrist := Node3D.new()
+		wrist.name = "Wrist"
+		wrist.position = Vector3(0, -0.70, 0)
+		pivot.add_child(wrist)
+		if limb_name == "RightArm":
+			right_wrist = wrist
+		_add_sphere(wrist, "Palm", Vector3(0, -0.055, 0), Vector3(0.060, 0.070, 0.043), skin)
 		var finger_specs := [
-			["Index", Vector3(-0.038, -0.812, 0.006), 0.011, 0.075],
-			["Middle", Vector3(-0.013, -0.818, 0.006), 0.012, 0.083],
-			["Ring", Vector3(0.013, -0.816, 0.006), 0.011, 0.078],
-			["Little", Vector3(0.037, -0.808, 0.006), 0.009, 0.066]
+			["Index", Vector3(-0.038, -0.112, 0.006), 0.011, 0.075],
+			["Middle", Vector3(-0.013, -0.118, 0.006), 0.012, 0.083],
+			["Ring", Vector3(0.013, -0.116, 0.006), 0.011, 0.078],
+			["Little", Vector3(0.037, -0.108, 0.006), 0.009, 0.066]
 		]
 		for spec in finger_specs:
 			var finger := Node3D.new()
 			finger.name = "Finger" + spec[0]
 			finger.position = spec[1]
-			pivot.add_child(finger)
+			wrist.add_child(finger)
 			_add_capsule(finger, "Proximal", spec[2], spec[3], Vector3(0, -spec[3] * 0.48, 0), skin)
 			var middle_joint := Node3D.new()
 			middle_joint.name = "MiddleJoint"
@@ -231,9 +238,9 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 				right_fingers.append(finger)
 		var thumb_base := Node3D.new()
 		thumb_base.name = "ThumbBase"
-		thumb_base.position = Vector3(-0.052, -0.775, 0.020)
+		thumb_base.position = Vector3(-0.052, -0.075, 0.020)
 		thumb_base.rotation.z = deg_to_rad(-38.0)
-		pivot.add_child(thumb_base)
+		wrist.add_child(thumb_base)
 		_add_capsule(thumb_base, "ThumbProximal", 0.013, 0.075, Vector3(0, -0.025, 0), skin)
 		var thumb_tip := Node3D.new()
 		thumb_tip.name = "ThumbTip"
@@ -272,7 +279,7 @@ func play_door_reach_animation(handle_global_position: Vector3) -> void:
 		var middle_joint := finger.get_node_or_null("MiddleJoint") as Node3D
 		if middle_joint:
 			reach.tween_property(middle_joint, "rotation:x", deg_to_rad(-54.0 - float(i) * 2.0), 0.38)
-	var thumb_base := right_arm.get_node_or_null("ThumbBase") as Node3D
+	var thumb_base := right_wrist.get_node_or_null("ThumbBase") as Node3D
 	var thumb_tip := thumb_base.get_node_or_null("ThumbTip") as Node3D if thumb_base else null
 	if thumb_base:
 		reach.tween_property(thumb_base, "rotation:x", deg_to_rad(-24.0), 0.36)
