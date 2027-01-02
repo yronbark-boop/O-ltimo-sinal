@@ -28,14 +28,26 @@ jobs:
         run: |
           set -eu
           apt-get update
-          apt-get install -y --no-install-recommends curl unzip ca-certificates
-          mkdir -p /tmp/godot-templates "$HOME/.local/share/godot/export_templates/4.3.stable"
+          apt-get install -y --no-install-recommends curl unzip ca-certificates openjdk-17-jdk
+          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+          export PATH="$JAVA_HOME/bin:$PATH"
+          mkdir -p "$HOME/.android" "$HOME/.config/godot" /tmp/godot-templates "$HOME/.local/share/godot/export_templates/4.3.stable"
+          keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
           curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o /tmp/godot-templates/templates.tpz
           unzip -oq /tmp/godot-templates/templates.tpz -d /tmp/godot-templates/unpacked
           test -s /tmp/godot-templates/unpacked/templates/android_debug.apk
           test -s /tmp/godot-templates/unpacked/templates/android_release.apk
           cp -a /tmp/godot-templates/unpacked/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
           ls -lh "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
+          godot --headless --editor --path . --install-android-build-template
 
       - name: Validate project
         run: godot --headless --editor --path . --quit
