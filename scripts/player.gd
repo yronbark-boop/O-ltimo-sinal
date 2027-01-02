@@ -20,6 +20,7 @@ var character_visual: Node3D
 var head_visual: Node3D
 var skin_detail_texture: Texture2D
 var skin_normal_texture: Texture2D
+var skin_roughness_texture: Texture2D
 var movement_blend := 0.0
 var last_move_direction := Vector3.ZERO
 var movement_mode := 0 # 0 idle, 1 walk, 2 cautious, 3 run
@@ -32,6 +33,7 @@ func _ready() -> void:
 	_ensure_input_actions()
 	skin_detail_texture = _create_skin_detail_texture()
 	skin_normal_texture = _create_skin_normal_texture()
+	skin_roughness_texture = _create_skin_roughness_texture()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.30
 	capsule.height = 1.72
@@ -266,6 +268,19 @@ func _create_skin_normal_texture() -> Texture2D:
 			normal_image.set_pixel(x, y, Color(normal.x * 0.5 + 0.5, normal.y * 0.5 + 0.5, normal.z * 0.5 + 0.5, 1.0))
 	return ImageTexture.create_from_image(normal_image)
 
+func _create_skin_roughness_texture() -> Texture2D:
+	# Fine roughness variation prevents skin from reflecting light like uniform plastic.
+	var image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 582941
+	for y in range(256):
+		for x in range(256):
+			var broad := sin(float(x) * 0.043) * 0.035 + cos(float(y) * 0.037) * 0.028
+			var fine := rng.randf_range(-0.045, 0.045)
+			var value := clampf(0.78 + broad + fine, 0.62, 0.92)
+			image.set_pixel(x, y, Color(value, value, value, 1.0))
+	return ImageTexture.create_from_image(image)
+
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
@@ -276,9 +291,11 @@ func _material(color: Color) -> StandardMaterial3D:
 	# Skin: broad, soft highlights rather than a plastic-looking shine.
 	if color.r > 0.45 and color.g > 0.25 and color.b > 0.18:
 		# Reduce the wax/plastic look and add fine, subtle surface variation.
-		mat.roughness = 0.90
+		mat.roughness = 0.84
 		mat.metallic = 0.0
-		mat.specular = 0.22
+		mat.specular = 0.24
+		if skin_roughness_texture:
+			mat.roughness_texture = skin_roughness_texture
 		mat.subsurf_scatter_enabled = true
 		mat.subsurf_scatter_strength = 0.08
 		mat.backlight = Color(0.10, 0.045, 0.028)
