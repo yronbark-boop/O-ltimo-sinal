@@ -203,7 +203,12 @@ func _physics_process(delta: float) -> void:
 		var camera_blend := 1.0 - exp(-CAMERA_LOOK_SMOOTHING * delta)
 		camera_pivot.rotation.y = lerp_angle(camera_pivot.rotation.y, camera_yaw_target, camera_blend)
 		camera_pivot.rotation.x = lerpf(camera_pivot.rotation.x, camera_pitch_target, camera_blend)
-	var direction := Vector3(input_vector.x, 0, input_vector.y)
+	# Movement follows the camera heading, so forward always means "where the camera looks".
+	var direction := Vector3(input_vector.x, 0.0, input_vector.y)
+	if camera_pivot:
+		var camera_basis := camera_pivot.global_transform.basis
+		direction = camera_basis.x * input_vector.x + camera_basis.z * input_vector.y
+		direction.y = 0.0
 	if direction.length() > 1.0:
 		direction = direction.normalized()
 	var run_requested := Input.is_action_pressed("move_run")
