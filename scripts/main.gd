@@ -299,6 +299,21 @@ func _make_surface_material(node_name: String, color: Color) -> StandardMaterial
 		material.metallic = 0.0
 		material.roughness = 0.64
 		texture_kind = "wood"
+	# Emissive surfaces create readable practical light sources in the city and apartment.
+	# Keep the output restrained for mobile GL Compatibility rendering.
+	if "citywindow" in key:
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = 0.85 if color.r > 0.35 else 0.22
+		material.roughness = 0.42
+	elif "tvscreen" in key or "television" in key:
+		material.emission_enabled = true
+		material.emission = Color(0.08, 0.13, 0.18)
+		material.emission_energy_multiplier = 0.28
+	elif "indicator" in key:
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = 0.65
 	material.albedo_texture = _surface_texture(texture_kind)
 	# Per-pixel roughness variation breaks up the uniform plastic sheen of flat primitives.
 	material.roughness_texture = _surface_roughness_texture(texture_kind)
