@@ -6,31 +6,28 @@ const GRAVITY := 18.0
 var camera_pivot: Node3D
 var camera: Camera3D
 var interact_area: Area3D
+var animation_clock := 0.0
+var moving_amount := 0.0
+var left_arm: Node3D
+var right_arm: Node3D
+var left_leg: Node3D
+var right_leg: Node3D
+var character_visual: Node3D
 
 func _ready() -> void:
 	_ensure_input_actions()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.34
-	capsule.height = 1.75
+	capsule.radius = 0.30
+	capsule.height = 1.72
 	var collision := CollisionShape3D.new()
 	collision.shape = capsule
-	collision.position.y = 0.88
+	collision.position.y = 0.86
 	add_child(collision)
-
-	var body_mesh := MeshInstance3D.new()
-	var body := CapsuleMesh.new()
-	body.radius = 0.34
-	body.height = 1.75
-	body_mesh.mesh = body
-	body_mesh.position.y = 0.88
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.12, 0.14, 0.18)
-	body_mesh.material_override = material
-	add_child(body_mesh)
+	_build_human_model()
 
 	camera_pivot = Node3D.new()
 	camera_pivot.name = "CameraPivot"
-	camera_pivot.position = Vector3(0, 1.55, 0)
+	camera_pivot.position = Vector3(0, 1.48, 0)
 	add_child(camera_pivot)
 	var spring := SpringArm3D.new()
 	spring.name = "SpringArm3D"
@@ -39,7 +36,6 @@ func _ready() -> void:
 	camera_pivot.add_child(spring)
 	camera = Camera3D.new()
 	camera.name = "Camera3D"
-	camera.position = Vector3(0, 0, 0)
 	spring.add_child(camera)
 	camera.current = true
 	camera_pivot.rotation.x = deg_to_rad(-10)
@@ -55,6 +51,82 @@ func _ready() -> void:
 	interact_area.body_entered.connect(_on_target_entered)
 	interact_area.body_exited.connect(_on_target_exited)
 
+func _build_human_model() -> void:
+	character_visual = Node3D.new()
+	character_visual.name = "ErickVisual"
+	add_child(character_visual)
+	var dark_clothes := Color(0.12, 0.14, 0.18)
+	var trousers := Color(0.075, 0.085, 0.11)
+	var skin := Color(0.68, 0.46, 0.34)
+	var hair := Color(0.055, 0.045, 0.04)
+	var shoe := Color(0.035, 0.032, 0.03)
+
+	_add_capsule(character_visual, "Torso", 0.25, 0.66, Vector3(0, 1.12, 0), dark_clothes)
+	_add_capsule(character_visual, "Neck", 0.095, 0.18, Vector3(0, 1.52, 0), skin)
+	_add_sphere(character_visual, "Head", Vector3(0, 1.69, 0), Vector3(0.205, 0.255, 0.19), skin)
+	_add_sphere(character_visual, "MessyHair", Vector3(0, 1.86, -0.015), Vector3(0.215, 0.14, 0.205), hair)
+	_add_sphere(character_visual, "HairFringe", Vector3(0, 1.83, 0.15), Vector3(0.17, 0.085, 0.075), hair)
+
+	left_arm = _make_limb(character_visual, "LeftArm", Vector3(-0.29, 1.34, 0), skin, dark_clothes, true)
+	right_arm = _make_limb(character_visual, "RightArm", Vector3(0.29, 1.34, 0), skin, dark_clothes, true)
+	left_leg = _make_limb(character_visual, "LeftLeg", Vector3(-0.135, 0.78, 0), skin, trousers, false)
+	right_leg = _make_limb(character_visual, "RightLeg", Vector3(0.135, 0.78, 0), skin, trousers, false)
+	_add_box_mesh(character_visual, "LeftShoe", Vector3(-0.135, 0.10, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
+	_add_box_mesh(character_visual, "RightShoe", Vector3(0.135, 0.10, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
+
+func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cloth: Color, arm: bool) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = limb_name
+	pivot.position = pos
+	parent.add_child(pivot)
+	if arm:
+		_add_capsule(pivot, "UpperSleeve", 0.105, 0.42, Vector3(0, -0.20, 0), cloth)
+		_add_capsule(pivot, "Forearm", 0.078, 0.36, Vector3(0, -0.55, 0), cloth)
+		_add_sphere(pivot, "Hand", Vector3(0, -0.76, 0), Vector3(0.075, 0.095, 0.06), skin)
+	else:
+		_add_capsule(pivot, "Thigh", 0.13, 0.48, Vector3(0, -0.22, 0), cloth)
+		_add_capsule(pivot, "Shin", 0.085, 0.43, Vector3(0, -0.61, 0), cloth)
+	return pivot
+
+func _add_capsule(parent: Node3D, node_name: String, radius: float, height: float, pos: Vector3, color: Color) -> void:
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = node_name
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	mesh_node.mesh = mesh
+	mesh_node.position = pos
+	mesh_node.material_override = _material(color)
+	parent.add_child(mesh_node)
+
+func _add_sphere(parent: Node3D, node_name: String, pos: Vector3, scale_value: Vector3, color: Color) -> void:
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = node_name
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.5
+	mesh.height = 1.0
+	mesh_node.mesh = mesh
+	mesh_node.position = pos
+	mesh_node.scale = scale_value * 2.0
+	mesh_node.material_override = _material(color)
+	parent.add_child(mesh_node)
+
+func _add_box_mesh(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, color: Color) -> void:
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = node_name
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh_node.mesh = mesh
+	mesh_node.position = pos
+	mesh_node.material_override = _material(color)
+	parent.add_child(mesh_node)
+
+func _material(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.82
+	return mat
+
 func _physics_process(delta: float) -> void:
 	var input_vector := Vector2.ZERO
 	var controls := get_tree().current_scene.get_node_or_null("MobileControls")
@@ -65,7 +137,8 @@ func _physics_process(delta: float) -> void:
 	var direction := Vector3(input_vector.x, 0, input_vector.y)
 	if direction.length() > 1.0:
 		direction = direction.normalized()
-	if direction.length() > 0.05:
+	moving_amount = direction.length()
+	if moving_amount > 0.05:
 		var target_angle := atan2(direction.x, direction.z)
 		rotation.y = lerp_angle(rotation.y, target_angle, TURN_SPEED * delta)
 		velocity.x = direction.x * SPEED
@@ -78,6 +151,16 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0
 	move_and_slide()
+	_update_procedural_walk(delta)
+
+func _update_procedural_walk(delta: float) -> void:
+	animation_clock += delta * (8.5 if moving_amount > 0.05 else 2.0)
+	var swing := sin(animation_clock) * 0.48 * moving_amount
+	left_leg.rotation.x = swing
+	right_leg.rotation.x = -swing
+	left_arm.rotation.x = -swing * 0.72
+	right_arm.rotation.x = swing * 0.72
+	character_visual.position.y = abs(sin(animation_clock * 2.0)) * 0.035 * moving_amount
 
 func _on_target_entered(body: Node3D) -> void:
 	if body.name == "ExitDoor":
