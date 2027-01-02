@@ -2,7 +2,7 @@ name: Android debug APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, visual-polish-curtain-depth]
     paths:
       - "project.godot"
       - "export_presets.cfg"
