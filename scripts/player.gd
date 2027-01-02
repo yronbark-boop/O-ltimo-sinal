@@ -282,6 +282,30 @@ func play_door_reach_animation(handle_global_position: Vector3) -> void:
 	await reach.finished
 	# Keep the hand in its grasp pose while the handle and door move.
 
+
+func swing_door_while_gripping(door_pivot: Node3D, handle: Node3D) -> void:
+	# Keep updating the shoulder/arm aim as the handle travels with the door.
+	var handle_press := create_tween()
+	handle_press.set_trans(Tween.TRANS_SINE)
+	handle_press.set_ease(Tween.EASE_IN_OUT)
+	handle_press.tween_property(handle, "rotation:z", deg_to_rad(-24.0), 0.16)
+	await handle_press.finished
+	var handle_return := create_tween()
+	handle_return.tween_property(handle, "rotation:z", 0.0, 0.18)
+	await handle_return.finished
+	var door_motion := create_tween()
+	door_motion.set_trans(Tween.TRANS_SINE)
+	door_motion.set_ease(Tween.EASE_OUT)
+	door_motion.tween_property(door_pivot, "rotation:y", deg_to_rad(-85.0), 0.9)
+	while door_motion.is_running():
+		var target_local := character_visual.to_local(handle.global_position)
+		var reach_direction := (target_local - right_arm.position).normalized()
+		var desired_rotation := Quaternion(Vector3.DOWN, reach_direction).get_euler()
+		desired_rotation.z += deg_to_rad(-9.0)
+		right_arm.rotation = right_arm.rotation.slerp(Quaternion.from_euler(desired_rotation), 0.28).get_euler()
+		await get_tree().process_frame
+	await door_motion.finished
+
 func finish_door_interaction() -> void:
 	if not interaction_active:
 		return
