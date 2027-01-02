@@ -233,17 +233,27 @@ func _add_box_mesh(parent: Node3D, node_name: String, pos: Vector3, size: Vector
 	parent.add_child(mesh_node)
 
 func _create_skin_detail_texture() -> Texture2D:
-	var image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	# Multi-scale, softly blended pigment variation and tiny pore marks.
+	const TEX_SIZE := 512
+	var image := Image.create(TEX_SIZE, TEX_SIZE, false, Image.FORMAT_RGBA8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 731942
-	for y in range(256):
-		for x in range(256):
-			var broad_variation := sin(float(x) * 0.071) * 0.008 + sin(float(y) * 0.053) * 0.006
-			var fine_variation := rng.randf_range(-0.012, 0.012)
-			var pore_tone := 0.0
-			if rng.randf() > 0.992:
-				pore_tone = -0.035
-			var variation := 1.0 + broad_variation + fine_variation + pore_tone
+	var pore_centers: Array[Vector3] = []
+	for i in range(1150):
+		pore_centers.append(Vector3(rng.randf_range(0.0, TEX_SIZE), rng.randf_range(0.0, TEX_SIZE), rng.randf_range(0.7, 1.8)))
+	for y in range(TEX_SIZE):
+		for x in range(TEX_SIZE):
+			var broad := sin(float(x) * 0.018) * 0.006 + cos(float(y) * 0.015) * 0.005
+			var fine := rng.randf_range(-0.006, 0.006)
+			var pore_mark := 0.0
+			for pore in pore_centers:
+				var dx := minf(absf(float(x) - pore.x), float(TEX_SIZE) - absf(float(x) - pore.x))
+				var dy := minf(absf(float(y) - pore.y), float(TEX_SIZE) - absf(float(y) - pore.y))
+				var distance_squared := dx * dx + dy * dy
+				var radius_squared := pore.z * pore.z
+				if distance_squared < radius_squared * 5.0:
+					pore_mark -= 0.018 * exp(-distance_squared / (radius_squared * 0.8))
+			var variation := clampf(1.0 + broad + fine + pore_mark, 0.91, 1.025)
 			image.set_pixel(x, y, Color(variation + 0.002, variation, variation - 0.002, 1.0))
 	return ImageTexture.create_from_image(image)
 
