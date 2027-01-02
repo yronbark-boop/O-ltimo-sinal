@@ -652,9 +652,11 @@ func _resume() -> void:
 	pause_panel = null
 	_set_playing(true)
 
-## Junta as caixas estáticas por material e região: muito menos chamadas de desenho.
+## Junta as caixas estáticas por tipo de superfície e região (a cor vai por
+## vértice): muito menos chamadas de desenho no celular.
 func _merge_static_meshes() -> void:
 	var batches := {}
+	var shared := {}
 	var found: Array[MeshInstance3D] = []
 	for child in get_children():
 		if child is MeshInstance3D:
@@ -666,15 +668,53 @@ func _merge_static_meshes() -> void:
 	for mi in found:
 		if not mi.mesh is BoxMesh or mi.material_override == null:
 			continue
+		var source: StandardMaterial3D = mi.material_override
+		var kind := [source.metallic, source.roughness, source.transparency, source.emission_enabled,
+			source.emission if source.emission_enabled else Color.BLACK, source.emission_energy_multiplier,
+			source.normal_scale, source.albedo_texture]
+		if not shared.has(kind):
+			var material: StandardMaterial3D = source.duplicate()
+			material.albedo_color = Color.WHITE
+			material.vertex_color_use_as_albedo = true
+			material.vertex_color_is_srgb = true
+			shared[kind] = material
 		var at := mi.global_position
-		var key := [mi.material_override, int(floor(at.x / 9.0)), int(floor(at.z / 7.5)), mi.cast_shadow]
+		var key := [shared[kind], int(floor(at.x / 9.0)), int(floor(at.z / 7.5)), mi.cast_shadow]
 		if not batches.has(key):
-			batches[key] = SurfaceTool.new()
-		batches[key].append_from(mi.mesh, 0, mi.global_transform)
+			batches[key] = [PackedVector3Array(), PackedVector3Array(), PackedFloat32Array(),
+				PackedVector2Array(), PackedColorArray(), PackedInt32Array()]
+		var batch: Array = batches[key]
+		var arrays: Array = (mi.mesh as BoxMesh).get_mesh_arrays()
+		var xform := mi.global_transform
+		var normal_basis := xform.basis.inverse().transposed()
+		var base: int = batch[0].size()
+		for v in arrays[Mesh.ARRAY_VERTEX]:
+			batch[0].append(xform * v)
+			batch[4].append(source.albedo_color)
+		for n in arrays[Mesh.ARRAY_NORMAL]:
+			batch[1].append((normal_basis * n).normalized())
+		var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+		for i in range(0, tangents.size(), 4):
+			var t := (xform.basis * Vector3(tangents[i], tangents[i + 1], tangents[i + 2])).normalized()
+			batch[2].append_array(PackedFloat32Array([t.x, t.y, t.z, tangents[i + 3]]))
+		batch[3].append_array(arrays[Mesh.ARRAY_TEX_UV])
+		for i in arrays[Mesh.ARRAY_INDEX]:
+			batch[5].append(base + i)
 		mi.free()
 	for key in batches:
+		var data: Array = batches[key]
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = data[0]
+		arrays[Mesh.ARRAY_NORMAL] = data[1]
+		arrays[Mesh.ARRAY_TANGENT] = data[2]
+		arrays[Mesh.ARRAY_TEX_UV] = data[3]
+		arrays[Mesh.ARRAY_COLOR] = data[4]
+		arrays[Mesh.ARRAY_INDEX] = data[5]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var merged := MeshInstance3D.new()
-		merged.mesh = batches[key].commit()
+		merged.mesh = mesh
 		merged.material_override = key[0]
 		merged.cast_shadow = key[3]
 		add_child(merged)
