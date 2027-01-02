@@ -352,6 +352,13 @@ func _make_surface_material(node_name: String, color: Color) -> StandardMaterial
 		material.emission_enabled = true
 		material.emission = color
 		material.emission_energy_multiplier = 0.65
+	elif "lampshade" in key or "spotlens" in key or "lightlens" in key:
+		# Small emissive fixtures read as powered light sources without extra
+		# real-time lights, keeping the apartment friendly to mobile GPUs.
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = 0.48
+		material.roughness = 0.46
 	material.albedo_texture = _surface_texture(texture_kind)
 	# Per-pixel roughness variation breaks up the uniform plastic sheen of flat primitives.
 	material.roughness_texture = _surface_roughness_texture(texture_kind)
