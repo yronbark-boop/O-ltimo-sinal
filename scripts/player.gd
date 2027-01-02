@@ -173,6 +173,12 @@ func _physics_process(delta: float) -> void:
 		input_vector = controls.get_move_vector()
 	if input_vector.length() < 0.1:
 		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var look_input := Vector2.ZERO
+	if controls and controls.has_method("get_look_vector"):
+		look_input = controls.get_look_vector()
+	if look_input.length() > 0.12 and camera_pivot:
+		camera_pivot.rotation.y -= look_input.x * delta * 2.2
+		camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - look_input.y * delta * 1.8, deg_to_rad(-55), deg_to_rad(35))
 	var direction := Vector3(input_vector.x, 0, input_vector.y)
 	if direction.length() > 1.0:
 		direction = direction.normalized()
