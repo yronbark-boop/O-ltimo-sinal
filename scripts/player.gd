@@ -289,6 +289,10 @@ func play_door_reach_animation(handle_global_position: Vector3) -> void:
 	reach.set_trans(Tween.TRANS_CUBIC)
 	reach.set_ease(Tween.EASE_OUT)
 	reach.tween_property(right_arm, "rotation", reach_rotation, 0.46)
+	# A small whole-body lean sells the weight shift toward the door.
+	reach.tween_property(character_visual, "rotation:x", deg_to_rad(-2.5), 0.46)
+	if head_visual:
+		reach.tween_property(head_visual, "rotation:x", deg_to_rad(-4.0), 0.40)
 	if right_elbow:
 		reach.tween_property(right_elbow, "rotation:z", deg_to_rad(-18.0), 0.46)
 	if right_wrist:
@@ -377,6 +381,9 @@ func finish_door_interaction() -> void:
 	release.set_trans(Tween.TRANS_CUBIC)
 	release.set_ease(Tween.EASE_IN_OUT)
 	release.tween_property(right_arm, "rotation", Vector3.ZERO, 0.40)
+	release.tween_property(character_visual, "rotation:x", 0.0, 0.44)
+	if head_visual:
+		release.tween_property(head_visual, "rotation:x", 0.0, 0.38)
 	if right_elbow:
 		release.tween_property(right_elbow, "rotation", Vector3.ZERO, 0.40)
 	if right_wrist:
@@ -712,11 +719,11 @@ func _update_procedural_walk(delta: float) -> void:
 			var target_z: float = signf(arm.position.x) * (0.035 + gait_strength * 0.025 + shoulder_tension)
 			arm.rotation.y = lerpf(arm.rotation.y, elbow_bend, blend)
 			arm.rotation.z = lerpf(arm.rotation.z, target_z, blend)
-	# Torso counter-rotation and shoulder sway make the upper body respond to each footfall.
-	var torso_lean := -0.035 * gait_strength
-	var shoulder_sway := sin(phase + PI * 0.5) * 0.018 * gait_strength
-	character_visual.rotation.x = lerpf(character_visual.rotation.x, torso_lean, blend)
-	character_visual.rotation.z = lerpf(character_visual.rotation.z, sin(phase * 0.5) * 0.012 * gait_strength, blend)
+	# Torso counter-rotation and shoulder sway respond to footsteps outside interactions.
+	if not interaction_active:
+		var torso_lean := -0.035 * gait_strength
+		character_visual.rotation.x = lerpf(character_visual.rotation.x, torso_lean, blend)
+		character_visual.rotation.z = lerpf(character_visual.rotation.z, sin(phase * 0.5) * 0.012 * gait_strength, blend)
 	var step_bob := pow(absf(sin(phase)), 1.4) * 0.014 * gait_strength
 	var idle_breath := sin(Time.get_ticks_msec() * 0.00115) * 0.005
 	character_visual.scale.y = lerpf(character_visual.scale.y, 1.0 + idle_breath, blend)
