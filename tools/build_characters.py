@@ -108,6 +108,8 @@ class Person:
         floor, top = V[body, 1].min(), V[body, 1].max()
         k = height / (top - floor)
         flip = np.array([-1.0, 1.0, -1.0])
+        V0 = V
+        J_raw_offset = np.array([0, floor, 0]) * flip * k
         V = (V - [0, floor, 0]) * k * flip
         J = (J - [0, floor, 0]) * k * flip
         shapes = {n: d * k * flip for n, d in shapes.items()}
@@ -116,12 +118,19 @@ class Person:
             if g.startswith(("helper-l-eye", "helper-r-eye", "helper-upper", "helper-lower", "helper-tongue")):
                 i = np.unique(faces[g]); W[i] = 0; W[i, B("head")] = 1
         # braços junto ao corpo
+        J_u0 = {s: J[B(f"upperarm_{s}")].copy() for s in "LR"}
         for s in "LR":
             u, f = B(f"upperarm_{s}"), B(f"forearm_{s}")
             R = rot_between(J[f] - J[u], np.array([np.sign(J[u, 0]) * 0.13, -1.0, 0.0]))
             w = (W[:, u] + W[:, f])[:, None]
             V = V * (1 - w) + ((V - J[u]) @ R.T + J[u]) * w
             J[f] = (J[f] - J[u]) @ R.T + J[u]
+            # antebraço quase reto: sem isso as mãos ficam projetadas para a frente
+            wrist = V0[skel["joints"][skel["bones"][f"wrist.{s}"]["head"]]].mean(axis=0) * flip * k - J_raw_offset
+            wrist = (wrist - J_u0[s]) @ R.T + J_u0[s]
+            R2 = rot_between(wrist - J[f], np.array([np.sign(J[u, 0]) * 0.06, -1.0, -0.08]))
+            w = W[:, f][:, None]
+            V = V * (1 - w) + ((V - J[f]) @ R2.T + J[f]) * w
         for s in "LR":
             t, sh, ft = (B(f"{n}_{s}") for n in ("thigh", "shin", "foot"))
             R = rot_between(J[ft] - J[t], np.array([np.sign(J[t, 0]) * 0.03, -1.0, 0.0]))

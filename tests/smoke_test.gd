@@ -41,12 +41,25 @@ func _run() -> void:
 	check(not main.controls.visible, "controles escondidos no menu")
 	if menu:
 		menu.queue_free()
+	# pular a abertura já no sonho também deixa tudo no lugar
 	main.start_new_game()
-	for i in 60 * 40:
+	await _frames(200)
+	var opening: Node = main.get_children().filter(func(n): return n.has_method("finish")).front()
+	check(not main.playing and not main.controls.visible, "sem controle durante o sonho")
+	opening.finish()
+	await _frames(30)
+	check(main.playing and main.player.visible and main.player.camera.current, "pular a abertura funciona")
+	main.playing = false
+	main.start_new_game()
+	var granted_at := -1.0
+	var seconds := 0.0
+	while seconds < 75.0:
 		await process_frame
+		seconds += 1.0 / 60.0
 		if main.playing:
+			granted_at = seconds
 			break
-	check(main.playing, "abertura termina e devolve o controle")
+	check(granted_at > 55.0, "controle só depois de Erick levantar (%.1f s)" % granted_at)
 	await _frames(30)
 	var p: CharacterBody3D = main.player
 	check(p.is_on_floor() and p.global_position.y < 0.1, "Erick em pé no chão ao lado da cama")
