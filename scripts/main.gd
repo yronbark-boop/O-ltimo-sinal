@@ -170,6 +170,7 @@ func _build_environment() -> void:
 
 	_build_visual_details()
 	_build_presentation_details()
+	_build_cinematic_set_dressing()
 	_build_exterior_view()
 
 	# Safe exterior landing and short walkway beyond the exit door.
@@ -744,3 +745,71 @@ func _build_exterior_view() -> void:
 		for light_side in range(2):
 			var light_x := car_x + (-0.68 if light_side == 0 else 0.68)
 			_visual_box("ParkedCarLamp_%02d_%02d" % [car_index, light_side], Vector3(light_x, -4.12, car_z + (1.88 if car_index % 2 == 0 else -1.88)), Vector3(0.28, 0.14, 0.035), lamp_color)
+
+
+func _build_cinematic_set_dressing() -> void:
+	# Small, non-colliding props and layered details improve scale and lived-in character.
+	var dark_metal := Color(0.075, 0.085, 0.09)
+	var warm_brass := Color(0.48, 0.34, 0.17)
+	var ceramic := Color(0.62, 0.61, 0.56)
+	var linen := Color(0.58, 0.55, 0.50)
+
+	# Bedroom: a folded duvet, stitched seams, bedside objects and a soft lamp glow.
+	_visual_box("BedDuvet", Vector3(-6.1, 0.755, -1.65), Vector3(2.62, 0.12, 1.85), Color(0.43, 0.45, 0.46))
+	_visual_box("DuvetFold", Vector3(-6.1, 0.825, -2.42), Vector3(2.58, 0.045, 0.18), Color(0.51, 0.52, 0.51))
+	for seam_index in range(5):
+		_visual_box("DuvetStitch_%02d" % seam_index, Vector3(-7.18 + float(seam_index) * 0.54, 0.818, -1.72), Vector3(0.012, 0.012, 1.35), linen)
+	_visual_box("BedsidePhone", Vector3(-7.78, 1.025, -4.13), Vector3(0.13, 0.035, 0.24), dark_metal)
+	_visual_box("PhoneScreen", Vector3(-7.78, 1.046, -4.13), Vector3(0.105, 0.008, 0.19), Color(0.12, 0.20, 0.24))
+	_visual_box("BedsideClock", Vector3(-8.22, 1.10, -3.82), Vector3(0.25, 0.18, 0.12), dark_metal)
+	_visual_box("BedsideClockDisplay", Vector3(-8.22, 1.11, -3.75), Vector3(0.17, 0.075, 0.012), Color(0.35, 0.55, 0.48))
+	_visual_box("BedroomCeilingLightTrim", Vector3(-5.8, 3.02, -1.8), Vector3(1.08, 0.045, 0.58), warm_brass)
+
+	# Living room: layered cushions, side table, remote and a floor lamp.
+	_visual_box("SofaThrow", Vector3(5.25, 1.18, 0.83), Vector3(1.10, 0.055, 0.72), Color(0.29, 0.30, 0.30))
+	_visual_box("SofaThrowFold", Vector3(5.25, 1.215, 1.10), Vector3(1.08, 0.035, 0.12), Color(0.39, 0.36, 0.31))
+	_visual_box("SofaPillowSeamA", Vector3(4.55, 0.985, 1.08), Vector3(0.72, 0.018, 0.018), Color(0.24, 0.22, 0.20))
+	_visual_box("SofaPillowSeamB", Vector3(5.65, 0.985, 1.08), Vector3(0.72, 0.018, 0.018), Color(0.24, 0.22, 0.20))
+	_visual_box("CoffeeRemote", Vector3(5.45, 0.635, 3.20), Vector3(0.28, 0.035, 0.09), dark_metal)
+	_visual_box("CoffeeMagazine", Vector3(4.12, 0.635, 3.12), Vector3(0.42, 0.035, 0.30), Color(0.36, 0.25, 0.19))
+	_visual_box("SideTable", Vector3(7.45, 0.45, 1.35), Vector3(0.72, 0.10, 0.72), warm_brass)
+	_visual_box("SideTableStem", Vector3(7.45, 0.23, 1.35), Vector3(0.10, 0.44, 0.10), dark_metal)
+	_visual_box("FloorLampStem", Vector3(7.75, 1.35, 2.55), Vector3(0.055, 2.55, 0.055), dark_metal)
+	_visual_box("FloorLampBase", Vector3(7.75, 0.12, 2.55), Vector3(0.42, 0.08, 0.42), dark_metal)
+	_visual_box("FloorLampShade", Vector3(7.75, 2.62, 2.55), Vector3(0.48, 0.42, 0.48), Color(0.67, 0.54, 0.37))
+	_add_room_light(Vector3(7.75, 2.45, 2.55), Color(1.0, 0.69, 0.43), 0.32, 3.0)
+
+	# Kitchen: recognisable small appliances, containers and countertop clutter.
+	_visual_box("CuttingBoard", Vector3(6.75, 1.105, -5.78), Vector3(0.72, 0.035, 0.42), Color(0.40, 0.27, 0.17))
+	_visual_box("KettleBody", Vector3(6.0, 1.32, -5.82), Vector3(0.42, 0.40, 0.36), dark_metal)
+	_visual_box("KettleHandle", Vector3(6.28, 1.34, -5.82), Vector3(0.08, 0.25, 0.22), dark_metal)
+	_visual_box("KettleBase", Vector3(6.0, 1.115, -5.82), Vector3(0.48, 0.035, 0.40), warm_brass)
+	_visual_box("KitchenJarA", Vector3(7.05, 1.30, -6.05), Vector3(0.20, 0.38, 0.20), Color(0.42, 0.36, 0.27))
+	_visual_box("KitchenJarLidA", Vector3(7.05, 1.50, -6.05), Vector3(0.22, 0.045, 0.22), warm_brass)
+	_visual_box("KitchenCup", Vector3(5.75, 1.22, -5.35), Vector3(0.18, 0.20, 0.18), ceramic)
+	_visual_box("KitchenCupHandle", Vector3(5.88, 1.24, -5.35), Vector3(0.10, 0.11, 0.06), ceramic)
+	_visual_box("FridgeTopTrim", Vector3(7.7, 2.52, -4.45), Vector3(1.12, 0.06, 1.02), dark_metal)
+	_visual_box("FridgeMagnetA", Vector3(7.34, 1.75, -3.925), Vector3(0.10, 0.13, 0.025), Color(0.55, 0.24, 0.16))
+	_visual_box("FridgeNote", Vector3(7.68, 1.70, -3.922), Vector3(0.28, 0.34, 0.018), Color(0.76, 0.70, 0.53))
+
+	# Bathroom: taps, shower controls and a small bath mat.
+	_visual_box("BathroomBathMat", Vector3(-6.7, 0.075, 4.65), Vector3(1.35, 0.035, 0.58), Color(0.34, 0.37, 0.37))
+	_visual_box("SinkTapBase", Vector3(-8.0, 1.075, 1.30), Vector3(0.18, 0.06, 0.12), warm_brass)
+	_visual_box("SinkTapNeck", Vector3(-8.0, 1.17, 1.30), Vector3(0.055, 0.18, 0.055), warm_brass)
+	_visual_box("SinkTapSpout", Vector3(-8.0, 1.25, 1.39), Vector3(0.055, 0.055, 0.22), warm_brass)
+	_visual_box("ShowerControlPlate", Vector3(-5.12, 1.55, 3.35), Vector3(0.07, 0.32, 0.32), dark_metal)
+	_visual_box("ShowerControlHandle", Vector3(-5.06, 1.55, 3.35), Vector3(0.12, 0.055, 0.055), warm_brass)
+	_visual_box("TowelFold", Vector3(-5.0, 1.30, 2.08), Vector3(0.50, 0.08, 0.10), Color(0.72, 0.69, 0.62))
+
+	# Architectural lighting details: recessed trims and small warm wall sconces.
+	_visual_box("KitchenCeilingTrim", Vector3(4.7, 3.17, -5.75), Vector3(5.9, 0.045, 0.72), dark_metal)
+	_visual_box("KitchenCeilingDiffuser", Vector3(4.7, 3.135, -5.75), Vector3(5.5, 0.025, 0.42), Color(0.76, 0.69, 0.56))
+	_visual_box("HallWallSconceBase", Vector3(1.2, 2.15, 6.78), Vector3(0.30, 0.42, 0.08), dark_metal)
+	_visual_box("HallWallSconceGlow", Vector3(1.2, 2.15, 6.72), Vector3(0.18, 0.28, 0.035), Color(0.86, 0.61, 0.34))
+	_add_room_light(Vector3(1.2, 2.15, 6.45), Color(1.0, 0.68, 0.39), 0.22, 2.4)
+
+	# Narrow window mullions and handles give the glazing a more finished construction.
+	_visual_box("BedroomWindowMullion", Vector3(-6.1, 1.95, -6.80), Vector3(0.065, 1.45, 0.08), dark_metal)
+	_visual_box("LivingWindowMullion", Vector3(5.2, 2.0, 6.80), Vector3(0.065, 1.52, 0.08), dark_metal)
+	_visual_box("BedroomWindowHandle", Vector3(-4.78, 1.95, -6.73), Vector3(0.045, 0.22, 0.045), warm_brass)
+	_visual_box("LivingWindowHandle", Vector3(6.68, 2.0, 6.73), Vector3(0.045, 0.22, 0.045), warm_brass)
