@@ -25,24 +25,38 @@ func _build_environment() -> void:
 	# kitchen at the back and a compact bathroom beside the bedroom.
 	var world_env := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.055, 0.065, 0.08)
+	# Cinematic city grade: cool overcast exterior, warm practical lights indoors.
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.12, 0.16, 0.20)
+	sky_material.sky_horizon_color = Color(0.30, 0.32, 0.32)
+	sky_material.ground_bottom_color = Color(0.055, 0.065, 0.075)
+	sky_material.ground_horizon_color = Color(0.22, 0.24, 0.25)
+	sky_material.energy_multiplier = 0.72
+	sky.sky_material = sky_material
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.62, 0.59, 0.54)
-	env.ambient_light_energy = 0.58
+	env.ambient_light_color = Color(0.48, 0.53, 0.58)
+	env.ambient_light_energy = 0.62
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.ssao_enabled = true
-	env.ssao_radius = 1.35
-	env.ssao_intensity = 1.25
-	env.ssao_power = 1.4
+	# Depth haze softens the distant city layers while keeping the apartment clear.
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.34, 0.39, 0.43)
+	env.fog_density = 0.006
+	env.fog_sun_scatter = 0.08
+	env.fog_depth_begin = 18.0
+	env.fog_depth_end = 72.0
+	env.fog_depth_curve = 1.25
+	# Subtle glow and a restrained, desaturated thriller color grade.
 	env.glow_enabled = true
-	env.glow_intensity = 0.18
-	env.glow_strength = 0.7
-	env.glow_bloom = 0.08
+	env.glow_intensity = 0.22
+	env.glow_strength = 0.78
+	env.glow_bloom = 0.06
 	env.adjustment_enabled = true
-	env.adjustment_brightness = 1.03
-	env.adjustment_contrast = 1.12
-	env.adjustment_saturation = 0.92
+	env.adjustment_brightness = 1.02
+	env.adjustment_contrast = 1.16
+	env.adjustment_saturation = 0.84
 	world_env.environment = env
 	add_child(world_env)
 
@@ -52,6 +66,10 @@ func _build_environment() -> void:
 	sun.light_energy = 0.32
 	sun.directional_shadow_max_distance = 35.0
 	sun.shadow_enabled = true
+	sun.shadow_bias = 0.035
+	sun.shadow_normal_bias = 1.6
+	sun.directional_shadow_max_distance = 48.0
+	sun.shadow_opacity = 0.82
 	add_child(sun)
 
 	# Main shell: 18 x 14 metres, including a closed ceiling.
