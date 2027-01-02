@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const ProceduralIKSolver = preload("res://scripts/procedural_ik_solver.gd")
+
 const SPEED := 2.7
 const TURN_SPEED := 6.2
 const GROUND_ACCELERATION := 9.0
@@ -273,27 +275,31 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 # This is a positional solver approximation; a Skeleton3D bone rig is still a later upgrade.
 func _calculate_right_arm_ik(target_global_position: Vector3) -> Dictionary:
 	var target_local := character_visual.to_local(target_global_position)
-	var shoulder_to_target := target_local - right_arm.position
-	if shoulder_to_target.length_squared() < 0.0001:
-		shoulder_to_target = Vector3.DOWN
-	var reach_direction := shoulder_to_target.normalized()
-	var upper_length := 0.39
-	var forearm_length := 0.32
-	var reach_distance := clampf(shoulder_to_target.length(), absf(upper_length - forearm_length) + 0.015, upper_length + forearm_length - 0.015)
-	# Law of cosines estimates the elbow bend required for this reach distance.
-	var cosine_internal := clampf((upper_length * upper_length + forearm_length * forearm_length - reach_distance * reach_distance) / (2.0 * upper_length * forearm_length), -1.0, 1.0)
-	var elbow_bend := clampf(PI - acos(cosine_internal), 0.0, deg_to_rad(82.0))
-	var shoulder_rotation := Quaternion(Vector3.DOWN, reach_direction).get_euler()
-	shoulder_rotation.z += deg_to_rad(-9.0)
-	var wrist_local := right_elbow.to_local(target_global_position) + Vector3(0.0, 0.055, 0.0) if right_elbow else Vector3(0.0, -0.32, 0.0)
-	var wrist_delta := wrist_local - right_wrist.position if right_wrist else Vector3.ZERO
-	if wrist_delta.length() > 0.20:
-		wrist_local = (right_wrist.position if right_wrist else Vector3(0.0, -0.32, 0.0)) + wrist_delta.normalized() * 0.20
+	var shoulder_local := right_arm.position
+	var solution := ProceduralIKSolver.solve_two_bone(
+		shoulder_local,
+		target_local,
+		Vector3(0.0, 0.0, 1.0),
+		0.39,
+		0.32
+	)
+	var elbow_local: Vector3 = solution["joint"]
+	var wrist_target_local: Vector3 = solution["target"]
+	var upper_direction := (elbow_local - shoulder_local).normalized()
+	var shoulder_rotation := Quaternion(Vector3.DOWN, upper_direction)
+	# Move the elbow pivot onto the solved joint, then orient the forearm toward
+	# the clamped wrist target in the upper-arm's local coordinate frame.
+	var elbow_position_in_arm := shoulder_rotation.inverse() * (elbow_local - shoulder_local)
+	var forearm_direction_in_arm := shoulder_rotation.inverse() * (wrist_target_local - elbow_local).normalized()
+	var elbow_rotation := Quaternion(Vector3.DOWN, forearm_direction_in_arm)
 	return {
-		"shoulder": shoulder_rotation,
-		"elbow": Vector3(0.0, 0.0, -elbow_bend * 0.55),
-		"wrist_position": wrist_local,
-		"reach_distance": reach_distance
+		"shoulder": shoulder_rotation.get_euler(),
+		"elbow_position": elbow_position_in_arm,
+		"elbow": elbow_rotation.get_euler(),
+		"wrist_position": Vector3(0.0, -0.32, 0.0),
+		"joint_global_local": elbow_local,
+		"target_global_local": wrist_target_local,
+		"was_clamped": solution["was_clamped"]
 	}
 
 
@@ -305,7 +311,7 @@ func play_door_reach_animation(handle_global_position: Vector3) -> void:
 	var ik_pose := _calculate_right_arm_ik(handle_global_position)
 	var reach_rotation: Vector3 = ik_pose["shoulder"]
 	var elbow_rotation: Vector3 = ik_pose["elbow"]
-	var wrist_target: Vector3 = ik_pose["wrist_position"]
+	var elbow_position: Vector3 = ik_pose["elbow_position"]
 	var reach := create_tween()
 	reach.set_parallel(true)
 	reach.set_trans(Tween.TRANS_CUBIC)
@@ -316,9 +322,10 @@ func play_door_reach_animation(handle_global_position: Vector3) -> void:
 	if head_visual:
 		reach.tween_property(head_visual, "rotation:x", deg_to_rad(-4.0), 0.40)
 	if right_elbow:
+		reach.tween_property(right_elbow, "position", elbow_position, 0.46)
 		reach.tween_property(right_elbow, "rotation", elbow_rotation, 0.46)
 	if right_wrist:
-		reach.tween_property(right_wrist, "position", wrist_target, 0.46)
+		reach.tween_property(right_wrist, "position", Vector3(0.0, -0.32, 0.0), 0.46)
 		reach.tween_property(right_wrist, "rotation", Vector3(deg_to_rad(-12.0), deg_to_rad(7.0), deg_to_rad(8.0)), 0.42)
 	for i in range(right_fingers.size()):
 		var finger := right_fingers[i]
@@ -363,12 +370,13 @@ func swing_door_while_gripping(door_pivot: Node3D, handle: Node3D) -> void:
 		var ik_pose := _calculate_right_arm_ik(handle.global_position)
 		var shoulder_goal: Vector3 = ik_pose["shoulder"]
 		var elbow_goal: Vector3 = ik_pose["elbow"]
+		var elbow_position_goal: Vector3 = ik_pose["elbow_position"]
 		right_arm.rotation = right_arm.rotation.slerp(Quaternion.from_euler(shoulder_goal), 0.28).get_euler()
 		if right_elbow:
-			right_elbow.rotation = right_elbow.rotation.lerp(elbow_goal, 0.18)
+			right_elbow.position = right_elbow.position.lerp(elbow_position_goal, 0.22)
+			right_elbow.rotation = right_elbow.rotation.slerp(Quaternion.from_euler(elbow_goal), 0.22).get_euler()
 		if right_wrist:
-			var handle_in_elbow_space: Vector3 = ik_pose["wrist_position"]
-			right_wrist.position = right_wrist.position.lerp(handle_in_elbow_space, 0.16)
+			right_wrist.position = right_wrist.position.lerp(Vector3(0.0, -0.32, 0.0), 0.16)
 			# Let the wrist subtly follow the handle's actual rotation as the door swings.
 			var door_yaw := wrapf(door_pivot.global_rotation.y, -PI, PI)
 			var handle_roll := handle.rotation.z
