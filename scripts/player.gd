@@ -72,6 +72,13 @@ func _build_human_model() -> void:
 	_add_box_mesh(character_visual, "JacketZipper", Vector3(0, 1.27, 0.249), Vector3(0.012, 0.29, 0.012), Color(0.20, 0.20, 0.21))
 	_add_box_mesh(character_visual, "JacketPocketLeft", Vector3(-0.17, 1.20, 0.22), Vector3(0.10, 0.012, 0.025), Color(0.018, 0.018, 0.022))
 	_add_box_mesh(character_visual, "JacketPocketRight", Vector3(0.17, 1.20, 0.22), Vector3(0.10, 0.012, 0.025), Color(0.018, 0.018, 0.022))
+	# Tailored construction details: shoulder panels, collar, cuffs and subtle seams.
+	_add_box_mesh(character_visual, "JacketShoulderLeft", Vector3(-0.19, 1.405, 0.015), Vector3(0.19, 0.12, 0.36), leather)
+	_add_box_mesh(character_visual, "JacketShoulderRight", Vector3(0.19, 1.405, 0.015), Vector3(0.19, 0.12, 0.36), leather)
+	_add_box_mesh(character_visual, "JacketCollarBack", Vector3(0, 1.48, -0.015), Vector3(0.30, 0.10, 0.24), leather)
+	_add_box_mesh(character_visual, "JacketHem", Vector3(0, 0.80, 0.0), Vector3(0.47, 0.055, 0.32), leather)
+	_add_box_mesh(character_visual, "JacketSeamLeft", Vector3(-0.205, 1.12, 0.198), Vector3(0.012, 0.42, 0.012), Color(0.065, 0.065, 0.07))
+	_add_box_mesh(character_visual, "JacketSeamRight", Vector3(0.205, 1.12, 0.198), Vector3(0.012, 0.42, 0.012), Color(0.065, 0.065, 0.07))
 	_add_capsule(character_visual, "Neck", 0.095, 0.18, Vector3(0, 1.52, 0), skin)
 	_add_sphere(character_visual, "Head", Vector3(0, 1.69, 0), Vector3(0.205, 0.255, 0.19), skin)
 	head_visual = character_visual.get_node("Head") as Node3D
@@ -86,6 +93,9 @@ func _build_human_model() -> void:
 	_add_sphere(character_visual, "RightEye", Vector3(0.075, 1.705, 0.174), Vector3(0.025, 0.018, 0.012), Color(0.12, 0.09, 0.075))
 	_add_sphere(character_visual, "Nose", Vector3(0, 1.665, 0.19), Vector3(0.035, 0.045, 0.035), skin)
 	_add_sphere(character_visual, "Mouth", Vector3(0, 1.615, 0.177), Vector3(0.045, 0.009, 0.008), Color(0.28, 0.12, 0.10))
+	_add_sphere(character_visual, "LeftEyebrow", Vector3(-0.075, 1.745, 0.177), Vector3(0.052, 0.012, 0.012), hair)
+	_add_sphere(character_visual, "RightEyebrow", Vector3(0.075, 1.745, 0.177), Vector3(0.052, 0.012, 0.012), hair)
+	_add_sphere(character_visual, "NoseBridge", Vector3(0, 1.685, 0.178), Vector3(0.018, 0.038, 0.018), skin)
 
 	left_arm = _make_limb(character_visual, "LeftArm", Vector3(-0.29, 1.34, 0), skin, leather, true)
 	right_arm = _make_limb(character_visual, "RightArm", Vector3(0.29, 1.34, 0), skin, leather, true)
@@ -93,6 +103,10 @@ func _build_human_model() -> void:
 	right_leg = _make_limb(character_visual, "RightLeg", Vector3(0.135, 0.78, 0), skin, trousers, false)
 	_add_box_mesh(character_visual, "LeftShoe", Vector3(-0.135, 0.10, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
 	_add_box_mesh(character_visual, "RightShoe", Vector3(0.135, 0.10, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
+	_add_box_mesh(character_visual, "LeftBootSole", Vector3(-0.135, 0.035, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
+	_add_box_mesh(character_visual, "RightBootSole", Vector3(0.135, 0.035, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
+	_add_box_mesh(character_visual, "Belt", Vector3(0, 0.82, 0.015), Vector3(0.46, 0.055, 0.30), Color(0.018, 0.018, 0.02))
+	_add_box_mesh(character_visual, "BeltBuckle", Vector3(0, 0.82, 0.173), Vector3(0.075, 0.065, 0.018), Color(0.18, 0.17, 0.15))
 
 func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cloth: Color, arm: bool) -> Node3D:
 	var pivot := Node3D.new()
@@ -144,7 +158,12 @@ func _add_box_mesh(parent: Node3D, node_name: String, pos: Vector3, size: Vector
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
-	mat.roughness = 0.38 if color.r < 0.05 and color.g < 0.05 and color.b < 0.05 else 0.82
+	mat.roughness = 0.34 if color.r < 0.04 and color.g < 0.04 and color.b < 0.04 else 0.76
+	if color.r < 0.04 and color.g < 0.04 and color.b < 0.04:
+		mat.metallic = 0.12
+		mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
+	elif color.r > 0.45 and color.g > 0.25:
+		mat.roughness = 0.68
 	return mat
 
 func _physics_process(delta: float) -> void:
