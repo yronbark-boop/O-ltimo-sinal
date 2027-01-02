@@ -644,6 +644,17 @@ func _build_presentation_details() -> void:
 		_visual_box("DiningChairLegA_%02d" % i, Vector3(x - 0.26, 0.25, -1.18), Vector3(0.08, 0.5, 0.08), dark_trim)
 		_visual_box("DiningChairLegB_%02d" % i, Vector3(x + 0.26, 0.25, -1.18), Vector3(0.08, 0.5, 0.08), dark_trim)
 
+	# Dining table setting: simple plates, placemats and cutlery.
+	_visual_box("DiningPlacematLeft", Vector3(2.05, 0.86, -2.0), Vector3(0.72, 0.018, 0.82), Color(0.20, 0.21, 0.20))
+	_visual_box("DiningPlacematRight", Vector3(2.95, 0.86, -2.0), Vector3(0.72, 0.018, 0.82), Color(0.20, 0.21, 0.20))
+	_visual_box("DiningPlateLeft", Vector3(2.05, 0.885, -2.0), Vector3(0.48, 0.025, 0.48), Color(0.72, 0.70, 0.64))
+	_visual_box("DiningPlateRight", Vector3(2.95, 0.885, -2.0), Vector3(0.48, 0.025, 0.48), Color(0.72, 0.70, 0.64))
+	_visual_box("DiningNapkinLeft", Vector3(1.72, 0.89, -2.0), Vector3(0.12, 0.018, 0.28), Color(0.48, 0.45, 0.39))
+	_visual_box("DiningNapkinRight", Vector3(3.28, 0.89, -2.0), Vector3(0.12, 0.018, 0.28), Color(0.48, 0.45, 0.39))
+	_visual_box("DiningForkLeft", Vector3(1.72, 0.91, -1.72), Vector3(0.025, 0.012, 0.24), Color(0.56, 0.57, 0.55))
+	_visual_box("DiningKnifeRight", Vector3(3.28, 0.91, -1.72), Vector3(0.025, 0.012, 0.24), Color(0.56, 0.57, 0.55))
+	_visual_box("DiningCenterBowl", Vector3(2.5, 0.90, -2.0), Vector3(0.30, 0.06, 0.30), Color(0.38, 0.40, 0.39))
+
 	# Bathroom tile lines, towel rail and shower hardware.
 	for i in range(5):
 		var x := -8.35 + float(i) * 0.78
