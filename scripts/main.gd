@@ -12,7 +12,7 @@ var near_door := false
 var door_open := false
 var key_area: Area3D
 var door_pivot: Node3D
-var opening_controller: CanvasLayer
+var opening_controller
 var near_bathroom := false
 var near_computer := false
 var opening_stage := 0 # 0 wash face, 1 research, 2 find keys, 3 leave
