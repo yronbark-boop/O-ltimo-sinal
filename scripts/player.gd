@@ -68,6 +68,9 @@ func _build_human_model() -> void:
 	_add_box_mesh(character_visual, "JacketFrontRight", Vector3(0.105, 1.30, 0.225), Vector3(0.10, 0.34, 0.035), leather)
 	_add_box_mesh(character_visual, "JacketLapelsLeft", Vector3(-0.105, 1.43, 0.235), Vector3(0.11, 0.20, 0.035), leather)
 	_add_box_mesh(character_visual, "JacketLapelsRight", Vector3(0.105, 1.43, 0.235), Vector3(0.11, 0.20, 0.035), leather)
+	_add_box_mesh(character_visual, "JacketZipper", Vector3(0, 1.27, 0.249), Vector3(0.012, 0.29, 0.012), Color(0.20, 0.20, 0.21))
+	_add_box_mesh(character_visual, "JacketPocketLeft", Vector3(-0.17, 1.20, 0.22), Vector3(0.10, 0.012, 0.025), Color(0.018, 0.018, 0.022))
+	_add_box_mesh(character_visual, "JacketPocketRight", Vector3(0.17, 1.20, 0.22), Vector3(0.10, 0.012, 0.025), Color(0.018, 0.018, 0.022))
 	_add_capsule(character_visual, "Neck", 0.095, 0.18, Vector3(0, 1.52, 0), skin)
 	_add_sphere(character_visual, "Head", Vector3(0, 1.69, 0), Vector3(0.205, 0.255, 0.19), skin)
 	_add_sphere(character_visual, "MessyLongHairTop", Vector3(0, 1.87, -0.015), Vector3(0.22, 0.15, 0.21), hair)
@@ -83,7 +86,7 @@ func _build_human_model() -> void:
 	_add_sphere(character_visual, "Mouth", Vector3(0, 1.615, 0.177), Vector3(0.045, 0.009, 0.008), Color(0.28, 0.12, 0.10))
 
 	left_arm = _make_limb(character_visual, "LeftArm", Vector3(-0.29, 1.34, 0), skin, leather, true)
-	right_arm = _make_limb(character_visual, "RightArm", Vector3(0.29, 1.34, 0), skin, dark_clothes, true)
+	right_arm = _make_limb(character_visual, "RightArm", Vector3(0.29, 1.34, 0), skin, leather, true)
 	left_leg = _make_limb(character_visual, "LeftLeg", Vector3(-0.135, 0.78, 0), skin, trousers, false)
 	right_leg = _make_limb(character_visual, "RightLeg", Vector3(0.135, 0.78, 0), skin, trousers, false)
 	_add_box_mesh(character_visual, "LeftShoe", Vector3(-0.135, 0.10, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
