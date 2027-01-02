@@ -137,11 +137,45 @@ func _start_game() -> void:
 	game_root.call_deferred("_start_opening_sequence")
 
 func _show_settings() -> void:
-	var dialog := AcceptDialog.new()
+	var dialog := Window.new()
 	dialog.title = "CONFIGURAÇÕES"
-	dialog.dialog_text = "As opções de áudio, legendas e qualidade gráfica serão disponibilizadas nesta seção."
+	dialog.size = Vector2i(430, 210)
+	dialog.min_size = Vector2i(360, 190)
+	dialog.transient = true
+	dialog.exclusive = true
+	var layout := VBoxContainer.new()
+	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layout.add_theme_constant_override("separation", 12)
+	layout.add_theme_constant_override("margin_left", 22)
+	layout.add_theme_constant_override("margin_right", 22)
+	layout.add_theme_constant_override("margin_top", 18)
+	layout.add_theme_constant_override("margin_bottom", 18)
+	dialog.add_child(layout)
+	var heading := Label.new()
+	heading.text = "VOLUME GERAL"
+	heading.add_theme_color_override("font_color", Color(0.82, 0.78, 0.69))
+	layout.add_child(heading)
+	var volume := HSlider.new()
+	volume.min_value = 0.0
+	volume.max_value = 100.0
+	volume.step = 1.0
+	var master_bus := AudioServer.get_bus_index("Master")
+	volume.value = AudioServer.get_bus_volume_linear(master_bus) * 100.0 if master_bus >= 0 else 80.0
+	volume.value_changed.connect(_set_master_volume)
+	layout.add_child(volume)
+	var note := Label.new()
+	note.text = "As opções de legenda e qualidade gráfica serão adicionadas quando esses sistemas estiverem integrados."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 12)
+	note.add_theme_color_override("font_color", Color(0.58, 0.60, 0.60))
+	layout.add_child(note)
 	add_child(dialog)
 	dialog.popup_centered()
+
+func _set_master_volume(value: float) -> void:
+	var master_bus := AudioServer.get_bus_index("Master")
+	if master_bus >= 0:
+		AudioServer.set_bus_volume_linear(master_bus, maxf(value / 100.0, 0.0001))
 
 func _show_credits() -> void:
 	var dialog := AcceptDialog.new()
