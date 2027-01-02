@@ -218,7 +218,10 @@ func _surface_texture(kind: String) -> Texture2D:
 				var thread_variation := sin(float(x) * 0.11) * sin(float(y) * 0.09) * 0.010
 				value += thread_x + thread_y + diagonal_weave + thread_variation
 			elif kind == "plaster":
-				value += sin(float(x) * 0.055) * sin(float(y) * 0.065) * 0.042
+				var broad_mottle := sin(float(x) * 0.055 + sin(float(y) * 0.021)) * sin(float(y) * 0.065)
+				var fine_grain := sin(float(x) * 0.41 + float(y) * 0.27) * 0.010
+				var scattered_pores := 0.018 if (x * 17 + y * 29) % 97 < 3 else -0.004
+				value += broad_mottle * 0.042 + fine_grain + scattered_pores
 			elif kind == "stone":
 				value += sin(float(x) * 0.095 + sin(float(y) * 0.04)) * 0.040
 			elif kind == "tile":
@@ -253,7 +256,9 @@ func _surface_normal_texture(kind: String) -> Texture2D:
 				var thread_y := 0.078 if y % 6 == 0 else -0.012
 				value += thread_x + thread_y + sin(float(x + y) * 0.52) * 0.018
 			elif kind == "plaster":
-				value += sin(float(x) * 0.055) * sin(float(y) * 0.065) * 0.08
+				var plaster_relief := sin(float(x) * 0.055 + sin(float(y) * 0.021)) * sin(float(y) * 0.065) * 0.075
+				var tiny_pores := 0.035 if (x * 17 + y * 29) % 97 < 3 else -0.006
+				value += plaster_relief + tiny_pores + sin(float(x + y) * 0.39) * 0.012
 			elif kind == "tile":
 				value += (0.13 if x % 64 < 3 or y % 64 < 3 else -0.018)
 				value += sin(float(x) * 0.12) * sin(float(y) * 0.12) * 0.025
@@ -287,7 +292,9 @@ func _surface_roughness_texture(kind: String) -> Texture2D:
 			elif kind == "stone":
 				roughness += sin(float(x) * 0.095 + float(y) * 0.04) * 0.055
 			elif kind == "plaster":
-				roughness += sin(float(x) * 0.055) * sin(float(y) * 0.065) * 0.06
+				var plaster_variation := sin(float(x) * 0.055 + sin(float(y) * 0.021)) * sin(float(y) * 0.065) * 0.065
+				var pore_roughness := 0.045 if (x * 17 + y * 29) % 97 < 3 else -0.008
+				roughness += plaster_variation + pore_roughness + sin(float(x + y) * 0.39) * 0.018
 			elif kind == "tile":
 				roughness += 0.12 if x % 64 < 3 or y % 64 < 3 else -0.025
 			elif kind == "concrete":
