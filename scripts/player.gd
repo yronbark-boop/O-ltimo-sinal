@@ -20,6 +20,8 @@ var character_visual: Node3D
 var head_visual: Node3D
 var movement_blend := 0.0
 var last_move_direction := Vector3.ZERO
+var movement_mode := 0 # 0 idle, 1 walk, 2 cautious, 3 run
+var gait_phase_offset := 0.0
 
 func _ready() -> void:
 	_ensure_input_actions()
@@ -195,20 +197,34 @@ func _physics_process(delta: float) -> void:
 	var direction := Vector3(input_vector.x, 0, input_vector.y)
 	if direction.length() > 1.0:
 		direction = direction.normalized()
-	var desired_velocity := direction * SPEED
+	var desired_speed := SPEED
+	if Input.is_action_pressed("move_run"):
+		desired_speed = SPEED * 1.55
+	elif Input.is_action_pressed("move_cautious"):
+		desired_speed = SPEED * 0.48
+	var desired_velocity := direction * desired_speed
 	var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
 	var response := GROUND_ACCELERATION if direction.length() > 0.05 else GROUND_BRAKING
 	horizontal_velocity = horizontal_velocity.move_toward(desired_velocity, response * delta)
 	velocity.x = horizontal_velocity.x
 	velocity.z = horizontal_velocity.z
-	moving_amount = clampf(horizontal_velocity.length() / SPEED, 0.0, 1.0)
+	moving_amount = clampf(horizontal_velocity.length() / (SPEED * 1.55), 0.0, 1.0)
 	movement_blend = move_toward(movement_blend, moving_amount, delta * 2.8)
+	var requested_mode := 0
+	if direction.length() > 0.05:
+		requested_mode = 1
+		if Input.is_action_pressed("move_run"):
+			requested_mode = 3
+		elif Input.is_action_pressed("move_cautious"):
+			requested_mode = 2
+	if requested_mode != movement_mode:
+		movement_mode = requested_mode
+		gait_phase_offset = animation_clock
 	if direction.length() > 0.05:
 		var target_angle := atan2(direction.x, -direction.z)
 		var turn_weight := clampf(TURN_SPEED * delta * (0.35 + direction.length()), 0.0, 1.0)
 		rotation.y = lerp_angle(rotation.y, target_angle, turn_weight)
-	# Smoothly align the visual body with the direction of travel, allowing a little
-	# torso lag during turns instead of rotating every part as one rigid block.
+	# Smoothly align the visual body with travel while retaining a little torso follow-through.
 	var local_direction := global_transform.basis.inverse() * horizontal_velocity
 	var side_motion := clampf(local_direction.x / SPEED, -1.0, 1.0)
 	character_visual.rotation.y = lerpf(character_visual.rotation.y, -side_motion * 0.10, delta * 3.0)
@@ -230,15 +246,26 @@ func _update_procedural_walk(delta: float) -> void:
 	var left_phase := sin(phase)
 	var right_phase := sin(phase + PI)
 	var gait_strength := movement_blend
-	var stride := 0.43 * gait_strength
-	var left_lift := pow(maxf(0.0, cos(phase)), 1.35) * 0.38 * gait_strength
-	var right_lift := pow(maxf(0.0, cos(phase + PI)), 1.35) * 0.38 * gait_strength
+	var stride_scale := 1.0
+	var lift_scale := 1.0
+	var arm_scale := 1.0
+	if movement_mode == 2:
+		stride_scale = 0.58
+		lift_scale = 0.62
+		arm_scale = 0.72
+	elif movement_mode == 3:
+		stride_scale = 1.28
+		lift_scale = 1.18
+		arm_scale = 1.22
+	var stride := 0.43 * gait_strength * stride_scale
+	var left_lift := pow(maxf(0.0, cos(phase)), 1.35) * 0.38 * gait_strength * lift_scale
+	var right_lift := pow(maxf(0.0, cos(phase + PI)), 1.35) * 0.38 * gait_strength * lift_scale
 	# Opposing hip and arm swing, with a delayed knee bend for softer foot clearance.
 	left_leg.rotation.x = lerpf(left_leg.rotation.x, left_phase * stride, blend)
 	right_leg.rotation.x = lerpf(right_leg.rotation.x, right_phase * stride, blend)
 	left_knee.rotation.x = lerpf(left_knee.rotation.x, -left_lift, blend)
 	right_knee.rotation.x = lerpf(right_knee.rotation.x, -right_lift, blend)
-	var arm_swing := 0.29 * gait_strength
+	var arm_swing := 0.29 * gait_strength * arm_scale
 	left_arm.rotation.x = lerpf(left_arm.rotation.x, -right_phase * arm_swing, blend)
 	right_arm.rotation.x = lerpf(right_arm.rotation.x, -left_phase * arm_swing, blend)
 	left_arm.rotation.z = lerpf(left_arm.rotation.z, 0.035 + gait_strength * 0.025, blend)
@@ -269,7 +296,9 @@ func _ensure_input_actions() -> void:
 		"move_left": KEY_A,
 		"move_right": KEY_D,
 		"move_forward": KEY_W,
-		"move_back": KEY_S
+		"move_back": KEY_S,
+		"move_run": KEY_SHIFT,
+		"move_cautious": KEY_CTRL
 	}
 	for action_name in actions:
 		if not InputMap.has_action(action_name):
