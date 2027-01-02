@@ -272,13 +272,16 @@ func play_door_reach_animation(handle_global_position: Vector3) -> void:
 	reach.set_trans(Tween.TRANS_CUBIC)
 	reach.set_ease(Tween.EASE_OUT)
 	reach.tween_property(right_arm, "rotation", reach_rotation, 0.46)
+	if right_wrist:
+		reach.tween_property(right_wrist, "rotation", Vector3(deg_to_rad(-12.0), deg_to_rad(7.0), deg_to_rad(8.0)), 0.42)
 	for i in range(right_fingers.size()):
 		var finger := right_fingers[i]
-		var curl := deg_to_rad([-34.0, -43.0, -48.0, -52.0][i])
-		reach.tween_property(finger, "rotation:x", curl, 0.38)
+		var curl := deg_to_rad([-31.0, -40.0, -46.0, -51.0][i])
+		var finger_delay := 0.035 * float(i)
+		reach.tween_property(finger, "rotation:x", curl, 0.34).set_delay(finger_delay)
 		var middle_joint := finger.get_node_or_null("MiddleJoint") as Node3D
 		if middle_joint:
-			reach.tween_property(middle_joint, "rotation:x", deg_to_rad(-54.0 - float(i) * 2.0), 0.38)
+			reach.tween_property(middle_joint, "rotation:x", deg_to_rad(-48.0 - float(i) * 3.0), 0.34).set_delay(finger_delay + 0.025)
 	var thumb_base := right_wrist.get_node_or_null("ThumbBase") as Node3D
 	var thumb_tip := thumb_base.get_node_or_null("ThumbTip") as Node3D if thumb_base else null
 	if thumb_base:
@@ -310,6 +313,9 @@ func swing_door_while_gripping(door_pivot: Node3D, handle: Node3D) -> void:
 		var desired_rotation := Quaternion(Vector3.DOWN, reach_direction).get_euler()
 		desired_rotation.z += deg_to_rad(-9.0)
 		right_arm.rotation = right_arm.rotation.slerp(Quaternion.from_euler(desired_rotation), 0.28).get_euler()
+		if right_wrist:
+			var wrist_goal := Quaternion.from_euler(Vector3(deg_to_rad(-12.0), deg_to_rad(7.0), deg_to_rad(8.0)))
+			right_wrist.quaternion = right_wrist.quaternion.slerp(wrist_goal, 0.12)
 		await get_tree().process_frame
 	await door_motion.finished
 
@@ -321,6 +327,8 @@ func finish_door_interaction() -> void:
 	release.set_trans(Tween.TRANS_CUBIC)
 	release.set_ease(Tween.EASE_IN_OUT)
 	release.tween_property(right_arm, "rotation", Vector3.ZERO, 0.40)
+	if right_wrist:
+		release.tween_property(right_wrist, "rotation", Vector3.ZERO, 0.36)
 	for finger in right_fingers:
 		release.tween_property(finger, "rotation:x", 0.0, 0.34)
 		var middle_joint := finger.get_node_or_null("MiddleJoint") as Node3D
