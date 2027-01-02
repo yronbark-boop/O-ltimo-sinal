@@ -57,10 +57,10 @@ func _build_human_model() -> void:
 	add_child(character_visual)
 	var dark_clothes := Color(0.012, 0.012, 0.016)
 	var leather := Color(0.025, 0.025, 0.03)
-	var trousers := Color(0.075, 0.085, 0.11)
+	var trousers := Color(0.012, 0.012, 0.014)
 	var skin := Color(0.68, 0.46, 0.34)
 	var hair := Color(0.025, 0.018, 0.016)
-	var shoe := Color(0.035, 0.032, 0.03)
+	var shoe := Color(0.008, 0.008, 0.009)
 
 	_add_capsule(character_visual, "BlackShirt", 0.245, 0.65, Vector3(0, 1.12, 0), dark_clothes)
 	_add_capsule(character_visual, "LeatherJacket", 0.265, 0.69, Vector3(0, 1.12, -0.006), leather)
