@@ -18,6 +18,8 @@ var left_knee: Node3D
 var right_knee: Node3D
 var character_visual: Node3D
 var head_visual: Node3D
+var movement_blend := 0.0
+var last_move_direction := Vector3.ZERO
 
 func _ready() -> void:
 	_ensure_input_actions()
@@ -200,10 +202,16 @@ func _physics_process(delta: float) -> void:
 	velocity.x = horizontal_velocity.x
 	velocity.z = horizontal_velocity.z
 	moving_amount = clampf(horizontal_velocity.length() / SPEED, 0.0, 1.0)
+	movement_blend = move_toward(movement_blend, moving_amount, delta * 2.8)
 	if direction.length() > 0.05:
 		var target_angle := atan2(direction.x, -direction.z)
 		var turn_weight := clampf(TURN_SPEED * delta * (0.35 + direction.length()), 0.0, 1.0)
 		rotation.y = lerp_angle(rotation.y, target_angle, turn_weight)
+	# Smoothly align the visual body with the direction of travel, allowing a little
+	# torso lag during turns instead of rotating every part as one rigid block.
+	var local_direction := global_transform.basis.inverse() * horizontal_velocity
+	var side_motion := clampf(local_direction.x / SPEED, -1.0, 1.0)
+	character_visual.rotation.y = lerpf(character_visual.rotation.y, -side_motion * 0.10, delta * 3.0)
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
@@ -212,9 +220,8 @@ func _physics_process(delta: float) -> void:
 	_update_procedural_walk(delta)
 
 func _update_procedural_walk(delta: float) -> void:
-	var active := moving_amount > 0.08
-	# Advance the gait by distance travelled, so foot timing follows actual motion
-	# instead of running at a fixed clock rate when the character accelerates.
+	var active := movement_blend > 0.08
+	# Advance gait from travelled speed; fade the cycle naturally as the character stops.
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 	if active:
 		animation_clock += delta * (horizontal_speed / SPEED) * 7.2
@@ -222,7 +229,7 @@ func _update_procedural_walk(delta: float) -> void:
 	var phase := animation_clock
 	var left_phase := sin(phase)
 	var right_phase := sin(phase + PI)
-	var gait_strength := clampf(horizontal_speed / SPEED, 0.0, 1.0)
+	var gait_strength := movement_blend
 	var stride := 0.43 * gait_strength
 	var left_lift := pow(maxf(0.0, cos(phase)), 1.35) * 0.38 * gait_strength
 	var right_lift := pow(maxf(0.0, cos(phase + PI)), 1.35) * 0.38 * gait_strength
