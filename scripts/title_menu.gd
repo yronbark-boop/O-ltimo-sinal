@@ -111,6 +111,14 @@ func open(root: Node) -> void:
 	footer.anchor_bottom = 0.93
 	screen.add_child(footer)
 
+	# Soft entrance keeps the menu cinematic without delaying input.
+	content.modulate.a = 0.0
+	content.position.y += 14.0
+	var entrance := create_tween()
+	entrance.set_parallel(true)
+	entrance.tween_property(content, "modulate:a", 1.0, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	entrance.tween_property(content, "position:y", content.position.y - 14.0, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
 func _make_button(caption: String, selected := false) -> Button:
 	var button := Button.new()
 	button.text = caption
@@ -125,6 +133,12 @@ func _make_button(caption: String, selected := false) -> Button:
 	normal.content_margin_top = 10
 	normal.content_margin_bottom = 10
 	button.add_theme_stylebox_override("normal", normal)
+
+	var pressed := normal.duplicate()
+	pressed.bg_color = Color(0.18, 0.14, 0.085, 0.96)
+	pressed.border_color = Color(0.86, 0.68, 0.38, 1.0)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.focus_mode = Control.FOCUS_NONE
 	var hover := normal.duplicate()
 	hover.bg_color = Color(0.12, 0.10, 0.075, 0.92)
 	button.add_theme_stylebox_override("hover", hover)
