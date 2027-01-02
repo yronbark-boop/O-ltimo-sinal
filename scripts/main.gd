@@ -687,6 +687,17 @@ func _build_presentation_details() -> void:
 	_visual_box("HallConsoleDrawer", Vector3(1.0, 0.66, 5.725), Vector3(1.18, 0.24, 0.025), oak)
 	_visual_box("HallConsolePull", Vector3(1.0, 0.68, 5.70), Vector3(0.22, 0.035, 0.035), brass)
 
+	# Living-room coffee table: everyday objects with restrained silhouettes.
+	_visual_box("CoffeeTableCoaster", Vector3(4.18, 0.635, 3.02), Vector3(0.34, 0.025, 0.34), Color(0.22, 0.19, 0.16))
+	_visual_box("CoffeeTableMugBody", Vector3(4.18, 0.72, 3.02), Vector3(0.20, 0.15, 0.20), Color(0.48, 0.45, 0.39))
+	_visual_box("CoffeeTableMugTop", Vector3(4.18, 0.80, 3.02), Vector3(0.16, 0.012, 0.16), Color(0.12, 0.09, 0.07))
+	_visual_box("CoffeeTableMugHandle", Vector3(4.31, 0.73, 3.02), Vector3(0.07, 0.09, 0.045), Color(0.48, 0.45, 0.39))
+	_visual_box("CoffeeTableRemote", Vector3(5.18, 0.635, 3.05), Vector3(0.16, 0.035, 0.42), Color(0.045, 0.05, 0.055))
+	_visual_box("CoffeeTableRemoteButtonA", Vector3(5.18, 0.657, 2.91), Vector3(0.045, 0.012, 0.045), Color(0.48, 0.16, 0.12))
+	_visual_box("CoffeeTableMagazine", Vector3(5.35, 0.64, 3.52), Vector3(0.58, 0.035, 0.42), Color(0.28, 0.31, 0.32))
+	_visual_box("CoffeeTableMagazineCover", Vector3(5.35, 0.662, 3.52), Vector3(0.54, 0.012, 0.38), Color(0.38, 0.27, 0.20))
+	_visual_box("CoffeeTableMagazineSpine", Vector3(5.35, 0.672, 3.33), Vector3(0.54, 0.012, 0.025), Color(0.16, 0.14, 0.12))
+
 	# Warm accent lighting gives the practical fixtures a visual purpose.
 	_add_room_light(Vector3(-8.0, 1.55, -4.0), Color(1.0, 0.68, 0.38), 0.28, 2.2)
 	_add_room_light(Vector3(4.8, 2.9, 2.0), Color(1.0, 0.79, 0.58), 0.35, 3.0)
