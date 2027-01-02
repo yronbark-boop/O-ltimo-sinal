@@ -1,7 +1,9 @@
 extends CharacterBody3D
 
 const SPEED := 2.7
-const TURN_SPEED := 8.0
+const TURN_SPEED := 6.2
+const GROUND_ACCELERATION := 9.0
+const GROUND_BRAKING := 12.0
 const GRAVITY := 18.0
 var camera_pivot: Node3D
 var camera: Camera3D
@@ -105,10 +107,10 @@ func _build_human_model() -> void:
 	right_leg = _make_limb(character_visual, "RightLeg", Vector3(0.135, 0.78, 0), skin, trousers, false)
 	left_knee = left_leg.get_node("Knee") as Node3D
 	right_knee = right_leg.get_node("Knee") as Node3D
-	_add_box_mesh(left_knee, "LeftShoe", Vector3(0, -0.25, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
-	_add_box_mesh(right_knee, "RightShoe", Vector3(0, -0.47, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
-	_add_box_mesh(left_knee, "LeftBootSole", Vector3(0, -0.315, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
-	_add_box_mesh(right_knee, "RightBootSole", Vector3(0, -0.535, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
+	_add_box_mesh(left_knee, "LeftShoe", Vector3(0, -0.30, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
+	_add_box_mesh(right_knee, "RightShoe", Vector3(0, -0.30, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
+	_add_box_mesh(left_knee, "LeftBootSole", Vector3(0, -0.365, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
+	_add_box_mesh(right_knee, "RightBootSole", Vector3(0, -0.365, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
 	_add_box_mesh(character_visual, "Belt", Vector3(0, 0.82, 0.015), Vector3(0.46, 0.055, 0.30), Color(0.018, 0.018, 0.02))
 	_add_box_mesh(character_visual, "BeltBuckle", Vector3(0, 0.82, 0.173), Vector3(0.075, 0.065, 0.018), Color(0.18, 0.17, 0.15))
 
@@ -191,15 +193,17 @@ func _physics_process(delta: float) -> void:
 	var direction := Vector3(input_vector.x, 0, input_vector.y)
 	if direction.length() > 1.0:
 		direction = direction.normalized()
-	moving_amount = direction.length()
-	if moving_amount > 0.05:
+	var desired_velocity := direction * SPEED
+	var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
+	var response := GROUND_ACCELERATION if direction.length() > 0.05 else GROUND_BRAKING
+	horizontal_velocity = horizontal_velocity.move_toward(desired_velocity, response * delta)
+	velocity.x = horizontal_velocity.x
+	velocity.z = horizontal_velocity.z
+	moving_amount = clampf(horizontal_velocity.length() / SPEED, 0.0, 1.0)
+	if direction.length() > 0.05:
 		var target_angle := atan2(direction.x, -direction.z)
-		rotation.y = lerp_angle(rotation.y, target_angle, TURN_SPEED * delta)
-		velocity.x = direction.x * SPEED
-		velocity.z = direction.z * SPEED
-	else:
-		velocity.x = move_toward(velocity.x, 0.0, SPEED * 5.0 * delta)
-		velocity.z = move_toward(velocity.z, 0.0, SPEED * 5.0 * delta)
+		var turn_weight := clampf(TURN_SPEED * delta * (0.35 + direction.length()), 0.0, 1.0)
+		rotation.y = lerp_angle(rotation.y, target_angle, turn_weight)
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
@@ -208,38 +212,42 @@ func _physics_process(delta: float) -> void:
 	_update_procedural_walk(delta)
 
 func _update_procedural_walk(delta: float) -> void:
-	var active := moving_amount > 0.05
-	var gait_rate := 7.4 + moving_amount * 2.0
-	animation_clock += delta * (gait_rate if active else 1.35)
-	var blend := minf(delta * (8.0 if active else 5.0), 1.0)
+	var active := moving_amount > 0.08
+	# Advance the gait by distance travelled, so foot timing follows actual motion
+	# instead of running at a fixed clock rate when the character accelerates.
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	if active:
+		animation_clock += delta * (horizontal_speed / SPEED) * 7.2
+	var blend := minf(delta * (7.0 if active else 4.5), 1.0)
 	var phase := animation_clock
 	var left_phase := sin(phase)
 	var right_phase := sin(phase + PI)
-	var stride := 0.52 * moving_amount
-	var left_lift := maxf(0.0, cos(phase)) * 0.48 * moving_amount
-	var right_lift := maxf(0.0, cos(phase + PI)) * 0.48 * moving_amount
-	# Hip and knee motion are offset to create a softer heel-to-toe walking cycle.
+	var gait_strength := clampf(horizontal_speed / SPEED, 0.0, 1.0)
+	var stride := 0.43 * gait_strength
+	var left_lift := pow(maxf(0.0, cos(phase)), 1.35) * 0.38 * gait_strength
+	var right_lift := pow(maxf(0.0, cos(phase + PI)), 1.35) * 0.38 * gait_strength
+	# Opposing hip and arm swing, with a delayed knee bend for softer foot clearance.
 	left_leg.rotation.x = lerpf(left_leg.rotation.x, left_phase * stride, blend)
 	right_leg.rotation.x = lerpf(right_leg.rotation.x, right_phase * stride, blend)
 	left_knee.rotation.x = lerpf(left_knee.rotation.x, -left_lift, blend)
 	right_knee.rotation.x = lerpf(right_knee.rotation.x, -right_lift, blend)
-	var arm_swing := 0.34 * moving_amount
+	var arm_swing := 0.29 * gait_strength
 	left_arm.rotation.x = lerpf(left_arm.rotation.x, -right_phase * arm_swing, blend)
 	right_arm.rotation.x = lerpf(right_arm.rotation.x, -left_phase * arm_swing, blend)
-	left_arm.rotation.z = lerpf(left_arm.rotation.z, 0.045 + moving_amount * 0.035, blend)
-	right_arm.rotation.z = lerpf(right_arm.rotation.z, -0.045 - moving_amount * 0.035, blend)
-	# Weight shifts, a slight forward lean and a softer vertical rhythm reduce the robotic feel.
-	var torso_lean := -0.045 * moving_amount
+	left_arm.rotation.z = lerpf(left_arm.rotation.z, 0.035 + gait_strength * 0.025, blend)
+	right_arm.rotation.z = lerpf(right_arm.rotation.z, -0.035 - gait_strength * 0.025, blend)
+	# A small counter-rotation through shoulders and pelvis adds weight without exaggeration.
+	var torso_lean := -0.035 * gait_strength
 	character_visual.rotation.x = lerpf(character_visual.rotation.x, torso_lean, blend)
-	character_visual.rotation.z = lerpf(character_visual.rotation.z, sin(phase * 0.5) * 0.018 * moving_amount, blend)
-	var step_bob := absf(sin(phase)) * 0.018 * moving_amount
-	var idle_breath := sin(animation_clock * 1.15) * 0.006
+	character_visual.rotation.z = lerpf(character_visual.rotation.z, sin(phase * 0.5) * 0.012 * gait_strength, blend)
+	var step_bob := pow(absf(sin(phase)), 1.4) * 0.014 * gait_strength
+	var idle_breath := sin(Time.get_ticks_msec() * 0.00115) * 0.005
 	character_visual.scale.y = lerpf(character_visual.scale.y, 1.0 + idle_breath, blend)
 	character_visual.position.y = lerpf(character_visual.position.y, step_bob, blend)
 	if head_visual:
-		head_visual.rotation.x = lerpf(head_visual.rotation.x, -torso_lean * 0.35 + sin(phase * 0.5) * 0.012, blend)
-		head_visual.rotation.y = lerpf(head_visual.rotation.y, sin(phase * 0.25) * 0.025 * moving_amount, blend)
-		head_visual.rotation.z = lerpf(head_visual.rotation.z, sin(phase * 0.5 + 0.6) * 0.018 * moving_amount, blend)
+		head_visual.rotation.x = lerpf(head_visual.rotation.x, -torso_lean * 0.3 + sin(phase * 0.5) * 0.008 * gait_strength, blend)
+		head_visual.rotation.y = lerpf(head_visual.rotation.y, sin(phase * 0.25) * 0.018 * gait_strength, blend)
+		head_visual.rotation.z = lerpf(head_visual.rotation.z, sin(phase * 0.5 + 0.6) * 0.012 * gait_strength, blend)
 
 func _on_target_entered(body: Node3D) -> void:
 	if body.name == "ExitDoor":
