@@ -140,6 +140,13 @@ func _build_human_model() -> void:
 	_add_box_mesh(right_knee, "RightShoe", Vector3(0, -0.30, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
 	_add_box_mesh(left_knee, "LeftBootSole", Vector3(0, -0.365, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
 	_add_box_mesh(right_knee, "RightBootSole", Vector3(0, -0.365, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
+	# Restrained boot detailing: toe caps, tongues and lace rows on both shoes.
+	for foot in [left_knee, right_knee]:
+		_add_box_mesh(foot, "BootToeCap", Vector3(0, -0.285, 0.225), Vector3(0.155, 0.075, 0.075), Color(0.015, 0.015, 0.017))
+		_add_box_mesh(foot, "BootTongue", Vector3(0, -0.245, 0.105), Vector3(0.095, 0.075, 0.035), Color(0.020, 0.020, 0.023))
+		for lace_index in range(3):
+			var lace_y := -0.235 - float(lace_index) * 0.025
+			_add_box_mesh(foot, "BootLace_%d" % lace_index, Vector3(0, lace_y, 0.132), Vector3(0.105, 0.008, 0.012), Color(0.10, 0.10, 0.105))
 	_add_box_mesh(character_visual, "Belt", Vector3(0, 0.82, 0.015), Vector3(0.46, 0.055, 0.30), Color(0.018, 0.018, 0.02))
 	_add_box_mesh(character_visual, "BeltBuckle", Vector3(0, 0.82, 0.173), Vector3(0.075, 0.065, 0.018), Color(0.18, 0.17, 0.15))
 
