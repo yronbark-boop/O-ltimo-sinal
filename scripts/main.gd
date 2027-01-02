@@ -387,7 +387,10 @@ func try_interact() -> void:
 		status_label.text = "Você encontrou as chaves."
 	elif near_door and key_found and not door_open:
 		door_open = true
-		door_pivot.rotation.y = deg_to_rad(-85)
+		var door_tween := create_tween()
+		door_tween.set_trans(Tween.TRANS_SINE)
+		door_tween.set_ease(Tween.EASE_OUT)
+		door_tween.tween_property(door_pivot, "rotation:y", deg_to_rad(-85.0), 0.9)
 		status_label.text = "A saída está aberta. Próxima etapa: o carro."
 	elif near_door and not key_found:
 		status_label.text = "A porta está trancada. Preciso das chaves."
