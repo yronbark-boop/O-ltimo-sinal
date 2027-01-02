@@ -19,6 +19,7 @@ var right_knee: Node3D
 var character_visual: Node3D
 var head_visual: Node3D
 var skin_detail_texture: Texture2D
+var skin_normal_texture: Texture2D
 var movement_blend := 0.0
 var last_move_direction := Vector3.ZERO
 var movement_mode := 0 # 0 idle, 1 walk, 2 cautious, 3 run
@@ -30,6 +31,7 @@ const CAMERA_LOOK_SMOOTHING := 11.0
 func _ready() -> void:
 	_ensure_input_actions()
 	skin_detail_texture = _create_skin_detail_texture()
+	skin_normal_texture = _create_skin_normal_texture()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.30
 	capsule.height = 1.72
@@ -234,10 +236,35 @@ func _create_skin_detail_texture() -> Texture2D:
 	rng.seed = 731942
 	for y in range(256):
 		for x in range(256):
-			var variation := rng.randf_range(0.965, 1.025)
-			var warm_shift := rng.randf_range(-0.008, 0.008)
-			image.set_pixel(x, y, Color(variation + warm_shift, variation, variation - warm_shift, 1.0))
+			var broad_variation := sin(float(x) * 0.071) * 0.008 + sin(float(y) * 0.053) * 0.006
+			var fine_variation := rng.randf_range(-0.012, 0.012)
+			var pore_tone := 0.0
+			if rng.randf() > 0.992:
+				pore_tone = -0.035
+			var variation := 1.0 + broad_variation + fine_variation + pore_tone
+			image.set_pixel(x, y, Color(variation + 0.002, variation, variation - 0.002, 1.0))
 	return ImageTexture.create_from_image(image)
+
+func _create_skin_normal_texture() -> Texture2D:
+	var height_image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	var normal_image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 194237
+	for y in range(256):
+		for x in range(256):
+			var fine_pores := rng.randf_range(-0.018, 0.018)
+			var broad_form := sin(float(x) * 0.19) * 0.012 + cos(float(y) * 0.17) * 0.010
+			var height_value := 0.5 + broad_form + fine_pores
+			height_image.set_pixel(x, y, Color(height_value, height_value, height_value, 1.0))
+	for y in range(256):
+		for x in range(256):
+			var left := height_image.get_pixel((x + 255) % 256, y).r
+			var right := height_image.get_pixel((x + 1) % 256, y).r
+			var up := height_image.get_pixel(x, (y + 255) % 256).r
+			var down := height_image.get_pixel(x, (y + 1) % 256).r
+			var normal := Vector3((left - right) * 1.8, (up - down) * 1.8, 1.0).normalized()
+			normal_image.set_pixel(x, y, Color(normal.x * 0.5 + 0.5, normal.y * 0.5 + 0.5, normal.z * 0.5 + 0.5, 1.0))
+	return ImageTexture.create_from_image(normal_image)
 
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -257,6 +284,10 @@ func _material(color: Color) -> StandardMaterial3D:
 		mat.backlight = Color(0.10, 0.045, 0.028)
 		if skin_detail_texture:
 			mat.albedo_texture = skin_detail_texture
+		if skin_normal_texture:
+			mat.normal_enabled = true
+			mat.normal_texture = skin_normal_texture
+			mat.normal_scale = 0.12
 
 	# Dark clothing: preserve folds and silhouette under low indoor lighting.
 	elif color.r < 0.04 and color.g < 0.04 and color.b < 0.04:
