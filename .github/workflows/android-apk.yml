@@ -1,0 +1,58 @@
+name: Android debug APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "project.godot"
+      - "export_presets.cfg"
+      - "scenes/**"
+      - "scripts/**"
+      - "assets/**"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+jobs:
+  export-android:
+    name: Export Android debug APK
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Prepare Godot export templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/
+          mkdir -p ~/.config/
+          if [ -d /root/.config/godot ]; then
+            cp -a /root/.config/godot/. ~/.config/godot/
+          fi
+          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
+            cp -a /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
+          fi
+
+      - name: Validate project
+        run: godot --headless --editor --path . --quit
+
+      - name: Export debug APK
+        run: |
+          mkdir -p build/android
+          godot --headless --verbose --path . --export-debug "Android" build/android/O_Ultimo_Sinal.apk
+
+      - name: Verify APK
+        run: |
+          test -s build/android/O_Ultimo_Sinal.apk
+          file build/android/O_Ultimo_Sinal.apk
+          sha256sum build/android/O_Ultimo_Sinal.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: O-Ultimo-Sinal-Android-debug
+          path: build/android/O_Ultimo_Sinal.apk
+          if-no-files-found: error
+          retention-days: 14
