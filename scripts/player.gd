@@ -250,32 +250,44 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 		_add_capsule(knee, "Shin", 0.085, 0.43, Vector3(0, -0.22, 0), cloth)
 	return pivot
 
-func play_door_reach_animation() -> void:
+func play_door_reach_animation(handle_global_position: Vector3) -> void:
 	if interaction_active:
 		return
 	interaction_active = true
+	# Aim the arm toward the real handle position in the character's local space.
+	var target_local := character_visual.to_local(handle_global_position)
+	var reach_vector := target_local - right_arm.position
+	var reach_direction := reach_vector.normalized()
+	var reach_rotation := Quaternion(Vector3.DOWN, reach_direction).get_euler()
 	var reach := create_tween()
 	reach.set_parallel(true)
-	reach.set_trans(Tween.TRANS_SINE)
-	reach.set_ease(Tween.EASE_IN_OUT)
-	reach.tween_property(right_arm, "rotation:x", deg_to_rad(-48.0), 0.28)
-	reach.tween_property(right_arm, "rotation:z", deg_to_rad(-18.0), 0.28)
-	reach.tween_property(right_arm, "rotation:y", deg_to_rad(12.0), 0.28)
+	reach.set_trans(Tween.TRANS_CUBIC)
+	reach.set_ease(Tween.EASE_OUT)
+	reach.tween_property(right_arm, "rotation", reach_rotation, 0.42)
 	for finger in right_fingers:
-		reach.tween_property(finger, "rotation:x", deg_to_rad(-52.0), 0.24)
+		reach.tween_property(finger, "rotation:x", deg_to_rad(-42.0), 0.34)
+		var middle_joint := finger.get_node_or_null("MiddleJoint") as Node3D
+		if middle_joint:
+			reach.tween_property(middle_joint, "rotation:x", deg_to_rad(-58.0), 0.34)
+	var thumb_base := right_arm.get_node_or_null("ThumbBase") as Node3D
+	if thumb_base:
+		reach.tween_property(thumb_base, "rotation:x", deg_to_rad(-28.0), 0.34)
 	await reach.finished
 	var hold := create_tween()
-	hold.tween_interval(0.22)
+	hold.tween_interval(0.20)
 	await hold.finished
 	var release := create_tween()
 	release.set_parallel(true)
-	release.set_trans(Tween.TRANS_SINE)
-	release.set_ease(Tween.EASE_OUT)
-	release.tween_property(right_arm, "rotation:x", 0.0, 0.32)
-	release.tween_property(right_arm, "rotation:z", -0.035, 0.32)
-	release.tween_property(right_arm, "rotation:y", 0.0, 0.32)
+	release.set_trans(Tween.TRANS_CUBIC)
+	release.set_ease(Tween.EASE_IN_OUT)
+	release.tween_property(right_arm, "rotation", Vector3.ZERO, 0.38)
 	for finger in right_fingers:
-		release.tween_property(finger, "rotation:x", 0.0, 0.30)
+		release.tween_property(finger, "rotation:x", 0.0, 0.32)
+		var middle_joint := finger.get_node_or_null("MiddleJoint") as Node3D
+		if middle_joint:
+			release.tween_property(middle_joint, "rotation:x", 0.0, 0.32)
+	if thumb_base:
+		release.tween_property(thumb_base, "rotation:x", 0.0, 0.32)
 	await release.finished
 	interaction_active = false
 
@@ -584,10 +596,11 @@ func _update_procedural_walk(delta: float) -> void:
 	elif movement_mode == 2:
 		elbow_bend = 0.10 * gait_strength
 		shoulder_tension = 0.018 * gait_strength
-	for arm in [left_arm, right_arm]:
-		var target_z: float = arm.rotation.z
-		arm.rotation.y = lerpf(arm.rotation.y, elbow_bend, blend)
-		arm.rotation.z = lerpf(target_z, signf(arm.position.x) * (0.035 + gait_strength * 0.025 + shoulder_tension), blend)
+	if not interaction_active:
+		for arm in [left_arm, right_arm]:
+			var target_z: float = signf(arm.position.x) * (0.035 + gait_strength * 0.025 + shoulder_tension)
+			arm.rotation.y = lerpf(arm.rotation.y, elbow_bend, blend)
+			arm.rotation.z = lerpf(arm.rotation.z, target_z, blend)
 	# Torso counter-rotation and shoulder sway make the upper body respond to each footfall.
 	var torso_lean := -0.035 * gait_strength
 	var shoulder_sway := sin(phase + PI * 0.5) * 0.018 * gait_strength
