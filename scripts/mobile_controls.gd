@@ -6,6 +6,8 @@ var direction_buttons: Array[Button] = []
 var look_vector := Vector2.ZERO
 var _joy_a_was_pressed := false
 var _gamepad_move := Vector2.ZERO
+var run_held := false
+var cautious_held := false
 
 func _ready() -> void:
 	layer = 10
@@ -31,6 +33,30 @@ func _ready() -> void:
 	_style_button(interact, true)
 	interact.pressed.connect(_interact)
 	root.add_child(interact)
+
+	var run_button := Button.new()
+	run_button.name = "RunButton"
+	run_button.text = "CORRER"
+	run_button.custom_minimum_size = Vector2(132, 54)
+	run_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	run_button.position = Vector2(-162, -184)
+	run_button.add_theme_font_size_override("font_size", 15)
+	_style_button(run_button, true)
+	run_button.button_down.connect(func(): run_held = true)
+	run_button.button_up.connect(func(): run_held = false)
+	root.add_child(run_button)
+
+	var cautious_button := Button.new()
+	cautious_button.name = "CautiousButton"
+	cautious_button.text = "DEVAGAR"
+	cautious_button.custom_minimum_size = Vector2(132, 54)
+	cautious_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	cautious_button.position = Vector2(-162, -246)
+	cautious_button.add_theme_font_size_override("font_size", 15)
+	_style_button(cautious_button, false)
+	cautious_button.button_down.connect(func(): cautious_held = true)
+	cautious_button.button_up.connect(func(): cautious_held = false)
+	root.add_child(cautious_button)
 
 func _add_direction_button(parent: Control, label: String, offset: Vector2, button_size: Vector2, vector: Vector2) -> void:
 	var button := Button.new()
@@ -108,6 +134,12 @@ func get_move_vector() -> Vector2:
 
 func get_look_vector() -> Vector2:
 	return look_vector
+
+func is_run_held() -> bool:
+	return run_held
+
+func is_cautious_held() -> bool:
+	return cautious_held
 
 func _interact() -> void:
 	var main := get_tree().current_scene
