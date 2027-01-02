@@ -26,7 +26,7 @@ Erick já não usa a cápsula como representação visual do corpo: o personagem
 - O apartamento, o personagem e o novo IK ainda precisam de inspeção visual e refinamento dentro do Godot.
 - A silhueta de Helena é provisória; ela ainda não tem modelo final.
 - Os diálogos estão em texto/legendas; não há dublagem implementada.
-- Existe um workflow de validação no GitHub Actions, mas a execução desta última alteração ainda não foi confirmada. Mesmo uma validação headless não comprova qualidade visual, jogabilidade completa, desempenho em celular ou exportação Android.
+- A validação GitHub Actions do commit `d693914` concluiu com sucesso: importação/análise do projeto e inicialização headless da cena principal. Isso confirma que o projeto abre sem erro nessa execução automatizada, mas não comprova qualidade visual, skinning, jogabilidade completa, desempenho em celular ou exportação Android.
 - O personagem continua sendo uma montagem de meshes primitivas. O `Skeleton3D` anatômico já existe, mas as meshes ainda não estão vinculadas aos ossos: faltam malha humana deformável, pesos de skinning e animações importadas. O IK atual é procedural e não garante sozinho contato perfeito da mão com cada objeto.
 - Ainda não há validação de runtime desta alteração nem APK gerado/testado em dispositivo Android.
 
