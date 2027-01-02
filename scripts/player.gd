@@ -184,6 +184,12 @@ func _build_human_model() -> void:
 	_add_box_mesh(character_visual, "Belt", Vector3(0, 0.82, 0.015), Vector3(0.46, 0.055, 0.30), Color(0.018, 0.018, 0.02))
 	_add_box_mesh(character_visual, "BeltBuckle", Vector3(0, 0.82, 0.173), Vector3(0.075, 0.065, 0.018), Color(0.18, 0.17, 0.15))
 
+	# Reusable facial actor component: future character models can attach the same controller.
+	var face_controller_script := preload("res://scripts/facial_expression_controller.gd")
+	var face_controller := Node.new()
+	face_controller.set_script(face_controller_script)
+	character_visual.add_child(face_controller)
+
 func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cloth: Color, arm: bool) -> Node3D:
 	var pivot := Node3D.new()
 	pivot.name = limb_name
@@ -402,82 +408,11 @@ func _material(color: Color) -> StandardMaterial3D:
 	return mat
 
 func set_facial_expression(expression_name: String, intensity: float = 1.0) -> void:
-	# Dialogue and story scripts can call this to change the face without rebuilding it.
-	var allowed := ["neutral", "concerned", "sad", "angry", "surprised", "relieved", "focused"]
-	facial_expression = expression_name if expression_name in allowed else "neutral"
-	facial_intensity = clampf(intensity, 0.0, 1.0)
-	_apply_facial_expression()
-
-func _apply_facial_expression() -> void:
-	# Set expression targets; _process blends toward them for non-mechanical transitions.
-	var amount := facial_intensity
-	target_left_brow_rotation = 0.0
-	target_right_brow_rotation = 0.0
-	target_mouth_height = 0.018
-	target_mouth_y = 1.615
-	target_eye_open = 1.0
-	match facial_expression:
-		"concerned":
-			target_left_brow_rotation = -0.20 * amount
-			target_right_brow_rotation = 0.20 * amount
-			target_mouth_height = 0.028
-			target_eye_open = 0.94
-		"sad":
-			target_left_brow_rotation = 0.16 * amount
-			target_right_brow_rotation = -0.16 * amount
-			target_mouth_y = 1.609 - 0.006 * amount
-			target_mouth_height = 0.027
-			target_eye_open = 0.88
-		"angry":
-			target_left_brow_rotation = 0.22 * amount
-			target_right_brow_rotation = -0.22 * amount
-			target_mouth_height = 0.030
-			target_eye_open = 0.86
-		"surprised":
-			target_mouth_height = 0.058
-			target_eye_open = 1.28
-		"relieved":
-			target_left_brow_rotation = -0.06 * amount
-			target_right_brow_rotation = 0.06 * amount
-			target_mouth_height = 0.026
-			target_eye_open = 1.04
-		"focused":
-			target_left_brow_rotation = 0.10 * amount
-			target_right_brow_rotation = -0.10 * amount
-			target_mouth_height = 0.018
-			target_eye_open = 0.90
-
-
-func _process(delta: float) -> void:
-	# Smooth facial acting and natural blinks. All targets are bounded to avoid drift.
-	var face_blend := 1.0 - exp(-expression_smoothing * delta)
-	if left_brow_visual and right_brow_visual and mouth_visual:
-		left_brow_visual.rotation.z = lerpf(left_brow_visual.rotation.z, target_left_brow_rotation, face_blend)
-		right_brow_visual.rotation.z = lerpf(right_brow_visual.rotation.z, target_right_brow_rotation, face_blend)
-		mouth_visual.scale.y = lerpf(mouth_visual.scale.y, target_mouth_height, face_blend)
-		mouth_visual.position.y = lerpf(mouth_visual.position.y, target_mouth_y, face_blend)
-		left_brow_visual.position.y = lerpf(left_brow_visual.position.y, 1.745 + (0.012 * facial_intensity if facial_expression == "surprised" else 0.0), face_blend)
-		right_brow_visual.position.y = lerpf(right_brow_visual.position.y, 1.745 + (0.012 * facial_intensity if facial_expression == "surprised" else 0.0), face_blend)
-	blink_clock += delta
-	if blink_clock >= 3.2:
-		blink_clock = 0.0
-		blink_phase = 0.16
-	if blink_phase > 0.0:
-		blink_phase = maxf(0.0, blink_phase - delta)
-	var blink_amount := 0.0
-	if blink_phase > 0.0:
-		blink_amount = sin((0.16 - blink_phase) / 0.16 * PI)
-	var eye_scale := target_eye_open * (1.0 - blink_amount * 0.90)
-	if left_eye_visual and right_eye_visual:
-		left_eye_visual.scale.y = lerpf(left_eye_visual.scale.y, 0.036 * eye_scale, face_blend)
-		right_eye_visual.scale.y = lerpf(right_eye_visual.scale.y, 0.036 * eye_scale, face_blend)
-	if left_pupil_visual and right_pupil_visual:
-		left_pupil_visual.scale.y = lerpf(left_pupil_visual.scale.y, 0.012 * eye_scale, face_blend)
-		right_pupil_visual.scale.y = lerpf(right_pupil_visual.scale.y, 0.012 * eye_scale, face_blend)
-	if left_lid_visual and right_lid_visual:
-		var lid_drop := (1.0 - minf(target_eye_open, 1.0)) * 0.008 + blink_amount * 0.010
-		left_lid_visual.position.y = lerpf(left_lid_visual.position.y, 1.721 - lid_drop, face_blend)
-		right_lid_visual.position.y = lerpf(right_lid_visual.position.y, 1.721 - lid_drop, face_blend)
+	# Forward story-driven acting to the reusable controller attached to this character.
+	if character_visual:
+		var controller := character_visual.get_node_or_null("FacialExpressionController")
+		if controller and controller.has_method("set_expression"):
+			controller.set_expression(expression_name, intensity)
 
 
 func _physics_process(delta: float) -> void:
