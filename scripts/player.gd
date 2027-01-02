@@ -12,6 +12,8 @@ var left_arm: Node3D
 var right_arm: Node3D
 var left_leg: Node3D
 var right_leg: Node3D
+var left_knee: Node3D
+var right_knee: Node3D
 var character_visual: Node3D
 var head_visual: Node3D
 
@@ -101,10 +103,12 @@ func _build_human_model() -> void:
 	right_arm = _make_limb(character_visual, "RightArm", Vector3(0.29, 1.34, 0), skin, leather, true)
 	left_leg = _make_limb(character_visual, "LeftLeg", Vector3(-0.135, 0.78, 0), skin, trousers, false)
 	right_leg = _make_limb(character_visual, "RightLeg", Vector3(0.135, 0.78, 0), skin, trousers, false)
-	_add_box_mesh(character_visual, "LeftShoe", Vector3(-0.135, 0.10, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
-	_add_box_mesh(character_visual, "RightShoe", Vector3(0.135, 0.10, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
-	_add_box_mesh(character_visual, "LeftBootSole", Vector3(-0.135, 0.035, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
-	_add_box_mesh(character_visual, "RightBootSole", Vector3(0.135, 0.035, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
+	left_knee = left_leg.get_node("Knee") as Node3D
+	right_knee = right_leg.get_node("Knee") as Node3D
+	_add_box_mesh(left_knee, "LeftShoe", Vector3(0, -0.47, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
+	_add_box_mesh(right_knee, "RightShoe", Vector3(0, -0.47, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
+	_add_box_mesh(left_knee, "LeftBootSole", Vector3(0, -0.535, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
+	_add_box_mesh(right_knee, "RightBootSole", Vector3(0, -0.535, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
 	_add_box_mesh(character_visual, "Belt", Vector3(0, 0.82, 0.015), Vector3(0.46, 0.055, 0.30), Color(0.018, 0.018, 0.02))
 	_add_box_mesh(character_visual, "BeltBuckle", Vector3(0, 0.82, 0.173), Vector3(0.075, 0.065, 0.018), Color(0.18, 0.17, 0.15))
 
@@ -119,7 +123,12 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 		_add_sphere(pivot, "Hand", Vector3(0, -0.76, 0), Vector3(0.075, 0.095, 0.06), skin)
 	else:
 		_add_capsule(pivot, "Thigh", 0.13, 0.48, Vector3(0, -0.22, 0), cloth)
-		_add_capsule(pivot, "Shin", 0.085, 0.43, Vector3(0, -0.61, 0), cloth)
+		var knee := Node3D.new()
+		knee.name = "Knee"
+		knee.position = Vector3(0, -0.43, 0)
+		pivot.add_child(knee)
+		_add_sphere(knee, "KneeJoint", Vector3.ZERO, Vector3(0.09, 0.10, 0.09), cloth)
+		_add_capsule(knee, "Shin", 0.085, 0.43, Vector3(0, -0.22, 0), cloth)
 	return pivot
 
 func _add_capsule(parent: Node3D, node_name: String, radius: float, height: float, pos: Vector3, color: Color) -> void:
@@ -199,21 +208,38 @@ func _physics_process(delta: float) -> void:
 	_update_procedural_walk(delta)
 
 func _update_procedural_walk(delta: float) -> void:
-	animation_clock += delta * (8.5 if moving_amount > 0.05 else 1.8)
-	var swing := sin(animation_clock) * 0.48 * moving_amount
-	var counter_swing := sin(animation_clock + 0.18) * 0.42 * moving_amount
-	left_leg.rotation.x = swing
-	right_leg.rotation.x = -swing
-	left_arm.rotation.x = -counter_swing * 0.82
-	right_arm.rotation.x = counter_swing * 0.82
-	# Subtle torso lean and breathing keep the character from feeling frozen.
-	character_visual.rotation.z = lerpf(character_visual.rotation.z, -swing * 0.055, minf(delta * 7.0, 1.0))
-	var idle_breath := sin(animation_clock * 1.15) * 0.004
-	character_visual.scale.y = 1.0 + idle_breath
-	character_visual.position.y = abs(sin(animation_clock * 2.0)) * 0.035 * moving_amount
+	var active := moving_amount > 0.05
+	var gait_rate := 7.4 + moving_amount * 2.0
+	animation_clock += delta * (gait_rate if active else 1.35)
+	var blend := minf(delta * (8.0 if active else 5.0), 1.0)
+	var phase := animation_clock
+	var left_phase := sin(phase)
+	var right_phase := sin(phase + PI)
+	var stride := 0.52 * moving_amount
+	var left_lift := maxf(0.0, cos(phase)) * 0.48 * moving_amount
+	var right_lift := maxf(0.0, cos(phase + PI)) * 0.48 * moving_amount
+	# Hip and knee motion are offset to create a softer heel-to-toe walking cycle.
+	left_leg.rotation.x = lerpf(left_leg.rotation.x, left_phase * stride, blend)
+	right_leg.rotation.x = lerpf(right_leg.rotation.x, right_phase * stride, blend)
+	left_knee.rotation.x = lerpf(left_knee.rotation.x, -left_lift, blend)
+	right_knee.rotation.x = lerpf(right_knee.rotation.x, -right_lift, blend)
+	var arm_swing := 0.34 * moving_amount
+	left_arm.rotation.x = lerpf(left_arm.rotation.x, -right_phase * arm_swing, blend)
+	right_arm.rotation.x = lerpf(right_arm.rotation.x, -left_phase * arm_swing, blend)
+	left_arm.rotation.z = lerpf(left_arm.rotation.z, 0.045 + moving_amount * 0.035, blend)
+	right_arm.rotation.z = lerpf(right_arm.rotation.z, -0.045 - moving_amount * 0.035, blend)
+	# Weight shifts, a slight forward lean and a softer vertical rhythm reduce the robotic feel.
+	var torso_lean := -0.045 * moving_amount
+	character_visual.rotation.x = lerpf(character_visual.rotation.x, torso_lean, blend)
+	character_visual.rotation.z = lerpf(character_visual.rotation.z, sin(phase * 0.5) * 0.018 * moving_amount, blend)
+	var step_bob := absf(sin(phase)) * 0.018 * moving_amount
+	var idle_breath := sin(animation_clock * 1.15) * 0.006
+	character_visual.scale.y = lerpf(character_visual.scale.y, 1.0 + idle_breath, blend)
+	character_visual.position.y = lerpf(character_visual.position.y, step_bob, blend)
 	if head_visual:
-		head_visual.rotation.x = sin(animation_clock * 0.72) * 0.025 * (1.0 - moving_amount)
-		head_visual.rotation.z = sin(animation_clock * 0.55) * 0.012 * (1.0 - moving_amount)
+		head_visual.rotation.x = lerpf(head_visual.rotation.x, -torso_lean * 0.35 + sin(phase * 0.5) * 0.012, blend)
+		head_visual.rotation.y = lerpf(head_visual.rotation.y, sin(phase * 0.25) * 0.025 * moving_amount, blend)
+		head_visual.rotation.z = lerpf(head_visual.rotation.z, sin(phase * 0.5 + 0.6) * 0.018 * moving_amount, blend)
 
 func _on_target_entered(body: Node3D) -> void:
 	if body.name == "ExitDoor":
