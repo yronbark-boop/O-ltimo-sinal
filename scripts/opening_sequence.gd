@@ -7,6 +7,9 @@ var dream_root: Node3D
 var active_player: CharacterBody3D
 var previous_environment: Environment
 var dialogue_audio: AudioStreamPlayer
+signal cutscene_finished
+var cutscene_camera: Camera3D
+var cutscene_ui: Control
 
 # Voice recordings are loaded from these paths when the audio files are added.
 const DIALOGUE_AUDIO := {
@@ -118,8 +121,6 @@ func play(player_ref: CharacterBody3D) -> void:
 			wake_tween.tween_property(camera_pivot, "position:y", 1.48, 2.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		await wake_tween.finished
 	active_player.set_physics_process(true)
-	subtitle.text = "Um ano se passou desde o desaparecimento de Helena."
-	await get_tree().create_timer(3.0).timeout
 	subtitle.text = ""
 	var main_scene := get_tree().current_scene
 	if main_scene:
@@ -129,7 +130,154 @@ func play(player_ref: CharacterBody3D) -> void:
 			controls.visible = true
 		if hud:
 			hud.visible = true
-	queue_free()
+	visible = false
+
+func _begin_actor_cutscene(actor: CharacterBody3D, camera_position: Vector3) -> void:
+	active_player = actor
+	active_player.set_physics_process(false)
+	active_player.velocity = Vector3.ZERO
+	if is_instance_valid(cutscene_camera):
+		cutscene_camera.queue_free()
+	cutscene_camera = Camera3D.new()
+	cutscene_camera.name = "OpeningCutsceneCamera"
+	get_tree().current_scene.add_child(cutscene_camera)
+	cutscene_camera.global_position = camera_position
+	cutscene_camera.look_at(actor.global_position + Vector3(0, 1.25, 0), Vector3.UP)
+	cutscene_camera.fov = 48.0
+	cutscene_camera.current = true
+	visible = true
+	overlay.color = Color(0.006, 0.009, 0.015, 0.28)
+	title_label.text = ""
+	subtitle.text = ""
+
+func _end_actor_cutscene() -> void:
+	subtitle.text = ""
+	if is_instance_valid(cutscene_camera):
+		cutscene_camera.queue_free()
+	var player_camera := active_player.get_node_or_null("CameraPivot/SpringArm3D/Camera3D") as Camera3D
+	if player_camera:
+		player_camera.current = true
+	active_player.set_physics_process(true)
+	visible = false
+	cutscene_finished.emit()
+
+func _cutscene_line(speaker: String, line: String, duration: float = 2.2) -> void:
+	_show_dialogue(speaker, line, "")
+	await get_tree().create_timer(duration).timeout
+
+func play_face_wash(actor: CharacterBody3D) -> void:
+	_begin_actor_cutscene(actor, Vector3(-5.0, 2.15, 2.7))
+	actor.global_position = Vector3(-7.0, 0.05, 2.0)
+	actor.rotation.y = deg_to_rad(-90.0)
+	var visual := actor.get_node_or_null("ErickVisual") as Node3D
+	var left_arm := actor.get_node_or_null("ErickVisual/LeftArm") as Node3D
+	var right_arm := actor.get_node_or_null("ErickVisual/RightArm") as Node3D
+	if visual:
+		visual.rotation.x = 0.0
+	await get_tree().create_timer(0.8).timeout
+	await _cutscene_line("ERICK", "Que sonho estranho...", 2.6)
+	if left_arm:
+		var hands_up := create_tween()
+		hands_up.set_parallel(true)
+		hands_up.tween_property(left_arm, "rotation:x", deg_to_rad(-72.0), 0.55)
+		if right_arm:
+			hands_up.tween_property(right_arm, "rotation:x", deg_to_rad(-72.0), 0.55)
+		await hands_up.finished
+	await get_tree().create_timer(1.1).timeout
+	await _cutscene_line("ERICK", "...", 1.0)
+	if left_arm:
+		var hands_down := create_tween()
+		hands_down.set_parallel(true)
+		hands_down.tween_property(left_arm, "rotation:x", 0.0, 0.55)
+		if right_arm:
+			hands_down.tween_property(right_arm, "rotation:x", 0.0, 0.55)
+		await hands_down.finished
+	await get_tree().create_timer(0.6).timeout
+	_end_actor_cutscene()
+
+func play_research(actor: CharacterBody3D) -> void:
+	_begin_actor_cutscene(actor, Vector3(-3.1, 2.0, -2.0))
+	actor.global_position = Vector3(-1.05, 0.05, -4.35)
+	actor.rotation.y = deg_to_rad(180.0)
+	await get_tree().create_timer(0.8).timeout
+	_show_research_article()
+	await _cutscene_line("ERICK", "Pera aí...", 1.8)
+	await _cutscene_line("ERICK", "Essa silhueta...", 2.0)
+	await _cutscene_line("ERICK", "É igual à que eu vi no sonho.", 2.8)
+	await _cutscene_line("ERICK", "Que porra é essa...?", 2.2)
+	await _cutscene_line("ERICK", "Preciso descobrir o que aconteceu.", 2.6)
+	_hide_research_article()
+	_end_actor_cutscene()
+
+func _show_research_article() -> void:
+	var article := PanelContainer.new()
+	article.name = "ResearchArticle"
+	article.anchor_left = 0.08
+	article.anchor_right = 0.92
+	article.anchor_top = 0.10
+	article.anchor_bottom = 0.68
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.91, 0.91, 0.87, 0.98)
+	style.border_color = Color(0.24, 0.27, 0.29)
+	style.set_border_width_all(1)
+	style.content_margin_left = 22
+	style.content_margin_right = 22
+	style.content_margin_top = 18
+	style.content_margin_bottom = 18
+	article.add_theme_stylebox_override("panel", style)
+	var content := HBoxContainer.new()
+	content.add_theme_constant_override("separation", 18)
+	article.add_child(content)
+	var text_column := VBoxContainer.new()
+	text_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_child(text_column)
+	var masthead := Label.new()
+	masthead.text = "ARQUIVO NOTÍCIAS  •  INVESTIGAÇÃO"
+	masthead.add_theme_font_size_override("font_size", 12)
+	masthead.add_theme_color_override("font_color", Color(0.20, 0.24, 0.27))
+	text_column.add_child(masthead)
+	var headline := Label.new()
+	headline.text = "DESAPARECIMENTO SEGUE SEM EXPLICAÇÃO"
+	headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	headline.add_theme_font_size_override("font_size", 20)
+	headline.add_theme_color_override("font_color", Color(0.055, 0.065, 0.075))
+	text_column.add_child(headline)
+	var date := Label.new()
+	date.text = "Publicado há 11 meses  •  Arquivo local"
+	date.add_theme_font_size_override("font_size", 11)
+	date.add_theme_color_override("font_color", Color(0.30, 0.33, 0.34))
+	text_column.add_child(date)
+	var body := Label.new()
+	body.text = "Uma ocorrência registrada na região continua levantando perguntas. Uma fotografia anexada ao caso mostra uma figura isolada ao fundo. A identidade não foi confirmada."
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_theme_font_size_override("font_size", 14)
+	body.add_theme_color_override("font_color", Color(0.12, 0.14, 0.15))
+	text_column.add_child(body)
+	var photo := ColorRect.new()
+	photo.custom_minimum_size = Vector2(150, 160)
+	photo.color = Color(0.20, 0.23, 0.25)
+	content.add_child(photo)
+	var silhouette := ColorRect.new()
+	silhouette.color = Color(0.018, 0.022, 0.027)
+	silhouette.anchor_left = 0.38
+	silhouette.anchor_right = 0.62
+	silhouette.anchor_top = 0.22
+	silhouette.anchor_bottom = 0.91
+	photo.add_child(silhouette)
+	var head := ColorRect.new()
+	head.color = Color(0.018, 0.022, 0.027)
+	head.anchor_left = 0.40
+	head.anchor_right = 0.60
+	head.anchor_top = 0.08
+	head.anchor_bottom = 0.32
+	photo.add_child(head)
+	overlay.add_child(article)
+	cutscene_ui = article
+
+func _hide_research_article() -> void:
+	if is_instance_valid(cutscene_ui):
+		cutscene_ui.queue_free()
+	cutscene_ui = null
 
 func _build_dream_space() -> void:
 	dream_root = Node3D.new()
