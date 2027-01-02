@@ -577,10 +577,14 @@ func _build_interactables() -> void:
 	door.reparent(door_pivot)
 	door.position = Vector3(0.85, 1.4, 0)
 	# Subtle raised panels and brass hardware make the exit door readable up close.
-	_visual_box("ExitDoorUpperPanel", Vector3(0.85, 2.02, -0.095), Vector3(1.34, 1.12, 0.035), Color(0.20, 0.16, 0.13))
-	_visual_box("ExitDoorLowerPanel", Vector3(0.85, 0.72, -0.095), Vector3(1.34, 1.02, 0.035), Color(0.19, 0.15, 0.12))
-	_visual_box("ExitDoorHandlePlate", Vector3(1.48, 1.38, -0.125), Vector3(0.12, 0.28, 0.035), Color(0.42, 0.32, 0.16))
-	_visual_box("ExitDoorHandle", Vector3(1.38, 1.38, -0.17), Vector3(0.22, 0.045, 0.045), Color(0.72, 0.58, 0.30))
+	var upper_panel := _visual_box("ExitDoorUpperPanel", Vector3(0.85, 2.02, -0.095), Vector3(1.34, 1.12, 0.035), Color(0.20, 0.16, 0.13))
+	upper_panel.reparent(door_pivot, false)
+	var lower_panel := _visual_box("ExitDoorLowerPanel", Vector3(0.85, 0.72, -0.095), Vector3(1.34, 1.02, 0.035), Color(0.19, 0.15, 0.12))
+	lower_panel.reparent(door_pivot, false)
+	var handle_plate := _visual_box("ExitDoorHandlePlate", Vector3(1.48, 1.38, -0.125), Vector3(0.12, 0.28, 0.035), Color(0.42, 0.32, 0.16))
+	handle_plate.reparent(door_pivot, false)
+	var handle := _visual_box("ExitDoorHandle", Vector3(1.38, 1.38, -0.17), Vector3(0.22, 0.045, 0.045), Color(0.72, 0.58, 0.30))
+	handle.reparent(door_pivot, false)
 
 func _on_key_entered(body: Node3D) -> void:
 	if body == player:
