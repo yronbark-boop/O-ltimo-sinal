@@ -654,3 +654,25 @@ func _build_exterior_view() -> void:
 		_visual_box("StreetLampPole_%02d" % i, Vector3(lamp_x, -1.2, -8.0), Vector3(0.09, 7.4, 0.09), Color(0.12, 0.13, 0.14))
 		_visual_box("StreetLampArm_%02d" % i, Vector3(lamp_x + 0.48, 2.45, -8.0), Vector3(1.0, 0.08, 0.08), Color(0.12, 0.13, 0.14))
 		_add_room_light(Vector3(lamp_x + 0.9, 2.32, -8.0), Color(1.0, 0.68, 0.38), 0.22, 5.0)
+
+	
+	# Extra urban dressing: hanging utility cables, shop signs, AC units and car lights.
+	for cable_index in range(3):
+		var cable := _visual_box("OverheadUtilityCable_%02d" % cable_index, Vector3(0.0, 7.1 - float(cable_index) * 0.72, -4.5 + float(cable_index) * 4.5), Vector3(34.0, 0.035, 0.035), Color(0.035, 0.040, 0.043))
+		cable.rotation.z = 0.018 if cable_index % 2 == 0 else -0.014
+	for side_index in range(2):
+		var sign_x := -10.5 if side_index == 0 else 10.0
+		var sign_z := -14.7 if side_index == 0 else 14.7
+		_visual_box("OldShopSignFrame_%02d" % side_index, Vector3(sign_x, 3.0, sign_z), Vector3(2.5, 0.72, 0.16), Color(0.075, 0.085, 0.09))
+		_visual_box("OldShopSignFace_%02d" % side_index, Vector3(sign_x, 3.0, sign_z + (0.10 if side_index == 0 else -0.10)), Vector3(2.28, 0.52, 0.035), Color(0.30, 0.19, 0.12))
+		for unit_index in range(3):
+			var unit_y := 1.2 + float(unit_index) * 2.15
+			_visual_box("FacadeACUnit_%02d_%02d" % [side_index, unit_index], Vector3(sign_x, unit_y, sign_z), Vector3(0.82, 0.48, 0.42), Color(0.16, 0.18, 0.19))
+			_visual_box("FacadeACGrille_%02d_%02d" % [side_index, unit_index], Vector3(sign_x, unit_y, sign_z + (0.23 if side_index == 0 else -0.23)), Vector3(0.54, 0.25, 0.025), Color(0.07, 0.08, 0.085))
+	for car_index in range(4):
+		var car_x := -9.0 + float(car_index) * 6.0
+		var car_z := -2.0 if car_index % 2 == 0 else 3.0
+		var lamp_color := Color(0.72, 0.12, 0.08) if car_index % 2 == 0 else Color(0.82, 0.72, 0.48)
+		for light_side in range(2):
+			var light_x := car_x + (-0.68 if light_side == 0 else 0.68)
+			_visual_box("ParkedCarLamp_%02d_%02d" % [car_index, light_side], Vector3(light_x, -4.12, car_z + (1.88 if car_index % 2 == 0 else -1.88)), Vector3(0.28, 0.14, 0.035), lamp_color)
