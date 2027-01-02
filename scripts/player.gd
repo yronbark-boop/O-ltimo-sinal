@@ -22,6 +22,9 @@ var movement_blend := 0.0
 var last_move_direction := Vector3.ZERO
 var movement_mode := 0 # 0 idle, 1 walk, 2 cautious, 3 run
 var gait_phase_offset := 0.0
+var camera_yaw_target := 0.0
+var camera_pitch_target := deg_to_rad(-10.0)
+const CAMERA_LOOK_SMOOTHING := 11.0
 
 func _ready() -> void:
 	_ensure_input_actions()
@@ -48,6 +51,8 @@ func _ready() -> void:
 	spring.add_child(camera)
 	camera.current = true
 	camera_pivot.rotation.x = deg_to_rad(-10)
+	camera_yaw_target = camera_pivot.rotation.y
+	camera_pitch_target = camera_pivot.rotation.x
 
 	interact_area = Area3D.new()
 	interact_area.position = Vector3(0, 0.8, -1.0)
@@ -192,8 +197,12 @@ func _physics_process(delta: float) -> void:
 	if controls and controls.has_method("get_look_vector"):
 		look_input = controls.get_look_vector()
 	if look_input.length() > 0.12 and camera_pivot:
-		camera_pivot.rotation.y -= look_input.x * delta * 2.2
-		camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - look_input.y * delta * 1.8, deg_to_rad(-55), deg_to_rad(35))
+		camera_yaw_target -= look_input.x * delta * 2.2
+		camera_pitch_target = clampf(camera_pitch_target - look_input.y * delta * 1.8, deg_to_rad(-55), deg_to_rad(35))
+	if camera_pivot:
+		var camera_blend := 1.0 - exp(-CAMERA_LOOK_SMOOTHING * delta)
+		camera_pivot.rotation.y = lerp_angle(camera_pivot.rotation.y, camera_yaw_target, camera_blend)
+		camera_pivot.rotation.x = lerpf(camera_pivot.rotation.x, camera_pitch_target, camera_blend)
 	var direction := Vector3(input_vector.x, 0, input_vector.y)
 	if direction.length() > 1.0:
 		direction = direction.normalized()
