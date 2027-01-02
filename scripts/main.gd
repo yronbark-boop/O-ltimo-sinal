@@ -223,7 +223,10 @@ func _surface_texture(kind: String) -> Texture2D:
 				var scattered_pores := 0.018 if (x * 17 + y * 29) % 97 < 3 else -0.004
 				value += broad_mottle * 0.042 + fine_grain + scattered_pores
 			elif kind == "stone":
-				value += sin(float(x) * 0.095 + sin(float(y) * 0.04)) * 0.040
+				var mineral_band := sin(float(x) * 0.095 + sin(float(y) * 0.04) * 2.0 + sin(float(x + y) * 0.018))
+				var cloudy_variation := sin(float(x) * 0.031) * sin(float(y) * 0.047) * 0.026
+				var mineral_grain := sin(float(x) * 0.63 + float(y) * 0.29) * 0.009
+				value += mineral_band * 0.040 + cloudy_variation + mineral_grain
 			elif kind == "tile":
 				value -= (0.055 if x % 64 < 3 or y % 64 < 3 else 0.0)
 				value += sin(float(x) * 0.12) * sin(float(y) * 0.12) * 0.012
@@ -265,6 +268,10 @@ func _surface_normal_texture(kind: String) -> Texture2D:
 			elif kind == "concrete":
 				value += sin(float(x) * 0.19 + float(y) * 0.07) * 0.07
 				value += sin(float(y) * 0.31) * 0.035
+			elif kind == "stone":
+				var vein := sin(float(x) * 0.095 + sin(float(y) * 0.04) * 2.0 + sin(float(x + y) * 0.018)) * 0.075
+				value += vein + sin(float(x) * 0.031) * sin(float(y) * 0.047) * 0.035
+				value += sin(float(x) * 0.63 + float(y) * 0.29) * 0.018
 			else:
 				value += sin(float(x) * 0.095 + sin(float(y) * 0.04)) * 0.07
 			value = clampf(value, 0.0, 1.0)
@@ -290,7 +297,9 @@ func _surface_roughness_texture(kind: String) -> Texture2D:
 				var thread_roughness := 0.075 if x % 6 == 0 or y % 6 == 0 else -0.018
 				roughness += thread_roughness + sin(float(x + y) * 0.52) * 0.018
 			elif kind == "stone":
-				roughness += sin(float(x) * 0.095 + float(y) * 0.04) * 0.055
+				var stone_vein := sin(float(x) * 0.095 + sin(float(y) * 0.04) * 2.0) * 0.055
+				var cloudy_roughness := sin(float(x) * 0.031) * sin(float(y) * 0.047) * 0.035
+				roughness += stone_vein + cloudy_roughness + sin(float(x) * 0.63 + float(y) * 0.29) * 0.014
 			elif kind == "plaster":
 				var plaster_variation := sin(float(x) * 0.055 + sin(float(y) * 0.021)) * sin(float(y) * 0.065) * 0.065
 				var pore_roughness := 0.045 if (x * 17 + y * 29) % 97 < 3 else -0.008
