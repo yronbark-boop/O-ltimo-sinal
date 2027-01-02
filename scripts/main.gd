@@ -548,33 +548,66 @@ func _start_opening_sequence() -> void:
 
 
 func _build_exterior_view() -> void:
-	# Distant city skyline seen through the apartment windows. The apartment
-	# sits high above street level, with neighbouring residential towers.
-	var towers := [
-		{"name": "RearTowerA", "pos": Vector3(-10.0, 7.0, -31.0), "size": Vector3(12.0, 14.0, 5.0), "color": Color(0.19, 0.23, 0.27)},
-		{"name": "RearTowerB", "pos": Vector3(5.0, 9.0, -38.0), "size": Vector3(15.0, 18.0, 6.0), "color": Color(0.22, 0.25, 0.29)},
-		{"name": "RearTowerC", "pos": Vector3(-1.0, 4.0, -24.0), "size": Vector3(8.0, 8.0, 4.0), "color": Color(0.25, 0.27, 0.29)},
-		{"name": "FrontTowerA", "pos": Vector3(10.0, 8.0, 34.0), "size": Vector3(13.0, 16.0, 5.0), "color": Color(0.19, 0.23, 0.27)},
-		{"name": "FrontTowerB", "pos": Vector3(-6.0, 6.0, 41.0), "size": Vector3(16.0, 12.0, 6.0), "color": Color(0.22, 0.25, 0.29)},
-		{"name": "FrontTowerC", "pos": Vector3(1.0, 3.5, 25.0), "size": Vector3(9.0, 7.0, 4.0), "color": Color(0.25, 0.27, 0.29)}
-	]
-	for tower in towers:
-		var tower_pos: Vector3 = tower["pos"]
-		var tower_size: Vector3 = tower["size"]
-		var tower_color: Color = tower["color"]
-		_visual_box(tower["name"], tower_pos, tower_size, tower_color)
-		var toward_apartment := 1.0 if tower_pos.z < 0.0 else -1.0
-		var facade_z := tower_pos.z + toward_apartment * (tower_size.z * 0.5 + 0.045)
-		var columns := int(tower_size.x / 1.25)
-		var floors := int(tower_size.y / 1.65)
-		for floor_index in range(floors):
-			for column_index in range(columns):
-				var window_x := tower_pos.x - tower_size.x * 0.5 + 0.65 + float(column_index) * 1.25
-				var window_y := tower_pos.y - tower_size.y * 0.5 + 1.0 + float(floor_index) * 1.65
-				var lit := (floor_index * 3 + column_index * 5 + int(absf(tower_pos.z))) % 4 == 0
-				var window_color := Color(0.88, 0.68, 0.39, 0.92) if lit else Color(0.10, 0.17, 0.22, 0.9)
-				_visual_box(tower["name"] + "_Window_%02d_%02d" % [floor_index, column_index], Vector3(window_x, window_y, facade_z), Vector3(0.48, 0.72, 0.035), window_color)
+	# Raccoon City-inspired opening atmosphere: dense mid-rise blocks,
+	# weathered brick, fire escapes, rooftop tanks and a layered city street.
+	var brick_colors := [Color(0.30, 0.17, 0.14), Color(0.35, 0.20, 0.16), Color(0.28, 0.25, 0.22), Color(0.24, 0.25, 0.25)]
+	var sides := [-1.0, 1.0]
+	for side_index in range(sides.size()):
+		var side: float = sides[side_index]
+		var near_z := side * 18.0
+		var far_z := side * 29.0
+		var toward_apartment := -side
+		var facade_z := near_z + toward_apartment * 3.05
+		var brick: Color = brick_colors[side_index]
+		# Close residential building, deliberately taller than the window view.
+		_visual_box("RaccoonResidentialBlock_%02d" % side_index, Vector3(-5.7 if side < 0 else 5.4, 6.0, near_z), Vector3(13.5, 20.0, 6.1), brick)
+		# Stone lintels and floor bands give the facade a believable old-city rhythm.
+		for floor_index in range(9):
+			var y := -2.7 + float(floor_index) * 2.15
+			_visual_box("FacadeBand_%02d_%02d" % [side_index, floor_index], Vector3(-5.7 if side < 0 else 5.4, y, facade_z + toward_apartment * 0.045), Vector3(13.35, 0.075, 0.10), Color(0.20, 0.19, 0.18))
+			for column_index in range(6):
+				var x := (-11.2 if side < 0 else -0.1) + float(column_index) * 2.18
+				var window_y := y + 1.02
+				var lit := (floor_index * 7 + column_index * 3 + side_index) % 5 == 0
+				var glass := Color(0.78, 0.58, 0.34) if lit else Color(0.055, 0.10, 0.13)
+				_visual_box("CityWindow_%02d_%02d_%02d" % [side_index, floor_index, column_index], Vector3(x, window_y, facade_z + toward_apartment * 0.085), Vector3(0.82, 1.25, 0.055), glass)
+				_visual_box("WindowSill_%02d_%02d_%02d" % [side_index, floor_index, column_index], Vector3(x, window_y - 0.68, facade_z + toward_apartment * 0.13), Vector3(1.02, 0.09, 0.16), Color(0.18, 0.17, 0.16))
+		# Fire escape: stacked landings, railings and alternating ladders.
+		var escape_x := -7.7 if side < 0 else 6.9
+		for level in range(5):
+			var y := -1.3 + float(level) * 2.55
+			_visual_box("FireEscapeLanding_%02d_%02d" % [side_index, level], Vector3(escape_x, y, facade_z + toward_apartment * 0.38), Vector3(2.25, 0.10, 0.85), Color(0.12, 0.14, 0.15))
+			_visual_box("FireEscapeRail_%02d_%02d" % [side_index, level], Vector3(escape_x, y + 0.48, facade_z + toward_apartment * 0.72), Vector3(2.25, 0.07, 0.07), Color(0.10, 0.12, 0.13))
+			_visual_box("FireEscapeSideA_%02d_%02d" % [side_index, level], Vector3(escape_x - 1.08, y + 0.24, facade_z + toward_apartment * 0.72), Vector3(0.07, 0.48, 0.07), Color(0.10, 0.12, 0.13))
+			_visual_box("FireEscapeSideB_%02d_%02d" % [side_index, level], Vector3(escape_x + 1.08, y + 0.24, facade_z + toward_apartment * 0.72), Vector3(0.07, 0.48, 0.07), Color(0.10, 0.12, 0.13))
+			if level < 4:
+				_visual_box("FireEscapeLadder_%02d_%02d" % [side_index, level], Vector3(escape_x + 0.82, y + 1.25, facade_z + toward_apartment * 0.80), Vector3(0.07, 2.35, 0.07), Color(0.10, 0.12, 0.13))
+		# Roofline, parapet and classic rooftop water tank silhouette.
+		var roof_y := 16.1
+		_visual_box("RooftopParapet_%02d" % side_index, Vector3(-5.7 if side < 0 else 5.4, roof_y, near_z), Vector3(13.6, 0.65, 6.2), Color(0.19, 0.20, 0.20))
+		var tank_x := -7.4 if side < 0 else 7.2
+		_visual_box("WaterTankBody_%02d" % side_index, Vector3(tank_x, 18.0, near_z), Vector3(2.2, 2.0, 2.2), Color(0.15, 0.17, 0.18))
+		_visual_box("WaterTankCap_%02d" % side_index, Vector3(tank_x, 19.05, near_z), Vector3(2.3, 0.12, 2.3), Color(0.10, 0.12, 0.13))
+		for leg in range(4):
+			var lx := tank_x + (-0.72 if leg % 2 == 0 else 0.72)
+			var lz := near_z + (-0.72 if leg < 2 else 0.72)
+			_visual_box("WaterTankLeg_%02d_%02d" % [side_index, leg], Vector3(lx, 16.95, lz), Vector3(0.12, 2.1, 0.12), Color(0.10, 0.12, 0.13))
+		# Further blocks layer the skyline behind the nearest facade.
+		_visual_box("DistantCityBlock_%02d" % side_index, Vector3(9.0 * side, 7.0, side * 43.0), Vector3(17.0, 17.0, 7.0), Color(0.18, 0.21, 0.23))
+		_visual_box("DistantRoof_%02d" % side_index, Vector3(9.0 * side, 15.8, side * 43.0), Vector3(17.2, 0.55, 7.2), Color(0.12, 0.14, 0.15))
 
-	# A few distant rooftop silhouettes break up the horizon between towers.
-	_visual_box("RearRooftop", Vector3(13.0, 2.0, -28.0), Vector3(8.0, 4.0, 3.5), Color(0.16, 0.19, 0.22))
-	_visual_box("FrontRooftop", Vector3(-13.0, 2.5, 30.0), Vector3(9.0, 5.0, 4.0), Color(0.16, 0.19, 0.22))
+	# Lower street canyon glimpsed between buildings, with lamps and traffic silhouettes.
+	_visual_box("RaccoonStreetSurface", Vector3(0.0, -5.0, 0.0), Vector3(42.0, 0.25, 58.0), Color(0.075, 0.085, 0.09))
+	for i in range(6):
+		var street_x := -15.0 + float(i) * 6.0
+		_visual_box("StreetLaneMark_%02d" % i, Vector3(street_x, -4.86, 0.0), Vector3(0.10, 0.025, 45.0), Color(0.42, 0.39, 0.31))
+	for i in range(4):
+		var car_x := -9.0 + float(i) * 6.0
+		var car_z := -2.0 if i % 2 == 0 else 3.0
+		_visual_box("ParkedCarBody_%02d" % i, Vector3(car_x, -4.15, car_z), Vector3(2.0, 0.85, 3.7), Color(0.12, 0.15, 0.17) if i % 2 == 0 else Color(0.25, 0.16, 0.13))
+		_visual_box("ParkedCarRoof_%02d" % i, Vector3(car_x, -3.70, car_z - 0.15), Vector3(1.55, 0.48, 1.75), Color(0.09, 0.12, 0.14))
+	for i in range(4):
+		var lamp_x := -13.0 + float(i) * 8.5
+		_visual_box("StreetLampPole_%02d" % i, Vector3(lamp_x, -1.2, -8.0), Vector3(0.09, 7.4, 0.09), Color(0.12, 0.13, 0.14))
+		_visual_box("StreetLampArm_%02d" % i, Vector3(lamp_x + 0.48, 2.45, -8.0), Vector3(1.0, 0.08, 0.08), Color(0.12, 0.13, 0.14))
+		_add_room_light(Vector3(lamp_x + 0.9, 2.32, -8.0), Color(1.0, 0.68, 0.38), 0.22, 5.0)
