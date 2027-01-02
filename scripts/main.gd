@@ -38,7 +38,7 @@ func _build_environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.48, 0.53, 0.58)
-	env.ambient_light_energy = 0.62
+	env.ambient_light_energy = 0.70
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	# Depth haze softens the distant city layers while keeping the apartment clear.
 	env.fog_enabled = true
@@ -50,13 +50,13 @@ func _build_environment() -> void:
 	env.fog_depth_curve = 1.25
 	# Subtle glow and a restrained, desaturated thriller color grade.
 	env.glow_enabled = true
-	env.glow_intensity = 0.22
+	env.glow_intensity = 0.16
 	env.glow_strength = 0.78
 	env.glow_bloom = 0.06
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 1.02
-	env.adjustment_contrast = 1.16
-	env.adjustment_saturation = 0.84
+	env.adjustment_contrast = 1.10
+	env.adjustment_saturation = 0.90
 	world_env.environment = env
 	add_child(world_env)
 
@@ -176,6 +176,7 @@ func _build_environment() -> void:
 	_build_quality_pass_61()
 	_build_quality_pass_62()
 	_build_quality_pass_63()
+	_build_apartment_finish_pass()
 
 	# Safe exterior landing and short walkway beyond the exit door.
 	# This prevents the player from stepping into empty space after leaving.
@@ -433,7 +434,7 @@ func _make_surface_material(node_name: String, color: Color) -> StandardMaterial
 	material.roughness_texture = _surface_roughness_texture(texture_kind)
 	material.normal_enabled = true
 	material.normal_texture = _surface_normal_texture(texture_kind)
-	material.normal_scale = 0.30 if texture_kind == "fabric" else (0.18 if texture_kind == "tile" else 0.22)
+	material.normal_scale = 0.18 if texture_kind == "fabric" else (0.10 if texture_kind == "tile" else 0.13)
 	material.uv1_triplanar = true
 	material.uv1_triplanar_sharpness = 3.0
 	# Tune projection density by material so tile grout, wood grain and fabric weave
@@ -1162,6 +1163,43 @@ func _build_quality_pass_62() -> void:
 		_visual_box("OvenControlKnob_%02d" % knob_index, Vector3(knob_x, 0.83, -5.205), Vector3(0.075, 0.075, 0.035), trim_highlight)
 	_visual_box("FridgeHandleUpper", Vector3(8.23, 1.78, -3.88), Vector3(0.045, 0.48, 0.055), trim_highlight)
 	_visual_box("FridgeHandleLower", Vector3(8.23, 0.78, -3.88), Vector3(0.045, 0.48, 0.055), trim_highlight)
+
+
+func _build_apartment_finish_pass() -> void:
+	# Focused finish pass: functional-looking fixtures and readable construction
+	# details. Avoids adding another layer of random clutter to the apartment.
+	var dark_metal := Color(0.095, 0.105, 0.11)
+	var brushed_steel := Color(0.38, 0.40, 0.40)
+	var warm_wood := Color(0.28, 0.19, 0.13)
+	var ceramic := Color(0.78, 0.77, 0.71)
+	var warm_light := Color(0.78, 0.63, 0.43)
+
+	# Living room: restrained framed artwork and visible sofa feet.
+	_visual_box("LivingArtworkFrame", Vector3(3.10, 2.02, 6.79), Vector3(1.05, 0.82, 0.055), dark_metal)
+	_visual_box("LivingArtworkMat", Vector3(3.10, 2.02, 6.75), Vector3(0.91, 0.68, 0.025), warm_wood)
+	_visual_box("LivingArtworkCanvas", Vector3(3.10, 2.02, 6.73), Vector3(0.79, 0.56, 0.018), Color(0.28, 0.34, 0.35))
+	for foot_index in range(4):
+		var foot_x := 4.05 if foot_index % 2 == 0 else 6.55
+		var foot_z := 0.72 if foot_index < 2 else 1.68
+		_visual_box("SofaFoot_%02d" % foot_index, Vector3(foot_x, 0.16, foot_z), Vector3(0.10, 0.28, 0.10), dark_metal)
+
+	# Kitchen: faucet and a subtle backsplash under-cabinet light strip.
+	_visual_box("KitchenFaucetBase", Vector3(4.25, 1.17, -5.55), Vector3(0.16, 0.045, 0.16), brushed_steel)
+	_visual_box("KitchenFaucetStem", Vector3(4.25, 1.31, -5.55), Vector3(0.045, 0.28, 0.045), brushed_steel)
+	_visual_box("KitchenFaucetSpout", Vector3(4.25, 1.43, -5.70), Vector3(0.045, 0.045, 0.30), brushed_steel)
+	_visual_box("KitchenUnderCabinetDiffuser", Vector3(4.7, 1.70, -6.39), Vector3(5.25, 0.025, 0.035), warm_light)
+
+	# Bathroom: towel rail mounts, toilet roll and a small vanity light.
+	_visual_box("BathroomTowelRailMountLeft", Vector3(-5.30, 1.94, 2.42), Vector3(0.08, 0.10, 0.08), brushed_steel)
+	_visual_box("BathroomTowelRailMountRight", Vector3(-4.74, 1.94, 2.42), Vector3(0.08, 0.10, 0.08), brushed_steel)
+	_visual_box("BathroomToiletRollHolder", Vector3(-7.50, 1.05, 4.35), Vector3(0.28, 0.045, 0.045), brushed_steel)
+	_visual_box("BathroomToiletRoll", Vector3(-7.50, 1.15, 4.35), Vector3(0.18, 0.18, 0.18), ceramic)
+	_visual_box("BathroomVanityLight", Vector3(-8.0, 2.58, 1.12), Vector3(0.72, 0.07, 0.07), warm_light)
+
+	# Bedroom: a subtle bedside charging point and a clean door-handle detail.
+	_visual_box("BedsideChargingBase", Vector3(-7.55, 1.015, -3.82), Vector3(0.12, 0.025, 0.12), dark_metal)
+	_visual_box("BedroomDoorHandlePlate", Vector3(-1.86, 1.02, -6.28), Vector3(0.07, 0.24, 0.12), brushed_steel)
+	_visual_box("BedroomDoorHandle", Vector3(-1.80, 1.02, -6.22), Vector3(0.20, 0.045, 0.045), brushed_steel)
 
 
 func _build_quality_pass_63() -> void:
