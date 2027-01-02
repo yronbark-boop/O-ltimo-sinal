@@ -105,9 +105,9 @@ func _build_human_model() -> void:
 	right_leg = _make_limb(character_visual, "RightLeg", Vector3(0.135, 0.78, 0), skin, trousers, false)
 	left_knee = left_leg.get_node("Knee") as Node3D
 	right_knee = right_leg.get_node("Knee") as Node3D
-	_add_box_mesh(left_knee, "LeftShoe", Vector3(0, -0.47, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
+	_add_box_mesh(left_knee, "LeftShoe", Vector3(0, -0.25, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
 	_add_box_mesh(right_knee, "RightShoe", Vector3(0, -0.47, 0.075), Vector3(0.19, 0.16, 0.34), shoe)
-	_add_box_mesh(left_knee, "LeftBootSole", Vector3(0, -0.535, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
+	_add_box_mesh(left_knee, "LeftBootSole", Vector3(0, -0.315, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
 	_add_box_mesh(right_knee, "RightBootSole", Vector3(0, -0.535, 0.075), Vector3(0.195, 0.045, 0.35), Color(0.025, 0.025, 0.028))
 	_add_box_mesh(character_visual, "Belt", Vector3(0, 0.82, 0.015), Vector3(0.46, 0.055, 0.30), Color(0.018, 0.018, 0.02))
 	_add_box_mesh(character_visual, "BeltBuckle", Vector3(0, 0.82, 0.173), Vector3(0.075, 0.065, 0.018), Color(0.18, 0.17, 0.15))
