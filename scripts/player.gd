@@ -151,6 +151,10 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 	if arm:
 		_add_capsule(pivot, "UpperSleeve", 0.105, 0.42, Vector3(0, -0.20, 0), cloth)
 		_add_capsule(pivot, "Forearm", 0.078, 0.36, Vector3(0, -0.55, 0), cloth)
+		# Cuff and subtle sleeve folds add definition at the wrist.
+		_add_capsule(pivot, "WristCuff", 0.080, 0.075, Vector3(0, -0.695, 0), Color(0.018, 0.018, 0.021))
+		_add_box_mesh(pivot, "SleeveFoldOuter", Vector3(0.073, -0.48, 0.012), Vector3(0.012, 0.075, 0.13), Color(0.038, 0.038, 0.043))
+		_add_box_mesh(pivot, "SleeveFoldInner", Vector3(-0.073, -0.50, 0.012), Vector3(0.012, 0.060, 0.12), Color(0.032, 0.032, 0.037))
 		# Layered palm and individual fingers give the hands a clearer silhouette.
 		_add_sphere(pivot, "Palm", Vector3(0, -0.755, 0), Vector3(0.060, 0.070, 0.043), skin)
 		_add_capsule(pivot, "FingerIndex", 0.012, 0.085, Vector3(-0.038, -0.835, 0.006), skin)
