@@ -55,17 +55,26 @@ func _build_human_model() -> void:
 	character_visual = Node3D.new()
 	character_visual.name = "ErickVisual"
 	add_child(character_visual)
-	var dark_clothes := Color(0.12, 0.14, 0.18)
+	var dark_clothes := Color(0.012, 0.012, 0.016)
+	var leather := Color(0.025, 0.025, 0.03)
 	var trousers := Color(0.075, 0.085, 0.11)
 	var skin := Color(0.68, 0.46, 0.34)
-	var hair := Color(0.055, 0.045, 0.04)
+	var hair := Color(0.025, 0.018, 0.016)
 	var shoe := Color(0.035, 0.032, 0.03)
 
-	_add_capsule(character_visual, "Torso", 0.25, 0.66, Vector3(0, 1.12, 0), dark_clothes)
+	_add_capsule(character_visual, "BlackShirt", 0.245, 0.65, Vector3(0, 1.12, 0), dark_clothes)
+	_add_capsule(character_visual, "LeatherJacket", 0.265, 0.69, Vector3(0, 1.12, -0.006), leather)
+	_add_box_mesh(character_visual, "JacketFrontLeft", Vector3(-0.105, 1.30, 0.225), Vector3(0.10, 0.34, 0.035), leather)
+	_add_box_mesh(character_visual, "JacketFrontRight", Vector3(0.105, 1.30, 0.225), Vector3(0.10, 0.34, 0.035), leather)
+	_add_box_mesh(character_visual, "JacketLapelsLeft", Vector3(-0.105, 1.43, 0.235), Vector3(0.11, 0.20, 0.035), leather)
+	_add_box_mesh(character_visual, "JacketLapelsRight", Vector3(0.105, 1.43, 0.235), Vector3(0.11, 0.20, 0.035), leather)
 	_add_capsule(character_visual, "Neck", 0.095, 0.18, Vector3(0, 1.52, 0), skin)
 	_add_sphere(character_visual, "Head", Vector3(0, 1.69, 0), Vector3(0.205, 0.255, 0.19), skin)
-	_add_sphere(character_visual, "MessyHair", Vector3(0, 1.86, -0.015), Vector3(0.215, 0.14, 0.205), hair)
-	_add_sphere(character_visual, "HairFringe", Vector3(0, 1.83, 0.15), Vector3(0.17, 0.085, 0.075), hair)
+	_add_sphere(character_visual, "MessyLongHairTop", Vector3(0, 1.87, -0.015), Vector3(0.22, 0.15, 0.21), hair)
+	_add_sphere(character_visual, "LongHairBack", Vector3(0, 1.69, -0.105), Vector3(0.205, 0.29, 0.12), hair)
+	_add_capsule(character_visual, "LongHairLeft", 0.065, 0.48, Vector3(-0.17, 1.61, -0.025), hair)
+	_add_capsule(character_visual, "LongHairRight", 0.065, 0.48, Vector3(0.17, 1.61, -0.025), hair)
+	_add_sphere(character_visual, "HairFringe", Vector3(0, 1.83, 0.15), Vector3(0.18, 0.10, 0.08), hair)
 	_add_sphere(character_visual, "LeftEar", Vector3(-0.205, 1.69, 0), Vector3(0.045, 0.065, 0.045), skin)
 	_add_sphere(character_visual, "RightEar", Vector3(0.205, 1.69, 0), Vector3(0.045, 0.065, 0.045), skin)
 	_add_sphere(character_visual, "LeftEye", Vector3(-0.075, 1.705, 0.174), Vector3(0.025, 0.018, 0.012), Color(0.12, 0.09, 0.075))
@@ -73,7 +82,7 @@ func _build_human_model() -> void:
 	_add_sphere(character_visual, "Nose", Vector3(0, 1.665, 0.19), Vector3(0.035, 0.045, 0.035), skin)
 	_add_sphere(character_visual, "Mouth", Vector3(0, 1.615, 0.177), Vector3(0.045, 0.009, 0.008), Color(0.28, 0.12, 0.10))
 
-	left_arm = _make_limb(character_visual, "LeftArm", Vector3(-0.29, 1.34, 0), skin, dark_clothes, true)
+	left_arm = _make_limb(character_visual, "LeftArm", Vector3(-0.29, 1.34, 0), skin, leather, true)
 	right_arm = _make_limb(character_visual, "RightArm", Vector3(0.29, 1.34, 0), skin, dark_clothes, true)
 	left_leg = _make_limb(character_visual, "LeftLeg", Vector3(-0.135, 0.78, 0), skin, trousers, false)
 	right_leg = _make_limb(character_visual, "RightLeg", Vector3(0.135, 0.78, 0), skin, trousers, false)
@@ -130,7 +139,7 @@ func _add_box_mesh(parent: Node3D, node_name: String, pos: Vector3, size: Vector
 func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
-	mat.roughness = 0.82
+	mat.roughness = 0.38 if color.r < 0.05 and color.g < 0.05 and color.b < 0.05 else 0.82
 	return mat
 
 func _physics_process(delta: float) -> void:
