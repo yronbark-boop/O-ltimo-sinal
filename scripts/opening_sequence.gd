@@ -6,10 +6,23 @@ var title_label: Label
 var dream_root: Node3D
 var active_player: CharacterBody3D
 var previous_environment: Environment
+var dialogue_audio: AudioStreamPlayer
+
+# Voice recordings are loaded from these paths when the audio files are added.
+const DIALOGUE_AUDIO := {
+	"helena_01": "res://audio/dialogue/helena_01.ogg",
+	"helena_02": "res://audio/dialogue/helena_02.ogg",
+	"erick_01": "res://audio/dialogue/erick_01.ogg",
+	"helena_03": "res://audio/dialogue/helena_03.ogg"
+}
 
 func _ready() -> void:
 	layer = 20
 	_build_cinematic_ui()
+	dialogue_audio = AudioStreamPlayer.new()
+	dialogue_audio.name = "DialogueAudio"
+	dialogue_audio.bus = "Master"
+	add_child(dialogue_audio)
 
 func _build_cinematic_ui() -> void:
 	overlay = ColorRect.new()
@@ -42,6 +55,17 @@ func _build_cinematic_ui() -> void:
 	subtitle.add_theme_color_override("font_color", Color(0.94, 0.93, 0.88))
 	overlay.add_child(subtitle)
 
+func _show_dialogue(speaker: String, line: String, clip_id: String) -> void:
+	subtitle.text = speaker.to_upper() + "\n" + line
+	if dialogue_audio.playing:
+		dialogue_audio.stop()
+	var clip_path: String = DIALOGUE_AUDIO.get(clip_id, "")
+	if not clip_path.is_empty() and ResourceLoader.exists(clip_path):
+		var clip := load(clip_path) as AudioStream
+		if clip:
+			dialogue_audio.stream = clip
+			dialogue_audio.play()
+
 func play(player_ref: CharacterBody3D) -> void:
 	active_player = player_ref
 	active_player.set_physics_process(false)
@@ -49,15 +73,17 @@ func play(player_ref: CharacterBody3D) -> void:
 	_build_dream_space()
 	await get_tree().create_timer(1.4).timeout
 	title_label.text = ""
-	subtitle.text = "HELENA\nErick..."
+	_show_dialogue("HELENA", "Erick...", "helena_01")
 	await get_tree().create_timer(2.8).timeout
-	subtitle.text = "HELENA\nVocê consegue me ouvir?"
+	_show_dialogue("HELENA", "Você consegue me ouvir?", "helena_02")
 	await get_tree().create_timer(3.2).timeout
-	subtitle.text = "ERICK\nHelena? Onde você está?"
+	_show_dialogue("ERICK", "Helena? Onde você está?", "erick_01")
 	await get_tree().create_timer(2.8).timeout
-	subtitle.text = "HELENA\nNão deixe o sinal desaparecer."
+	_show_dialogue("HELENA", "Não deixe o sinal desaparecer.", "helena_03")
 	await get_tree().create_timer(3.0).timeout
 	subtitle.text = ""
+	if dialogue_audio.playing:
+		dialogue_audio.stop()
 	var fade_to_black := create_tween()
 	fade_to_black.tween_property(overlay, "color:a", 1.0, 1.0)
 	await fade_to_black.finished
