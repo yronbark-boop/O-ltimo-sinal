@@ -1,0 +1,32 @@
+# O Último Sinal — Roteiro de evolução visual
+
+Este roteiro organiza a evolução gráfica do jogo em etapas. As porcentagens são metas de desenvolvimento, não medições automáticas de qualidade nem indicação de que a etapa já foi concluída.
+
+## Etapa 40% — Base visual
+- Estrutura do apartamento e leitura clara dos ambientes.
+- Materiais básicos por superfície.
+- Iluminação inicial e composição da câmera.
+- Controles móveis funcionais como prioridade de plataforma.
+
+## Etapa 60% — Cenários e materiais
+- Refinar os modelos 3D do apartamento e dos objetos.
+- Melhorar texturas, escala e diferenciação entre madeira, tecido, gesso, pedra, concreto, azulejo, papel e cerâmica.
+- Refinar iluminação, sombras e pontos de luz sem exceder o orçamento de desempenho mobile.
+- Revisar a colocação dos objetos e a coerência visual de cada cômodo.
+
+## Etapa 90% — Acabamento cinematográfico
+- Substituir o personagem procedural por personagem 3D com esqueleto e pesos de pele adequados.
+- Integrar animações mais naturais para caminhar, correr, parar, virar e interagir.
+- Implementar IK/encaixe das mãos para objetos e portas, com poses específicas por categoria de objeto.
+- Melhorar cabelo e roupa com movimento controlado e adequado ao Android.
+- Refinar composição, iluminação e efeitos de ambiente sem prejudicar a legibilidade.
+
+## Etapa 100% — Polimento e otimização
+- Unificar a direção de arte entre personagem, apartamento, objetos e interface.
+- Corrigir clipping, interseções, colisões e inconsistências de animação.
+- Otimizar malhas, materiais, texturas, luzes e efeitos para dispositivos Android.
+- Validar em aparelho real: desempenho, temperatura, controles, legibilidade e estabilidade.
+- Só marcar como concluído após inspeção visual e testes reais; não considerar código salvo como prova de funcionamento.
+
+## Estado atual
+As melhorias anteriores de cenário, materiais, objetos e controles estão no repositório, mas ainda precisam de validação no Godot e em Android. As etapas 60%, 90% e 100% permanecem metas, não concluídas. Não há APK validado registrado neste roteiro.
