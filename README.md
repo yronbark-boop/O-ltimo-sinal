@@ -15,6 +15,7 @@ Erick já não usa a cápsula como representação visual do corpo: o personagem
 ## Sistema procedural de IK (primeira etapa)
 - `scripts/procedural_ik_solver.gd` contém um solver analítico reutilizável de dois segmentos, com alvo limitado ao alcance físico e vetor de referência para escolher o plano de dobra.
 - `scripts/humanoid_skeleton.gd` cria uma hierarquia anatômica `Skeleton3D` com ossos de tronco, cabeça, braços, mãos, dedos, pernas e pés; ela já é instanciada no personagem.
+- `scripts/procedural_humanoid_model.gd` constrói um corpo humanoide procedural em peças 3D presas aos ossos por `BoneAttachment3D`, incluindo roupa preta, jaqueta, cabelo, rosto simples, mãos articuladas e calçados. O personagem antigo sem rig é ocultado quando o novo corpo é montado.
 - Os braços usam o solver para calcular ombro, cotovelo e pulso; `apply_arm_ik_target("left" ou "right", posição_global)` expõe um ponto de entrada para futuras interações com as duas mãos.
 - A animação de caminhada usa alvos de tornozelo e IK de dois segmentos para quadril/joelho, em vez de girar a perna inteira como uma peça rígida.
 - A interação da porta recalcula o braço enquanto a maçaneta se desloca.
@@ -27,7 +28,7 @@ Erick já não usa a cápsula como representação visual do corpo: o personagem
 - A silhueta de Helena é provisória; ela ainda não tem modelo final.
 - Os diálogos estão em texto/legendas; não há dublagem implementada.
 - A validação GitHub Actions do commit `d693914` concluiu com sucesso: importação/análise do projeto e inicialização headless da cena principal. Isso confirma que o projeto abre sem erro nessa execução automatizada, mas não comprova qualidade visual, skinning, jogabilidade completa, desempenho em celular ou exportação Android.
-- O personagem continua sendo uma montagem de meshes primitivas. O `Skeleton3D` anatômico já existe, mas as meshes ainda não estão vinculadas aos ossos: faltam malha humana deformável, pesos de skinning e animações importadas. O IK atual é procedural e não garante sozinho contato perfeito da mão com cada objeto.
+- O personagem agora é gerado por meshes primitivas separadas e vinculadas aos ossos via `BoneAttachment3D`; isso é um modelo 3D procedural funcional como base de rig, mas os segmentos são rígidos, não uma malha contínua deformada por pesos de skinning. Ainda faltam deformação de pele/roupa, animações completas e validação visual em execução.
 - Ainda não há validação de runtime desta alteração nem APK gerado/testado em dispositivo Android.
 
 ## Controles
