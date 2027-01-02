@@ -233,28 +233,33 @@ func _add_box_mesh(parent: Node3D, node_name: String, pos: Vector3, size: Vector
 	parent.add_child(mesh_node)
 
 func _create_skin_detail_texture() -> Texture2D:
-	# Multi-scale, softly blended pigment variation and tiny pore marks.
+	# Build the base variation first, then stamp pores locally instead of
+	# checking every pore against every pixel (keeps startup cost reasonable).
 	const TEX_SIZE := 512
 	var image := Image.create(TEX_SIZE, TEX_SIZE, false, Image.FORMAT_RGBA8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 731942
-	var pore_centers: Array[Vector3] = []
-	for i in range(1150):
-		pore_centers.append(Vector3(rng.randf_range(0.0, TEX_SIZE), rng.randf_range(0.0, TEX_SIZE), rng.randf_range(0.7, 1.8)))
 	for y in range(TEX_SIZE):
 		for x in range(TEX_SIZE):
 			var broad := sin(float(x) * 0.018) * 0.006 + cos(float(y) * 0.015) * 0.005
 			var fine := rng.randf_range(-0.006, 0.006)
-			var pore_mark := 0.0
-			for pore in pore_centers:
-				var dx := minf(absf(float(x) - pore.x), float(TEX_SIZE) - absf(float(x) - pore.x))
-				var dy := minf(absf(float(y) - pore.y), float(TEX_SIZE) - absf(float(y) - pore.y))
-				var distance_squared := dx * dx + dy * dy
-				var radius_squared := pore.z * pore.z
-				if distance_squared < radius_squared * 5.0:
-					pore_mark -= 0.018 * exp(-distance_squared / (radius_squared * 0.8))
-			var variation := clampf(1.0 + broad + fine + pore_mark, 0.91, 1.025)
+			var variation := clampf(1.0 + broad + fine, 0.94, 1.02)
 			image.set_pixel(x, y, Color(variation + 0.002, variation, variation - 0.002, 1.0))
+	for i in range(1150):
+		var center_x := rng.randi_range(0, TEX_SIZE - 1)
+		var center_y := rng.randi_range(0, TEX_SIZE - 1)
+		var radius := rng.randf_range(0.7, 1.8)
+		var radius_pixels := int(ceil(radius * 2.2))
+		for offset_y in range(-radius_pixels, radius_pixels + 1):
+			for offset_x in range(-radius_pixels, radius_pixels + 1):
+				var px := posmod(center_x + offset_x, TEX_SIZE)
+				var py := posmod(center_y + offset_y, TEX_SIZE)
+				var distance_squared := float(offset_x * offset_x + offset_y * offset_y)
+				if distance_squared <= radius * radius * 4.8:
+					var falloff := exp(-distance_squared / maxf(radius * radius, 0.1))
+					var old := image.get_pixel(px, py)
+					var darkening := 0.018 * falloff
+					image.set_pixel(px, py, Color(old.r - darkening, old.g - darkening, old.b - darkening, 1.0))
 	return ImageTexture.create_from_image(image)
 
 func _create_skin_normal_texture() -> Texture2D:
