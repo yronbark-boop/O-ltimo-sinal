@@ -661,10 +661,10 @@ func try_interact() -> void:
 	elif opening_stage >= 3 and near_door and key_found and not door_open:
 		cutscene_busy = true
 		status_label.text = "Erick está abrindo a porta..."
-		# Erick reaches for the handle before the door itself begins to move.
-		if player.has_method("play_door_reach_animation"):
-			await player.play_door_reach_animation()
+		# Aim the hand toward the actual handle, then animate the handle and door.
 		var handle := door_pivot.get_node_or_null("ExitDoorHandle") as Node3D
+		if player.has_method("play_door_reach_animation") and is_instance_valid(handle):
+			await player.play_door_reach_animation(handle.global_position)
 		if is_instance_valid(handle):
 			var handle_tween := create_tween()
 			handle_tween.set_trans(Tween.TRANS_SINE)
