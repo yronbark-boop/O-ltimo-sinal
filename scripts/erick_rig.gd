@@ -1,4 +1,6 @@
 extends Node3D
+
+signal stepped(strength: float)
 ## Erick: corpo humano contínuo (base MakeHuman, CC0) com esqueleto e animação
 ## procedural. Roupa totalmente preta e cabelo escuro desalinhado, um pouco comprido.
 ## O rosto é provisório: nenhuma referência facial foi fornecida.
@@ -234,7 +236,11 @@ func animate(dt: float, local_velocity: Vector3) -> void:
 	_amp = lerpf(_amp, moving, 1.0 - exp(-10.0 * dt))
 	var cycle := lerpf(1.35, 2.3, run)                    # metros por ciclo
 	var duty := lerpf(0.60, 0.38, run)                    # fração com o pé apoiado
+	var before := phase
 	phase = fmod(phase + speed * dt / cycle, 1.0)
+	# um passo soa quando cada pé toca o chão (fase 0 e 0,5)
+	if speed > 0.4 and int(before * 2.0) != int(phase * 2.0):
+		stepped.emit(clampf(speed / 3.3, 0.0, 1.0))
 	var breathe := sin(_clock * 1.7) * 0.004 * (1.0 - moving)
 	var hips_rest: Vector3 = _rest["hips"]
 	var hip := hips_rest + Vector3(0, -(0.018 + 0.05 * _amp) + breathe - cos(phase * TAU * 2.0) * lerpf(0.018, 0.035, run) * _amp, 0)

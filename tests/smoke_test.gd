@@ -51,6 +51,8 @@ func _run() -> void:
 	var p: CharacterBody3D = main.player
 	check(p.is_on_floor() and p.global_position.y < 0.1, "Erick em pé no chão ao lado da cama")
 
+	var steps := [0]
+	p.character_visual.stepped.connect(func(_s): steps[0] += 1)
 	var start := p.global_position
 	main.controls.move_vector = Vector2(0, -0.8)
 	await _frames(20)
@@ -80,9 +82,16 @@ func _run() -> void:
 	for point in [Vector3(-4.2, 0, 0.3), Vector3(-8.3, 0, 0.3), Vector3(-8.3, 0, -3.2)]:
 		route_ok = await _walk(main, point) and route_ok
 	check(route_ok, "caminho livre até o criado-mudo")
+	check(steps[0] >= 4, "passos soam ao andar (%d)" % steps[0])
 	check(main.near_key, "chaves alcançáveis")
 	main.try_interact()
 	check(main.key_found, "pega as chaves")
+	AudioServer.set_bus_volume_db(0, linear_to_db(0.5))
+	main.save_settings()
+	AudioServer.set_bus_volume_db(0, 0.0)
+	main._load_settings()
+	check(absf(db_to_linear(AudioServer.get_bus_volume_db(0)) - 0.5) < 0.01, "configurações salvas")
+	DirAccess.remove_absolute("user://settings.cfg")
 	route_ok = true
 	for point in [Vector3(-8.3, 0, 0.3), Vector3(-1.0, 0, 0.2), Vector3(0.2, 0, -3.0), Vector3(0.2, 0, -5.9)]:
 		route_ok = await _walk(main, point) and route_ok

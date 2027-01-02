@@ -184,7 +184,9 @@ func _open_panel(heading: String) -> VBoxContainer:
 
 func _add_back(column: VBoxContainer, caption := "VOLTAR") -> void:
 	var back := _make_button(caption)
-	back.pressed.connect(func(): column.get_parent().get_parent().queue_free())
+	back.pressed.connect(func():
+		game_root.save_settings()
+		column.get_parent().get_parent().queue_free())
 	column.add_child(back)
 
 func _add_slider(column: VBoxContainer, caption: String, from: float, to: float, value: float, changed: Callable) -> void:

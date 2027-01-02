@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const CONTROLS_SCRIPT = preload("res://scripts/mobile_controls.gd")
 const SAVE = preload("res://scripts/save_game.gd")
+const SOUND_SCRIPT = preload("res://scripts/sound.gd")
 const KEY_POSITION := Vector3(-7.75, 1.02, -3.68)   # sobre o criado-mudo
 const DOOR_POSITION := Vector3(0, 0, -6.85)
 
@@ -16,6 +17,7 @@ var door_open := false
 var key_area: Area3D
 var door_pivot: Node3D
 var playing := false
+var sound: Node
 var controls: CanvasLayer
 var hud: CanvasLayer
 var pause_panel: Control
@@ -28,6 +30,10 @@ func _ready() -> void:
 	_build_interface()
 	_build_interactables()
 	_merge_static_meshes()
+	_load_settings()
+	sound = SOUND_SCRIPT.new()
+	add_child(sound)
+	player.character_visual.stepped.connect(sound.footstep)
 	_set_playing(false)
 	_start_title_menu()
 
@@ -537,20 +543,37 @@ func try_interact() -> void:
 		return
 	if near_key and not key_found:
 		_take_key()
+		sound.play("keys")
 		save_progress()
 	elif near_door and key_found and not door_open:
 		door_open = true
+		sound.play("door")
 		var door_tween := create_tween()
 		door_tween.set_trans(Tween.TRANS_SINE)
 		door_tween.set_ease(Tween.EASE_OUT)
 		door_tween.tween_property(door_pivot, "rotation:y", deg_to_rad(85.0), 0.9)
 		save_progress()
+	elif near_door and not door_open:
+		sound.play("locked")
 
 func _take_key() -> void:
 	key_found = true
 	near_key = false
 	if is_instance_valid(key_area):
 		key_area.queue_free()
+
+func save_settings() -> void:
+	var c := ConfigFile.new()
+	c.set_value("audio", "volume", db_to_linear(AudioServer.get_bus_volume_db(0)))
+	c.set_value("camera", "sensitivity", player.look_sensitivity)
+	c.save("user://settings.cfg")
+
+func _load_settings() -> void:
+	var c := ConfigFile.new()
+	if c.load("user://settings.cfg") != OK:
+		return
+	AudioServer.set_bus_volume_db(0, linear_to_db(clampf(float(c.get_value("audio", "volume", 1.0)), 0.0001, 1.0)))
+	player.look_sensitivity = clampf(float(c.get_value("camera", "sensitivity", 1.0)), 0.4, 2.0)
 
 func set_near_door(value: bool) -> void:
 	near_door = value

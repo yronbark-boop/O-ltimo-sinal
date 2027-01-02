@@ -19,3 +19,5 @@ jobs:
         run: godot --headless --editor --path . --quit
       - name: Run main scene headlessly
         run: godot --headless --path . --quit-after 5
+      - name: Play through the apartment
+        run: godot --headless --path . --fixed-fps 60 -s tests/smoke_test.gd
