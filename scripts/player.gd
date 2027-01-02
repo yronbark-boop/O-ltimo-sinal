@@ -13,6 +13,7 @@ var moving_amount := 0.0
 var left_arm: Node3D
 var right_arm: Node3D
 var right_wrist: Node3D
+var right_elbow: Node3D
 var left_fingers: Array[Node3D] = []
 var right_fingers: Array[Node3D] = []
 var interaction_active := false
@@ -202,16 +203,22 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 	parent.add_child(pivot)
 	if arm:
 		_add_capsule(pivot, "UpperSleeve", 0.105, 0.42, Vector3(0, -0.20, 0), cloth)
-		_add_capsule(pivot, "Forearm", 0.078, 0.36, Vector3(0, -0.55, 0), cloth)
-		# Cuff and subtle sleeve folds add definition at the wrist.
-		_add_capsule(pivot, "WristCuff", 0.080, 0.075, Vector3(0, -0.695, 0), Color(0.018, 0.018, 0.021))
-		_add_box_mesh(pivot, "SleeveFoldOuter", Vector3(0.073, -0.48, 0.012), Vector3(0.012, 0.075, 0.13), Color(0.038, 0.038, 0.043))
-		_add_box_mesh(pivot, "SleeveFoldInner", Vector3(-0.073, -0.50, 0.012), Vector3(0.012, 0.060, 0.12), Color(0.032, 0.032, 0.037))
-		# Separate wrist pivot lets the hand roll independently from the forearm.
+		_add_box_mesh(pivot, "SleeveFoldOuter", Vector3(0.073, -0.32, 0.012), Vector3(0.012, 0.075, 0.13), Color(0.038, 0.038, 0.043))
+		_add_box_mesh(pivot, "SleeveFoldInner", Vector3(-0.073, -0.34, 0.012), Vector3(0.012, 0.060, 0.12), Color(0.032, 0.032, 0.037))
+		# Elbow pivot separates upper-arm and forearm motion.
+		var elbow := Node3D.new()
+		elbow.name = "Elbow"
+		elbow.position = Vector3(0, -0.39, 0)
+		pivot.add_child(elbow)
+		_add_capsule(elbow, "Forearm", 0.078, 0.36, Vector3(0, -0.17, 0), cloth)
+		_add_capsule(elbow, "WristCuff", 0.080, 0.075, Vector3(0, -0.315, 0), Color(0.018, 0.018, 0.021))
+		# Wrist and fingers articulate independently from the forearm.
 		var wrist := Node3D.new()
 		wrist.name = "Wrist"
-		wrist.position = Vector3(0, -0.70, 0)
-		pivot.add_child(wrist)
+		wrist.position = Vector3(0, -0.32, 0)
+		elbow.add_child(wrist)
+		if limb_name == "RightArm":
+			right_elbow = elbow
 		if limb_name == "RightArm":
 			right_wrist = wrist
 		_add_sphere(wrist, "Palm", Vector3(0, -0.055, 0), Vector3(0.060, 0.070, 0.043), skin)
@@ -320,11 +327,11 @@ func swing_door_while_gripping(door_pivot: Node3D, handle: Node3D) -> void:
 		desired_rotation.z += deg_to_rad(-9.0)
 		right_arm.rotation = right_arm.rotation.slerp(Quaternion.from_euler(desired_rotation), 0.28).get_euler()
 		if right_wrist:
-			var handle_in_arm_space := right_arm.to_local(handle.global_position) + Vector3(0, 0.055, 0)
-			var wrist_delta := handle_in_arm_space - right_wrist.position
-			if wrist_delta.length() > 0.22:
-				handle_in_arm_space = right_wrist.position + wrist_delta.normalized() * 0.22
-			right_wrist.position = right_wrist.position.lerp(handle_in_arm_space, 0.16)
+			var handle_in_elbow_space := right_elbow.to_local(handle.global_position) + Vector3(0, 0.055, 0) if right_elbow else right_wrist.position
+			var wrist_delta := handle_in_elbow_space - right_wrist.position
+			if wrist_delta.length() > 0.20:
+				handle_in_elbow_space = right_wrist.position + wrist_delta.normalized() * 0.20
+			right_wrist.position = right_wrist.position.lerp(handle_in_elbow_space, 0.16)
 			var wrist_goal := Quaternion.from_euler(Vector3(deg_to_rad(-12.0), deg_to_rad(7.0), deg_to_rad(8.0)))
 			right_wrist.quaternion = right_wrist.quaternion.slerp(wrist_goal, 0.12)
 		await get_tree().process_frame
@@ -338,8 +345,10 @@ func finish_door_interaction() -> void:
 	release.set_trans(Tween.TRANS_CUBIC)
 	release.set_ease(Tween.EASE_IN_OUT)
 	release.tween_property(right_arm, "rotation", Vector3.ZERO, 0.40)
+	if right_elbow:
+		release.tween_property(right_elbow, "rotation", Vector3.ZERO, 0.40)
 	if right_wrist:
-		release.tween_property(right_wrist, "position", Vector3(0, -0.70, 0), 0.40)
+		release.tween_property(right_wrist, "position", Vector3(0, -0.32, 0), 0.40)
 		release.tween_property(right_wrist, "rotation", Vector3.ZERO, 0.36)
 	for finger in right_fingers:
 		release.tween_property(finger, "rotation:x", 0.0, 0.34)
