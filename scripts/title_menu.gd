@@ -174,7 +174,7 @@ func _show_settings() -> void:
 	volume.max_value = 100.0
 	volume.step = 1.0
 	var master_bus := AudioServer.get_bus_index("Master")
-	volume.value = AudioServer.get_bus_volume_linear(master_bus) * 100.0 if master_bus >= 0 else 80.0
+	volume.value = db_to_linear(AudioServer.get_bus_volume_db(master_bus)) * 100.0 if master_bus >= 0 else 80.0
 	volume.value_changed.connect(_set_master_volume)
 	layout.add_child(volume)
 	var note := Label.new()
@@ -189,7 +189,7 @@ func _show_settings() -> void:
 func _set_master_volume(value: float) -> void:
 	var master_bus := AudioServer.get_bus_index("Master")
 	if master_bus >= 0:
-		AudioServer.set_bus_volume_linear(master_bus, maxf(value / 100.0, 0.0001))
+		AudioServer.set_bus_volume_db(master_bus, linear_to_db(maxf(value / 100.0, 0.0001)))
 
 func _show_credits() -> void:
 	var dialog := AcceptDialog.new()
