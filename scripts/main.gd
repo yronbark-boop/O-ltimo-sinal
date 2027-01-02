@@ -29,16 +29,20 @@ func _build_environment() -> void:
 	env.background_color = Color(0.055, 0.065, 0.08)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.62, 0.59, 0.54)
-	env.ambient_light_energy = 0.72
+	env.ambient_light_energy = 0.58
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.ssao_enabled = true
-	env.ssao_radius = 1.6
-	env.ssao_intensity = 1.15
-	env.ssao_power = 1.35
+	env.ssao_radius = 1.35
+	env.ssao_intensity = 1.25
+	env.ssao_power = 1.4
+	env.glow_enabled = true
+	env.glow_intensity = 0.18
+	env.glow_strength = 0.7
+	env.glow_bloom = 0.08
 	env.adjustment_enabled = true
-	env.adjustment_brightness = 1.04
-	env.adjustment_contrast = 1.08
-	env.adjustment_saturation = 0.88
+	env.adjustment_brightness = 1.03
+	env.adjustment_contrast = 1.12
+	env.adjustment_saturation = 0.92
 	world_env.environment = env
 	add_child(world_env)
 
@@ -155,6 +159,31 @@ func _add_room_light(pos: Vector3, tint: Color, energy: float, range_value: floa
 	light.shadow_enabled = true
 	add_child(light)
 
+func _make_surface_material(node_name: String, color: Color) -> StandardMaterial3D:
+	# Material response is tuned by surface type instead of giving every prop
+	# the same flat roughness. This keeps the apartment lightweight on mobile.
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.metallic = 0.02
+	material.roughness = 0.72
+	var key := node_name.to_lower()
+	if "metal" in key or "handle" in key or "rail" in key or "pull" in key or "brass" in key:
+		material.metallic = 0.72
+		material.roughness = 0.28
+	elif "glass" in key or "mirror" in key or "screen" in key or "television" in key:
+		material.metallic = 0.16
+		material.roughness = 0.16
+	elif "fabric" in key or "sofa" in key or "pillow" in key or "mattress" in key or "curtain" in key or "rug" in key or "towel" in key:
+		material.metallic = 0.0
+		material.roughness = 0.94
+	elif "wood" in key or "wardrobe" in key or "cabinet" in key or "table" in key or "shelf" in key or "bed" in key:
+		material.metallic = 0.0
+		material.roughness = 0.52
+	elif "floor" in key:
+		material.metallic = 0.0
+		material.roughness = 0.62
+	return material
+
 func _box(node_name: String, pos: Vector3, size: Vector3, color: Color) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = node_name
@@ -163,10 +192,7 @@ func _box(node_name: String, pos: Vector3, size: Vector3, color: Color) -> Stati
 	var box := BoxMesh.new()
 	box.size = size
 	mesh.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.78
-	mat.metallic = 0.04
+	var mat := _make_surface_material(node_name, color)
 	mat.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 	mesh.material_override = mat
 	body.add_child(mesh)
@@ -346,11 +372,11 @@ func _visual_box(node_name: String, pos: Vector3, size: Vector3, color: Color) -
 	var box := BoxMesh.new()
 	box.size = size
 	mesh_instance.mesh = box
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.82
+	var material := _make_surface_material(node_name, color)
 	if color.a < 0.99:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.roughness = 0.12
+		material.metallic = 0.12
 		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mesh_instance.material_override = material
 	add_child(mesh_instance)
