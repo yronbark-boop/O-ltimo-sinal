@@ -194,29 +194,54 @@ var _surface_texture_cache: Dictionary = {}
 func _surface_texture(kind: String) -> Texture2D:
 	if _surface_texture_cache.has(kind):
 		return _surface_texture_cache[kind]
-	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	# Higher-resolution procedural maps keep close-up surfaces from looking flat.
+	var image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7319 + absi(kind.hash())
-	for y in range(128):
-		for x in range(128):
-			var noise := rng.randf_range(-0.075, 0.075)
+	for y in range(256):
+		for x in range(256):
+			var noise := rng.randf_range(-0.055, 0.055)
 			var value := 0.92 + noise
 			if kind == "wood":
-				var grain := sin(float(y) * 0.34 + sin(float(x) * 0.055) * 2.4)
-				value += grain * 0.045 + sin(float(y) * 0.075 + float(x) * 0.018) * 0.025
+				var grain := sin(float(y) * 0.17 + sin(float(x) * 0.027) * 2.4)
+				value += grain * 0.052 + sin(float(y) * 0.038 + float(x) * 0.009) * 0.028
 			elif kind == "fabric":
-				var weave := (0.035 if x % 4 == 0 else 0.0) + (0.025 if y % 4 == 0 else 0.0)
-				value += weave + sin(float(x + y) * 0.7) * 0.018
+				var weave := (0.032 if x % 6 == 0 else 0.0) + (0.026 if y % 6 == 0 else 0.0)
+				value += weave + sin(float(x + y) * 0.34) * 0.016
 			elif kind == "plaster":
-				value += sin(float(x) * 0.11) * sin(float(y) * 0.13) * 0.035
+				value += sin(float(x) * 0.055) * sin(float(y) * 0.065) * 0.042
 			elif kind == "stone":
-				value += sin(float(x) * 0.19 + sin(float(y) * 0.08)) * 0.035
+				value += sin(float(x) * 0.095 + sin(float(y) * 0.04)) * 0.040
 			value = clampf(value, 0.68, 1.12)
 			image.set_pixel(x, y, Color(value, value, value, 1.0))
 	var texture := ImageTexture.create_from_image(image)
 	_surface_texture_cache[kind] = texture
 	return texture
 
+func _surface_normal_texture(kind: String) -> Texture2D:
+	var cache_key := "normal_" + kind
+	if _surface_texture_cache.has(cache_key):
+		return _surface_texture_cache[cache_key]
+	var height_image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9127 + absi(kind.hash())
+	for y in range(256):
+		for x in range(256):
+			var value := 0.5 + rng.randf_range(-0.12, 0.12)
+			if kind == "wood":
+				value += sin(float(y) * 0.17 + sin(float(x) * 0.027) * 2.4) * 0.12
+			elif kind == "fabric":
+				value += (0.09 if x % 6 == 0 or y % 6 == 0 else -0.015)
+			elif kind == "plaster":
+				value += sin(float(x) * 0.055) * sin(float(y) * 0.065) * 0.08
+			else:
+				value += sin(float(x) * 0.095 + sin(float(y) * 0.04)) * 0.07
+			value = clampf(value, 0.0, 1.0)
+			height_image.set_pixel(x, y, Color(value, value, value, 1.0))
+	height_image.bump_map_to_normal_map(2.0)
+	var normal_texture := ImageTexture.create_from_image(height_image)
+	_surface_texture_cache[cache_key] = normal_texture
+	return normal_texture
 func _make_surface_material(node_name: String, color: Color) -> StandardMaterial3D:
 	# Small, generated surface maps add grain and subtle material variation
 	# without downloading assets or adding a heavy texture pack to the mobile build.
@@ -253,9 +278,13 @@ func _make_surface_material(node_name: String, color: Color) -> StandardMaterial
 		material.roughness = 0.64
 		texture_kind = "wood"
 	material.albedo_texture = _surface_texture(texture_kind)
+	material.normal_enabled = true
+	material.normal_texture = _surface_normal_texture(texture_kind)
+	material.normal_scale = 0.32 if texture_kind == "fabric" else 0.22
 	material.uv1_triplanar = true
-	material.uv1_triplanar_sharpness = 2.0
-	material.uv1_scale = Vector3(2.4, 2.4, 2.4)
+	material.uv1_triplanar_sharpness = 3.0
+	material.uv1_scale = Vector3(2.8, 2.8, 2.8)
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	material.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 	return material
 
