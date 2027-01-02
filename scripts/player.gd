@@ -157,7 +157,7 @@ func _physics_process(delta: float) -> void:
 		direction = direction.normalized()
 	moving_amount = direction.length()
 	if moving_amount > 0.05:
-		var target_angle := atan2(direction.x, direction.z)
+		var target_angle := atan2(direction.x, -direction.z)
 		rotation.y = lerp_angle(rotation.y, target_angle, TURN_SPEED * delta)
 		velocity.x = direction.x * SPEED
 		velocity.z = direction.z * SPEED
