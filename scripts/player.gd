@@ -193,6 +193,12 @@ func _build_human_model() -> void:
 	_add_box_mesh(character_visual, "BeltBuckle", Vector3(0, 0.82, 0.173), Vector3(0.075, 0.065, 0.018), Color(0.18, 0.17, 0.15))
 
 	# Reusable facial actor component: future character models can attach the same controller.
+	# Add a real anatomical bone hierarchy as the next rigging foundation.
+	var humanoid_skeleton := Skeleton3D.new()
+	humanoid_skeleton.name = "ErickSkeleton"
+	humanoid_skeleton.set_script(preload("res://scripts/humanoid_skeleton.gd"))
+	character_visual.add_child(humanoid_skeleton)
+
 	var face_controller_script := preload("res://scripts/facial_expression_controller.gd")
 	var face_controller := Node.new()
 	face_controller.set_script(face_controller_script)
