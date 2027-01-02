@@ -1,6 +1,6 @@
 extends CharacterBody3D
 
-const ProceduralIKSolver = preload("res://scripts/procedural_ik_solver.gd")
+const IK_SOLVER = preload("res://scripts/procedural_ik_solver.gd")
 
 const SPEED := 2.7
 const TURN_SPEED := 6.2
@@ -273,22 +273,14 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 
 # Procedural two-segment IK for the current articulated Node3D arm.
 # This is a positional solver approximation; a Skeleton3D bone rig is still a later upgrade.
-func _calculate_right_arm_ik(target_global_position: Vector3) -> Dictionary:
+func _calculate_arm_ik(arm: Node3D, elbow: Node3D, wrist: Node3D, target_global_position: Vector3, pole_local: Vector3 = Vector3(0.0, 0.0, 1.0)) -> Dictionary:
 	var target_local := character_visual.to_local(target_global_position)
-	var shoulder_local := right_arm.position
-	var solution := ProceduralIKSolver.solve_two_bone(
-		shoulder_local,
-		target_local,
-		Vector3(0.0, 0.0, 1.0),
-		0.39,
-		0.32
-	)
+	var shoulder_local := arm.position
+	var solution := IK_SOLVER.solve_two_bone(shoulder_local, target_local, pole_local, 0.39, 0.32)
 	var elbow_local: Vector3 = solution["joint"]
 	var wrist_target_local: Vector3 = solution["target"]
 	var upper_direction := (elbow_local - shoulder_local).normalized()
 	var shoulder_rotation := Quaternion(Vector3.DOWN, upper_direction)
-	# Move the elbow pivot onto the solved joint, then orient the forearm toward
-	# the clamped wrist target in the upper-arm's local coordinate frame.
 	var elbow_position_in_arm := shoulder_rotation.inverse() * (elbow_local - shoulder_local)
 	var forearm_direction_in_arm := shoulder_rotation.inverse() * (wrist_target_local - elbow_local).normalized()
 	var elbow_rotation := Quaternion(Vector3.DOWN, forearm_direction_in_arm)
@@ -297,10 +289,30 @@ func _calculate_right_arm_ik(target_global_position: Vector3) -> Dictionary:
 		"elbow_position": elbow_position_in_arm,
 		"elbow": elbow_rotation.get_euler(),
 		"wrist_position": Vector3(0.0, -0.32, 0.0),
-		"joint_global_local": elbow_local,
-		"target_global_local": wrist_target_local,
 		"was_clamped": solution["was_clamped"]
 	}
+
+
+func _calculate_right_arm_ik(target_global_position: Vector3) -> Dictionary:
+	return _calculate_arm_ik(right_arm, right_elbow, right_wrist, target_global_position)
+
+
+# Public interaction hook: call this for either arm when an object supplies a
+# world-space hand target. The caller remains responsible for finger/grip poses.
+func apply_arm_ik_target(side: String, target_global_position: Vector3, pole_local: Vector3 = Vector3(0.0, 0.0, 1.0)) -> bool:
+	var arm: Node3D = left_arm if side.to_lower() == "left" else right_arm
+	if not arm:
+		return false
+	var elbow := arm.get_node_or_null("Elbow") as Node3D
+	var wrist := elbow.get_node_or_null("Wrist") as Node3D if elbow else null
+	if not elbow or not wrist:
+		return false
+	var pose := _calculate_arm_ik(arm, elbow, wrist, target_global_position, pole_local)
+	arm.rotation = pose["shoulder"]
+	elbow.position = pose["elbow_position"]
+	elbow.rotation = pose["elbow"]
+	wrist.position = pose["wrist_position"]
+	return true
 
 
 func play_door_reach_animation(handle_global_position: Vector3) -> void:
