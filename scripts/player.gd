@@ -570,10 +570,11 @@ func _update_procedural_walk(delta: float) -> void:
 	left_knee.rotation.x = lerpf(left_knee.rotation.x, -left_lift, blend)
 	right_knee.rotation.x = lerpf(right_knee.rotation.x, -right_lift, blend)
 	var arm_swing := 0.29 * gait_strength * arm_scale
-	left_arm.rotation.x = lerpf(left_arm.rotation.x, -right_phase * arm_swing, blend)
-	right_arm.rotation.x = lerpf(right_arm.rotation.x, -left_phase * arm_swing, blend)
-	left_arm.rotation.z = lerpf(left_arm.rotation.z, 0.035 + gait_strength * 0.025, blend)
-	right_arm.rotation.z = lerpf(right_arm.rotation.z, -0.035 - gait_strength * 0.025, blend)
+	if not interaction_active:
+		left_arm.rotation.x = lerpf(left_arm.rotation.x, -right_phase * arm_swing, blend)
+		right_arm.rotation.x = lerpf(right_arm.rotation.x, -left_phase * arm_swing, blend)
+		left_arm.rotation.z = lerpf(left_arm.rotation.z, 0.035 + gait_strength * 0.025, blend)
+		right_arm.rotation.z = lerpf(right_arm.rotation.z, -0.035 - gait_strength * 0.025, blend)
 	# Running adds a modest elbow bend and shoulder lift; cautious movement keeps arms close.
 	var elbow_bend := 0.0
 	var shoulder_tension := 0.0
