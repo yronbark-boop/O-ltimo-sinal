@@ -586,6 +586,11 @@ func _on_key_exited(body: Node3D) -> void:
 		near_key = false
 
 func _process(_delta: float) -> void:
+	# The key has a restrained idle motion so it reads as a discoverable object.
+	if is_instance_valid(key_area) and not key_found:
+		var key_time := Time.get_ticks_msec() * 0.001
+		key_area.position.y = 0.95 + sin(key_time * 1.7) * 0.055
+		key_area.rotation.y = sin(key_time * 0.65) * 0.12
 	near_door = player.global_position.distance_to(Vector3(0, 0, -6.85)) < 2.0
 	if key_found:
 		status_label.text = "Chaves encontradas. Vá até a porta."
