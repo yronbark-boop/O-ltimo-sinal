@@ -12,12 +12,19 @@ O apartamento recebeu uma primeira camada de apresentação: iluminação ajusta
 
 Erick já não usa a cápsula como representação visual do corpo: o personagem foi substituído por uma primeira montagem humanoide articulada, feita com meshes procedurais (cabeça, cabelo, tronco, braços, mãos, pernas e calçados), com balanço procedural de braços e pernas durante a caminhada. Esta é uma base inicial estilizada, não um modelo humano realista nem um rig/asset final.
 
+## Sistema procedural de IK (primeira etapa)
+- `scripts/procedural_ik_solver.gd` contém um solver analítico reutilizável de dois segmentos, com alvo limitado ao alcance físico e vetor de referência para escolher o plano de dobra.
+- Os braços usam o solver para calcular ombro, cotovelo e pulso; `apply_arm_ik_target("left" ou "right", posição_global)` expõe um ponto de entrada para futuras interações com as duas mãos.
+- A animação de caminhada usa alvos de tornozelo e IK de dois segmentos para quadril/joelho, em vez de girar a perna inteira como uma peça rígida.
+- A interação da porta recalcula o braço enquanto a maçaneta se desloca.
+
 ## Limitações importantes
-- O apartamento e o personagem ainda precisam de inspeção visual e refinamento dentro do Godot.
+- O apartamento, o personagem e o novo IK ainda precisam de inspeção visual e refinamento dentro do Godot.
 - A silhueta de Helena é provisória; ela ainda não tem modelo final.
 - Os diálogos estão em texto/legendas; não há dublagem implementada.
 - A validação automatizada do GitHub Actions confirma importação/análise e inicialização headless da cena principal. Ela não comprova qualidade visual, jogabilidade completa, desempenho em celular ou exportação Android.
-- Ainda não há APK gerado nem teste em dispositivo Android.
+- O personagem continua sendo uma montagem de meshes primitivas, não um rig humano com Skeleton3D, malha deformável e pesos de skinning. O IK atual é procedural e não garante sozinho contato perfeito da mão com cada objeto.
+- Ainda não há validação de runtime desta alteração nem APK gerado/testado em dispositivo Android.
 
 ## Controles
 - Botões direcionais na tela: movimentação.
