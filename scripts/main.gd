@@ -57,12 +57,17 @@ func _build_environment() -> void:
 	# Main shell: 18 x 14 metres. The ceiling is intentionally omitted
 	# so the third-person camera can see the character indoors.
 	_box("Floor", Vector3(0, -0.16, 0), Vector3(18, 0.32, 14), Color(0.30, 0.27, 0.23))
-	_box("BackWallLeft", Vector3(-5.3, 1.65, -7), Vector3(7.4, 3.3, 0.25), Color(0.34, 0.34, 0.35))
+	_box("BackWallLeftLower", Vector3(-8.3, 0.5875, -7), Vector3(1.4, 1.175, 0.25), Color(0.34, 0.34, 0.35))
+	_box("BackWallLeftUpper", Vector3(-8.3, 3.0125, -7), Vector3(1.4, 0.575, 0.25), Color(0.34, 0.34, 0.35))
+	_box("BackWallRight", Vector3(-3.1, 1.65, -7), Vector3(3.0, 3.3, 0.25), Color(0.34, 0.34, 0.35))
 	_box("BackWallRight", Vector3(5.3, 1.65, -7), Vector3(7.4, 3.3, 0.25), Color(0.34, 0.34, 0.35))
 	_box("LeftWall", Vector3(-9, 1.65, 0), Vector3(0.25, 3.3, 14), Color(0.29, 0.30, 0.31))
 	_box("RightWall", Vector3(9, 1.65, 0), Vector3(0.25, 3.3, 14), Color(0.29, 0.30, 0.31))
 	_box("FrontWallLeft", Vector3(-5.3, 1.65, 7), Vector3(7.4, 3.3, 0.25), Color(0.29, 0.30, 0.31))
-	_box("FrontWallRight", Vector3(5.3, 1.65, 7), Vector3(7.4, 3.3, 0.25), Color(0.29, 0.30, 0.31))
+	_box("FrontWallRightLower", Vector3(2.6, 0.5875, 7), Vector3(2.0, 1.175, 0.25), Color(0.29, 0.30, 0.31))
+	_box("FrontWallRightUpper", Vector3(2.6, 3.0125, 7), Vector3(2.0, 0.575, 0.25), Color(0.29, 0.30, 0.31))
+	_box("FrontWallRightFarLower", Vector3(7.9, 0.5875, 7), Vector3(2.2, 1.175, 0.25), Color(0.29, 0.30, 0.31))
+	_box("FrontWallRightFarUpper", Vector3(7.9, 3.0125, 7), Vector3(2.2, 0.575, 0.25), Color(0.29, 0.30, 0.31))
 
 	# Bedroom partition, with a wide opening toward the living room.
 	_box("BedroomPartitionBack", Vector3(-2.0, 1.55, -4.6), Vector3(0.18, 3.1, 4.8), Color(0.38, 0.36, 0.33))
@@ -128,10 +133,16 @@ func _build_environment() -> void:
 	_box("ToiletBase", Vector3(-7.0, 0.35, 4.0), Vector3(0.7, 0.7, 1.0), Color(0.82, 0.81, 0.76))
 
 	# Window frames and dark glass panels.
-	_box("BedroomWindowFrame", Vector3(-6.1, 1.95, -6.82), Vector3(3.0, 1.55, 0.12), Color(0.16, 0.17, 0.18))
-	_box("BedroomWindowGlass", Vector3(-6.1, 1.95, -6.74), Vector3(2.75, 1.3, 0.04), Color(0.12, 0.19, 0.24))
-	_box("LivingWindowFrame", Vector3(5.2, 2.0, 6.82), Vector3(3.2, 1.65, 0.12), Color(0.16, 0.17, 0.18))
-	_box("LivingWindowGlass", Vector3(5.2, 2.0, 6.74), Vector3(2.95, 1.4, 0.04), Color(0.12, 0.19, 0.24))
+	_box("BedroomWindowFrameTop", Vector3(-6.1, 2.72, -6.82), Vector3(3.0, 0.10, 0.12), Color(0.16, 0.17, 0.18))
+	_box("BedroomWindowFrameBottom", Vector3(-6.1, 1.18, -6.82), Vector3(3.0, 0.10, 0.12), Color(0.16, 0.17, 0.18))
+	_box("BedroomWindowFrameLeft", Vector3(-7.55, 1.95, -6.82), Vector3(0.10, 1.55, 0.12), Color(0.16, 0.17, 0.18))
+	_box("BedroomWindowFrameRight", Vector3(-4.65, 1.95, -6.82), Vector3(0.10, 1.55, 0.12), Color(0.16, 0.17, 0.18))
+	_box("BedroomWindowGlass", Vector3(-6.1, 1.95, -6.88), Vector3(2.75, 1.3, 0.04), Color(0.12, 0.19, 0.24, 0.28))
+	_box("LivingWindowFrameTop", Vector3(5.2, 2.78, 6.82), Vector3(3.2, 0.10, 0.12), Color(0.16, 0.17, 0.18))
+	_box("LivingWindowFrameBottom", Vector3(5.2, 1.22, 6.82), Vector3(3.2, 0.10, 0.12), Color(0.16, 0.17, 0.18))
+	_box("LivingWindowFrameLeft", Vector3(3.65, 2.0, 6.82), Vector3(0.10, 1.65, 0.12), Color(0.16, 0.17, 0.18))
+	_box("LivingWindowFrameRight", Vector3(6.75, 2.0, 6.82), Vector3(0.10, 1.65, 0.12), Color(0.16, 0.17, 0.18))
+	_box("LivingWindowGlass", Vector3(5.2, 2.0, 6.88), Vector3(2.95, 1.4, 0.04), Color(0.12, 0.19, 0.24, 0.28))
 
 	# Warm practical lights to give the apartment a lived-in atmosphere.
 	_add_room_light(Vector3(-5.8, 2.85, -1.8), Color(1.0, 0.78, 0.55), 1.25, 7.0)
@@ -199,6 +210,12 @@ func _make_surface_material(node_name: String, color: Color) -> StandardMaterial
 	if "metal" in key or "handle" in key or "rail" in key or "pull" in key or "brass" in key:
 		material.metallic = 0.72
 		material.roughness = 0.28
+		texture_kind = "stone"
+	elif "windowglass" in key:
+		material.metallic = 0.08
+		material.roughness = 0.12
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.albedo_color.a = color.a
 		texture_kind = "stone"
 	elif "glass" in key or "mirror" in key or "screen" in key or "television" in key:
 		material.metallic = 0.16
