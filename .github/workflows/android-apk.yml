@@ -24,16 +24,16 @@ jobs:
         with:
           lfs: true
 
-      - name: Prepare Godot export templates
+      - name: Install matching Godot Android export templates
         run: |
-          mkdir -p ~/.local/share/godot/export_templates/
-          mkdir -p ~/.config/
-          if [ -d /root/.config/godot ]; then
-            cp -a /root/.config/godot/. ~/.config/godot/
-          fi
-          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
-            cp -a /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
-          fi
+          set -eu
+          mkdir -p /tmp/godot-templates "$HOME/.local/share/godot/export_templates/4.3.stable"
+          curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o /tmp/godot-templates/templates.tpz
+          unzip -oq /tmp/godot-templates/templates.tpz -d /tmp/godot-templates/unpacked
+          test -s /tmp/godot-templates/unpacked/templates/android_debug.apk
+          test -s /tmp/godot-templates/unpacked/templates/android_release.apk
+          cp -a /tmp/godot-templates/unpacked/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          ls -lh "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
 
       - name: Validate project
         run: godot --headless --editor --path . --quit
