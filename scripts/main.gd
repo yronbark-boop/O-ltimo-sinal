@@ -212,8 +212,11 @@ func _surface_texture(kind: String) -> Texture2D:
 				value -= board_edge
 				value += knot
 			elif kind == "fabric":
-				var weave := (0.032 if x % 6 == 0 else 0.0) + (0.026 if y % 6 == 0 else 0.0)
-				value += weave + sin(float(x + y) * 0.34) * 0.016
+				var thread_x := 0.034 if x % 6 == 0 else -0.009
+				var thread_y := 0.030 if y % 6 == 0 else -0.008
+				var diagonal_weave := sin(float(x + y) * 0.52) * 0.012
+				var thread_variation := sin(float(x) * 0.11) * sin(float(y) * 0.09) * 0.010
+				value += thread_x + thread_y + diagonal_weave + thread_variation
 			elif kind == "plaster":
 				value += sin(float(x) * 0.055) * sin(float(y) * 0.065) * 0.042
 			elif kind == "stone":
@@ -224,8 +227,6 @@ func _surface_texture(kind: String) -> Texture2D:
 			elif kind == "concrete":
 				value += sin(float(x) * 0.19 + float(y) * 0.07) * 0.018
 				value += sin(float(y) * 0.31) * 0.012
-			elif kind == "fabric":
-				value += (0.035 if x % 6 == 0 or y % 6 == 0 else -0.008)
 			value = clampf(value, 0.68, 1.12)
 			image.set_pixel(x, y, Color(value, value, value, 1.0))
 	var texture := ImageTexture.create_from_image(image)
@@ -248,7 +249,9 @@ func _surface_normal_texture(kind: String) -> Texture2D:
 				value += (0.16 if x % 86 < 2 else -0.015)
 				value += sin(float(x) * 0.20) * sin(float(y) * 0.13) * 0.025
 			elif kind == "fabric":
-				value += (0.09 if x % 6 == 0 or y % 6 == 0 else -0.015)
+				var thread_x := 0.085 if x % 6 == 0 else -0.012
+				var thread_y := 0.078 if y % 6 == 0 else -0.012
+				value += thread_x + thread_y + sin(float(x + y) * 0.52) * 0.018
 			elif kind == "plaster":
 				value += sin(float(x) * 0.055) * sin(float(y) * 0.065) * 0.08
 			elif kind == "tile":
@@ -279,7 +282,8 @@ func _surface_roughness_texture(kind: String) -> Texture2D:
 				roughness += sin(float(y) * 0.17 + sin(float(x) * 0.027) * 2.4) * 0.07
 				roughness += 0.14 if x % 86 < 2 else -0.015
 			elif kind == "fabric":
-				roughness += 0.08 if x % 6 == 0 or y % 6 == 0 else -0.025
+				var thread_roughness := 0.075 if x % 6 == 0 or y % 6 == 0 else -0.018
+				roughness += thread_roughness + sin(float(x + y) * 0.52) * 0.018
 			elif kind == "stone":
 				roughness += sin(float(x) * 0.095 + float(y) * 0.04) * 0.055
 			elif kind == "plaster":
