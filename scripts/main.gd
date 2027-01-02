@@ -677,6 +677,16 @@ func _build_presentation_details() -> void:
 	_visual_box("HallArtworkFrame", Vector3(1.0, 1.95, 6.78), Vector3(0.92, 1.15, 0.08), dark_trim)
 	_visual_box("HallArtwork", Vector3(1.0, 1.95, 6.73), Vector3(0.76, 0.98, 0.025), Color(0.25, 0.29, 0.30))
 
+	# Small entryway belongings make the apartment feel recently inhabited.
+	_visual_box("HallKeyTray", Vector3(0.62, 0.985, 5.92), Vector3(0.34, 0.035, 0.22), Color(0.12, 0.13, 0.13))
+	_visual_box("HallKeysRing", Vector3(0.60, 1.012, 5.91), Vector3(0.11, 0.018, 0.11), brass)
+	_visual_box("HallKeyStem", Vector3(0.72, 1.012, 5.91), Vector3(0.18, 0.018, 0.035), brass)
+	_visual_box("HallMailEnvelope", Vector3(1.18, 0.982, 5.86), Vector3(0.30, 0.025, 0.20), Color(0.62, 0.56, 0.43))
+	_visual_box("HallMailFold", Vector3(1.18, 0.999, 5.86), Vector3(0.22, 0.008, 0.012), Color(0.38, 0.34, 0.28))
+	_visual_box("HallSmallBowl", Vector3(1.55, 0.99, 5.96), Vector3(0.22, 0.045, 0.22), Color(0.30, 0.32, 0.32))
+	_visual_box("HallConsoleDrawer", Vector3(1.0, 0.66, 5.725), Vector3(1.18, 0.24, 0.025), oak)
+	_visual_box("HallConsolePull", Vector3(1.0, 0.68, 5.70), Vector3(0.22, 0.035, 0.035), brass)
+
 	# Warm accent lighting gives the practical fixtures a visual purpose.
 	_add_room_light(Vector3(-8.0, 1.55, -4.0), Color(1.0, 0.68, 0.38), 0.28, 2.2)
 	_add_room_light(Vector3(4.8, 2.9, 2.0), Color(1.0, 0.79, 0.58), 0.35, 3.0)
