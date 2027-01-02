@@ -151,7 +151,23 @@ func _make_limb(parent: Node3D, limb_name: String, pos: Vector3, skin: Color, cl
 	if arm:
 		_add_capsule(pivot, "UpperSleeve", 0.105, 0.42, Vector3(0, -0.20, 0), cloth)
 		_add_capsule(pivot, "Forearm", 0.078, 0.36, Vector3(0, -0.55, 0), cloth)
-		_add_sphere(pivot, "Hand", Vector3(0, -0.76, 0), Vector3(0.075, 0.095, 0.06), skin)
+		# Layered palm and individual fingers give the hands a clearer silhouette.
+		_add_sphere(pivot, "Palm", Vector3(0, -0.755, 0), Vector3(0.060, 0.070, 0.043), skin)
+		_add_capsule(pivot, "FingerIndex", 0.012, 0.085, Vector3(-0.038, -0.835, 0.006), skin)
+		_add_capsule(pivot, "FingerMiddle", 0.013, 0.095, Vector3(-0.013, -0.842, 0.006), skin)
+		_add_capsule(pivot, "FingerRing", 0.012, 0.090, Vector3(0.013, -0.840, 0.006), skin)
+		_add_capsule(pivot, "FingerLittle", 0.010, 0.075, Vector3(0.037, -0.832, 0.006), skin)
+		var thumb := MeshInstance3D.new()
+		thumb.name = "Thumb"
+		var thumb_mesh := CapsuleMesh.new()
+		thumb_mesh.radius = 0.013
+		thumb_mesh.height = 0.075
+		thumb_mesh.radial_segments = 16
+		thumb.mesh = thumb_mesh
+		thumb.position = Vector3(-0.061, -0.790, 0.018)
+		thumb.rotation.z = deg_to_rad(-38.0)
+		thumb.material_override = _material(skin)
+		pivot.add_child(thumb)
 	else:
 		_add_capsule(pivot, "Thigh", 0.13, 0.48, Vector3(0, -0.22, 0), cloth)
 		var knee := Node3D.new()
