@@ -623,6 +623,13 @@ func _build_presentation_details() -> void:
 	_visual_box("BedroomCeilingDiffuser", Vector3(-5.8, 3.06, -1.8), Vector3(0.68, 0.035, 0.24), warm_white)
 	_visual_box("BedsideDrawerFront", Vector3(-7.57, 0.53, -3.58), Vector3(0.06, 0.30, 0.48), oak)
 	_visual_box("BedsideDrawerHandle", Vector3(-7.52, 0.55, -3.58), Vector3(0.035, 0.045, 0.14), brass)
+	# Everyday bedside objects: alarm clock, phone and a closed book.
+	_visual_box("BedsideAlarmClockBody", Vector3(-7.57, 0.78, -3.48), Vector3(0.25, 0.18, 0.10), dark_trim)
+	_visual_box("BedsideAlarmClockFace", Vector3(-7.57, 0.79, -3.422), Vector3(0.19, 0.12, 0.012), warm_white)
+	_visual_box("BedsidePhone", Vector3(-7.28, 0.75, -3.62), Vector3(0.12, 0.018, 0.22), Color(0.035, 0.045, 0.055))
+	_visual_box("BedsidePhoneScreen", Vector3(-7.28, 0.761, -3.62), Vector3(0.095, 0.006, 0.18), Color(0.12, 0.18, 0.20))
+	_visual_box("BedsideBook", Vector3(-7.82, 0.75, -3.62), Vector3(0.28, 0.045, 0.20), Color(0.30, 0.12, 0.10))
+	_visual_box("BedsideBookPages", Vector3(-7.82, 0.776, -3.62), Vector3(0.25, 0.008, 0.18), warm_white)
 
 	# Kitchen: tiled backsplash grid, cabinet pulls and appliances.
 	for i in range(8):
