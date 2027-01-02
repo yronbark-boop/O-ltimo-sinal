@@ -665,21 +665,17 @@ func try_interact() -> void:
 		var handle := door_pivot.get_node_or_null("ExitDoorHandle") as Node3D
 		if player.has_method("play_door_reach_animation") and is_instance_valid(handle):
 			await player.play_door_reach_animation(handle.global_position)
-		if is_instance_valid(handle):
-			var handle_tween := create_tween()
-			handle_tween.set_trans(Tween.TRANS_SINE)
-			handle_tween.set_ease(Tween.EASE_IN_OUT)
-			handle_tween.tween_property(handle, "rotation:z", deg_to_rad(-24.0), 0.16)
-			await handle_tween.finished
-			var handle_return := create_tween()
-			handle_return.tween_property(handle, "rotation:z", 0.0, 0.18)
-			await handle_return.finished
 		door_open = true
-		var door_tween := create_tween()
-		door_tween.set_trans(Tween.TRANS_SINE)
-		door_tween.set_ease(Tween.EASE_OUT)
-		door_tween.tween_property(door_pivot, "rotation:y", deg_to_rad(-85.0), 0.9)
-		await door_tween.finished
+		if is_instance_valid(handle) and player.has_method("swing_door_while_gripping"):
+			await player.swing_door_while_gripping(door_pivot, handle)
+		else:
+			var door_tween := create_tween()
+			door_tween.set_trans(Tween.TRANS_SINE)
+			door_tween.set_ease(Tween.EASE_OUT)
+			door_tween.tween_property(door_pivot, "rotation:y", deg_to_rad(-85.0), 0.9)
+			await door_tween.finished
+		if player.has_method("finish_door_interaction"):
+			await player.finish_door_interaction()
 		cutscene_busy = false
 		status_label.text = "A saída está aberta."
 	elif near_door and not key_found:
