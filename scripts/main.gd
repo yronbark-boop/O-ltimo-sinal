@@ -152,6 +152,7 @@ func _build_environment() -> void:
 
 	_build_visual_details()
 	_build_presentation_details()
+	_build_exterior_view()
 
 	# Safe exterior landing and short walkway beyond the exit door.
 	# This prevents the player from stepping into empty space after leaving.
@@ -544,3 +545,36 @@ func _start_opening_sequence() -> void:
 	opening.set_script(load("res://scripts/opening_sequence.gd"))
 	add_child(opening)
 	opening.play(player)
+
+
+func _build_exterior_view() -> void:
+	# Distant city skyline seen through the apartment windows. The apartment
+	# sits high above street level, with neighbouring residential towers.
+	var towers := [
+		{"name": "RearTowerA", "pos": Vector3(-10.0, 7.0, -31.0), "size": Vector3(12.0, 14.0, 5.0), "color": Color(0.19, 0.23, 0.27)},
+		{"name": "RearTowerB", "pos": Vector3(5.0, 9.0, -38.0), "size": Vector3(15.0, 18.0, 6.0), "color": Color(0.22, 0.25, 0.29)},
+		{"name": "RearTowerC", "pos": Vector3(-1.0, 4.0, -24.0), "size": Vector3(8.0, 8.0, 4.0), "color": Color(0.25, 0.27, 0.29)},
+		{"name": "FrontTowerA", "pos": Vector3(10.0, 8.0, 34.0), "size": Vector3(13.0, 16.0, 5.0), "color": Color(0.19, 0.23, 0.27)},
+		{"name": "FrontTowerB", "pos": Vector3(-6.0, 6.0, 41.0), "size": Vector3(16.0, 12.0, 6.0), "color": Color(0.22, 0.25, 0.29)},
+		{"name": "FrontTowerC", "pos": Vector3(1.0, 3.5, 25.0), "size": Vector3(9.0, 7.0, 4.0), "color": Color(0.25, 0.27, 0.29)}
+	]
+	for tower in towers:
+		var tower_pos: Vector3 = tower["pos"]
+		var tower_size: Vector3 = tower["size"]
+		var tower_color: Color = tower["color"]
+		_visual_box(tower["name"], tower_pos, tower_size, tower_color)
+		var toward_apartment := 1.0 if tower_pos.z < 0.0 else -1.0
+		var facade_z := tower_pos.z + toward_apartment * (tower_size.z * 0.5 + 0.045)
+		var columns := int(tower_size.x / 1.25)
+		var floors := int(tower_size.y / 1.65)
+		for floor_index in range(floors):
+			for column_index in range(columns):
+				var window_x := tower_pos.x - tower_size.x * 0.5 + 0.65 + float(column_index) * 1.25
+				var window_y := tower_pos.y - tower_size.y * 0.5 + 1.0 + float(floor_index) * 1.65
+				var lit := (floor_index * 3 + column_index * 5 + int(absf(tower_pos.z))) % 4 == 0
+				var window_color := Color(0.88, 0.68, 0.39, 0.92) if lit else Color(0.10, 0.17, 0.22, 0.9)
+				_visual_box(tower["name"] + "_Window_%02d_%02d" % [floor_index, column_index], Vector3(window_x, window_y, facade_z), Vector3(0.48, 0.72, 0.035), window_color)
+
+	# A few distant rooftop silhouettes break up the horizon between towers.
+	_visual_box("RearRooftop", Vector3(13.0, 2.0, -28.0), Vector3(8.0, 4.0, 3.5), Color(0.16, 0.19, 0.22))
+	_visual_box("FrontRooftop", Vector3(-13.0, 2.5, 30.0), Vector3(9.0, 5.0, 4.0), Color(0.16, 0.19, 0.22))
