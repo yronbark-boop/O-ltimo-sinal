@@ -706,7 +706,7 @@ func _physics_process(delta: float) -> void:
 
 func _apply_leg_ik(leg: Node3D, knee: Node3D, ankle_target_local: Vector3, pole_local: Vector3, weight: float) -> void:
 	var root_local := leg.position
-	var solution := ProceduralIKSolver.solve_two_bone(root_local, ankle_target_local, pole_local, 0.43, 0.43)
+	var solution := IK_SOLVER.solve_two_bone(root_local, ankle_target_local, pole_local, 0.43, 0.43)
 	var knee_local: Vector3 = solution["joint"]
 	var ankle_local: Vector3 = solution["target"]
 	var upper_direction := (knee_local - root_local).normalized()
