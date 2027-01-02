@@ -1196,10 +1196,8 @@ func _build_apartment_finish_pass() -> void:
 	_visual_box("BathroomToiletRoll", Vector3(-7.50, 1.15, 4.35), Vector3(0.18, 0.18, 0.18), ceramic)
 	_visual_box("BathroomVanityLight", Vector3(-8.0, 2.58, 1.12), Vector3(0.72, 0.07, 0.07), warm_light)
 
-	# Bedroom: a subtle bedside charging point and a clean door-handle detail.
+	# Bedroom: a subtle bedside charging point adds a small lived-in touch.
 	_visual_box("BedsideChargingBase", Vector3(-7.55, 1.015, -3.82), Vector3(0.12, 0.025, 0.12), dark_metal)
-	_visual_box("BedroomDoorHandlePlate", Vector3(-1.86, 1.02, -6.28), Vector3(0.07, 0.24, 0.12), brushed_steel)
-	_visual_box("BedroomDoorHandle", Vector3(-1.80, 1.02, -6.22), Vector3(0.20, 0.045, 0.045), brushed_steel)
 
 
 func _build_quality_pass_63() -> void:
