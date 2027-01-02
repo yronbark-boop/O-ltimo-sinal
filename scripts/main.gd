@@ -408,10 +408,26 @@ func _make_surface_material(node_name: String, color: Color) -> StandardMaterial
 	material.roughness_texture = _surface_roughness_texture(texture_kind)
 	material.normal_enabled = true
 	material.normal_texture = _surface_normal_texture(texture_kind)
-	material.normal_scale = 0.32 if texture_kind == "fabric" else 0.22
+	material.normal_scale = 0.30 if texture_kind == "fabric" else (0.18 if texture_kind == "tile" else 0.22)
 	material.uv1_triplanar = true
 	material.uv1_triplanar_sharpness = 3.0
-	material.uv1_scale = Vector3(2.8, 2.8, 2.8)
+	# Tune projection density by material so tile grout, wood grain and fabric weave
+	# remain readable at the scale of the apartment props.
+	var projection_scale := 2.8
+	match texture_kind:
+		"wood":
+			projection_scale = 2.1
+		"fabric":
+			projection_scale = 3.4
+		"tile":
+			projection_scale = 1.9
+		"stone":
+			projection_scale = 2.3
+		"concrete":
+			projection_scale = 2.6
+		"plaster":
+			projection_scale = 2.4
+	material.uv1_scale = Vector3(projection_scale, projection_scale, projection_scale)
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	material.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 	return material
