@@ -172,6 +172,7 @@ func _build_environment() -> void:
 	_build_presentation_details()
 	_build_cinematic_set_dressing()
 	_build_exterior_view()
+	_build_quality_pass_60()
 
 	# Safe exterior landing and short walkway beyond the exit door.
 	# This prevents the player from stepping into empty space after leaving.
@@ -813,3 +814,58 @@ func _build_cinematic_set_dressing() -> void:
 	_visual_box("LivingWindowMullion", Vector3(5.2, 2.0, 6.80), Vector3(0.065, 1.52, 0.08), dark_metal)
 	_visual_box("BedroomWindowHandle", Vector3(-4.78, 1.95, -6.73), Vector3(0.045, 0.22, 0.045), warm_brass)
 	_visual_box("LivingWindowHandle", Vector3(6.68, 2.0, 6.73), Vector3(0.045, 0.22, 0.045), warm_brass)
+
+
+func _build_quality_pass_60() -> void:
+	# Visual polish pass: layered architectural trim and small environmental details.
+	# All additions are lightweight, non-colliding meshes for Android compatibility.
+	var trim := Color(0.105, 0.095, 0.085)
+	var warm_oak := Color(0.31, 0.22, 0.16)
+	var aged_brass := Color(0.48, 0.36, 0.20)
+	var fabric_dark := Color(0.16, 0.17, 0.18)
+
+	# Continuous skirting and upper wall trim make the apartment feel constructed.
+	_visual_box("BedroomSkirtingBack", Vector3(-5.5, 0.13, -6.82), Vector3(6.8, 0.16, 0.08), trim)
+	_visual_box("LivingSkirtingFront", Vector3(5.2, 0.13, 6.80), Vector3(6.8, 0.16, 0.08), trim)
+	_visual_box("KitchenSkirting", Vector3(4.7, 0.13, -6.78), Vector3(6.0, 0.16, 0.08), trim)
+	_visual_box("BedroomCeilingCove", Vector3(-5.5, 3.25, -6.78), Vector3(6.8, 0.10, 0.10), warm_oak)
+	_visual_box("LivingCeilingCove", Vector3(5.2, 3.25, 6.78), Vector3(6.8, 0.10, 0.10), warm_oak)
+
+	# Bedside lamp, books and a framed photograph add scale and a lived-in story.
+	_visual_box("BedsideLampBase", Vector3(-8.0, 1.02, -3.72), Vector3(0.28, 0.05, 0.28), aged_brass)
+	_visual_box("BedsideLampStem", Vector3(-8.0, 1.18, -3.72), Vector3(0.045, 0.28, 0.045), aged_brass)
+	_visual_box("BedsideLampShade", Vector3(-8.0, 1.38, -3.72), Vector3(0.34, 0.28, 0.34), Color(0.56, 0.43, 0.29))
+	_visual_box("BedsideBookBottom", Vector3(-7.55, 1.01, -4.18), Vector3(0.30, 0.045, 0.22), Color(0.22, 0.12, 0.10))
+	_visual_box("BedsideBookTop", Vector3(-7.55, 1.06, -4.18), Vector3(0.27, 0.045, 0.20), Color(0.34, 0.27, 0.19))
+	_visual_box("BedsidePhotoFrame", Vector3(-8.0, 1.04, -4.32), Vector3(0.28, 0.34, 0.045), aged_brass)
+	_visual_box("BedsidePhoto", Vector3(-8.0, 1.04, -4.29), Vector3(0.22, 0.27, 0.012), Color(0.24, 0.29, 0.30))
+
+	# Sofa fabric gains visible panel breaks and stitched cushion edges.
+	_visual_box("SofaSeatSeamFront", Vector3(5.3, 0.86, 1.83), Vector3(2.45, 0.018, 0.018), fabric_dark)
+	_visual_box("SofaBackSeam", Vector3(5.3, 1.10, 0.465), Vector3(2.55, 0.018, 0.018), fabric_dark)
+	_visual_box("SofaArmPanelLeft", Vector3(3.56, 0.82, 1.2), Vector3(0.025, 0.42, 0.82), Color(0.23, 0.25, 0.26))
+	_visual_box("SofaArmPanelRight", Vector3(7.04, 0.82, 1.2), Vector3(0.025, 0.42, 0.82), Color(0.23, 0.25, 0.26))
+
+	# Kitchen cabinetry receives door divisions and matching hardware.
+	for cabinet_index in range(5):
+		var cabinet_x := 2.55 + float(cabinet_index) * 1.08
+		_visual_box("UpperCabinetSeam_%02d" % cabinet_index, Vector3(cabinet_x, 2.35, -6.405), Vector3(0.018, 1.12, 0.025), trim)
+		_visual_box("UpperCabinetHandle_%02d" % cabinet_index, Vector3(cabinet_x + 0.38, 2.32, -6.37), Vector3(0.045, 0.22, 0.035), aged_brass)
+		_visual_box("LowerCabinetSeam_%02d" % cabinet_index, Vector3(cabinet_x, 0.48, -5.285), Vector3(0.018, 0.78, 0.025), trim)
+
+	# Small ceiling spots create depth without adding expensive real-time lights.
+	for spot_index in range(3):
+		var spot_x := 2.9 + float(spot_index) * 1.8
+		_visual_box("KitchenSpotTrim_%02d" % spot_index, Vector3(spot_x, 3.285, -5.75), Vector3(0.28, 0.035, 0.28), trim)
+		_visual_box("KitchenSpotLens_%02d" % spot_index, Vector3(spot_x, 3.263, -5.75), Vector3(0.19, 0.018, 0.19), Color(0.72, 0.65, 0.52))
+
+	# More believable bathroom fittings and a defined shower threshold.
+	_visual_box("ShowerThreshold", Vector3(-5.85, 0.22, 3.18), Vector3(1.65, 0.10, 0.12), Color(0.58, 0.58, 0.54))
+	_visual_box("BathroomMirrorFrameTop", Vector3(-8.0, 2.47, 1.075), Vector3(1.18, 0.055, 0.055), aged_brass)
+	_visual_box("BathroomMirrorFrameBottom", Vector3(-8.0, 1.23, 1.075), Vector3(1.18, 0.055, 0.055), aged_brass)
+	_visual_box("BathroomMirrorFrameLeft", Vector3(-8.57, 1.85, 1.075), Vector3(0.055, 1.25, 0.055), aged_brass)
+	_visual_box("BathroomMirrorFrameRight", Vector3(-7.43, 1.85, 1.075), Vector3(0.055, 1.25, 0.055), aged_brass)
+
+	# Subtle warm practical illumination; restrained count protects mobile frame time.
+	_add_room_light(Vector3(-8.0, 1.52, -3.72), Color(1.0, 0.69, 0.42), 0.18, 2.2)
+	_add_room_light(Vector3(3.2, 2.65, -5.6), Color(0.92, 0.78, 0.58), 0.12, 3.2)
