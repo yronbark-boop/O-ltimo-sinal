@@ -175,6 +175,7 @@ func _build_environment() -> void:
 	_build_quality_pass_60()
 	_build_quality_pass_61()
 	_build_quality_pass_62()
+	_build_quality_pass_63()
 
 	# Safe exterior landing and short walkway beyond the exit door.
 	# This prevents the player from stepping into empty space after leaving.
@@ -1161,3 +1162,65 @@ func _build_quality_pass_62() -> void:
 		_visual_box("OvenControlKnob_%02d" % knob_index, Vector3(knob_x, 0.83, -5.205), Vector3(0.075, 0.075, 0.035), trim_highlight)
 	_visual_box("FridgeHandleUpper", Vector3(8.23, 1.78, -3.88), Vector3(0.045, 0.48, 0.055), trim_highlight)
 	_visual_box("FridgeHandleLower", Vector3(8.23, 0.78, -3.88), Vector3(0.045, 0.48, 0.055), trim_highlight)
+
+
+func _build_quality_pass_63() -> void:
+	# Apartment lived-in detail pass: bedroom, bathroom and kitchen touchpoints.
+	# Lightweight non-colliding meshes keep the added detail suitable for Android.
+	var dark_wood := Color(0.105, 0.075, 0.055)
+	var warm_oak := Color(0.34, 0.235, 0.155)
+	var brushed_metal := Color(0.29, 0.30, 0.30)
+	var linen_light := Color(0.68, 0.65, 0.59)
+	var linen_shadow := Color(0.39, 0.40, 0.40)
+	var tile_grout := Color(0.34, 0.35, 0.34)
+
+	# Bedroom: layered bed construction, stitched textile edges and bedside clutter.
+	_visual_box("BedBaseFrontTrim", Vector3(-6.1, 0.48, -0.56), Vector3(2.72, 0.12, 0.055), dark_wood)
+	_visual_box("BedBaseSideTrimLeft", Vector3(-7.48, 0.48, -2.38), Vector3(0.055, 0.12, 3.55), dark_wood)
+	_visual_box("BedBaseSideTrimRight", Vector3(-4.72, 0.48, -2.38), Vector3(0.055, 0.12, 3.55), dark_wood)
+	_visual_box("HeadboardInset", Vector3(-6.1, 1.08, -4.075), Vector3(2.55, 0.72, 0.035), warm_oak)
+	for panel_index in range(5):
+		var panel_x := -7.12 + float(panel_index) * 0.51
+		_visual_box("HeadboardVerticalPanel_%02d" % panel_index, Vector3(panel_x, 1.08, -4.045), Vector3(0.018, 0.60, 0.018), dark_wood)
+	_visual_box("PillowSeamLeft", Vector3(-6.85, 0.895, -3.75), Vector3(0.82, 0.012, 0.48), linen_shadow)
+	_visual_box("PillowSeamRight", Vector3(-5.35, 0.895, -3.75), Vector3(0.82, 0.012, 0.48), linen_shadow)
+	for fold_index in range(6):
+		var fold_x := -7.12 + float(fold_index) * 0.41
+		_visual_box("DuvetSoftFold_%02d" % fold_index, Vector3(fold_x, 0.826, -1.72), Vector3(0.025, 0.018, 1.42), linen_light if fold_index % 2 == 0 else linen_shadow)
+	_visual_box("BedsideDrawerSeam", Vector3(-7.59, 0.52, -3.585), Vector3(0.58, 0.018, 0.018), dark_wood)
+	_visual_box("BedsideDrawerHandle", Vector3(-7.59, 0.53, -3.555), Vector3(0.18, 0.035, 0.035), brushed_metal)
+
+	# Bathroom: tile grid, shower fittings, glass edge and practical storage.
+	for tile_x_index in range(7):
+		var tile_x := -8.48 + float(tile_x_index) * 0.56
+		_visual_box("BathroomFloorGroutX_%02d" % tile_x_index, Vector3(tile_x, 0.055, 3.0), Vector3(0.018, 0.012, 3.62), tile_grout)
+	for tile_z_index in range(7):
+		var tile_z := 1.34 + float(tile_z_index) * 0.55
+		_visual_box("BathroomFloorGroutZ_%02d" % tile_z_index, Vector3(-6.8, 0.055, tile_z), Vector3(3.82, 0.012, 0.018), tile_grout)
+	_visual_box("ShowerGlassPanel", Vector3(-5.02, 1.48, 4.0), Vector3(0.035, 2.42, 1.42), Color(0.56, 0.68, 0.70, 0.20))
+	_visual_box("ShowerGlassTopRail", Vector3(-5.02, 2.72, 4.0), Vector3(0.07, 0.055, 1.48), brushed_metal)
+	_visual_box("ShowerGlassHandle", Vector3(-4.97, 1.45, 4.0), Vector3(0.10, 0.32, 0.055), warm_oak)
+	_visual_box("ShowerHeadArm", Vector3(-5.18, 2.55, 3.55), Vector3(0.48, 0.045, 0.045), brushed_metal)
+	_visual_box("ShowerHead", Vector3(-5.38, 2.52, 3.55), Vector3(0.24, 0.07, 0.24), brushed_metal)
+	_visual_box("BathroomShelf", Vector3(-5.03, 1.92, 2.12), Vector3(0.52, 0.055, 0.22), warm_oak)
+	_visual_box("BathroomBottleA", Vector3(-5.16, 2.08, 2.12), Vector3(0.12, 0.25, 0.12), Color(0.34, 0.43, 0.40))
+	_visual_box("BathroomBottleB", Vector3(-4.98, 2.07, 2.12), Vector3(0.12, 0.23, 0.12), Color(0.52, 0.39, 0.28))
+	_visual_box("BathroomTowelRail", Vector3(-5.02, 1.95, 2.42), Vector3(0.56, 0.035, 0.035), brushed_metal)
+	_visual_box("BathroomToiletLid", Vector3(-7.0, 0.73, 4.0), Vector3(0.68, 0.10, 0.88), linen_light)
+
+	# Kitchen: cabinet toe-kick, counter edge and subtle appliance details.
+	_visual_box("KitchenToeKick", Vector3(4.7, 0.10, -5.27), Vector3(5.72, 0.16, 0.08), dark_wood)
+	_visual_box("KitchenCounterFrontEdge", Vector3(4.7, 1.045, -5.245), Vector3(5.90, 0.045, 0.045), linen_light)
+	for handle_index in range(5):
+		var handle_x := 2.55 + float(handle_index) * 1.08
+		_visual_box("LowerCabinetHandle_%02d" % handle_index, Vector3(handle_x + 0.36, 0.50, -5.265), Vector3(0.16, 0.035, 0.035), brushed_metal)
+	_visual_box("KitchenSinkBasin", Vector3(4.25, 1.105, -5.82), Vector3(1.12, 0.035, 0.62), Color(0.27, 0.29, 0.29))
+	_visual_box("KitchenSinkInner", Vector3(4.25, 1.126, -5.82), Vector3(0.94, 0.018, 0.44), Color(0.42, 0.44, 0.43))
+	_visual_box("KitchenHob", Vector3(3.05, 1.115, -5.82), Vector3(1.05, 0.035, 0.70), Color(0.055, 0.060, 0.065))
+	for burner_index in range(4):
+		var burner_x := 2.78 + float(burner_index % 2) * 0.52
+		var burner_z := -5.60 - float(burner_index / 2) * 0.42
+		var burner := _visual_box("HobBurner_%02d" % burner_index, Vector3(burner_x, 1.14, burner_z), Vector3(0.30, 0.018, 0.30), brushed_metal)
+		burner.rotation.y = deg_to_rad(0.0)
+	_visual_box("FridgeLowerSeam", Vector3(7.7, 0.78, -3.925), Vector3(1.02, 0.025, 0.025), brushed_metal)
+	_visual_box("FridgeControlDisplay", Vector3(7.68, 2.18, -3.925), Vector3(0.26, 0.12, 0.018), Color(0.10, 0.20, 0.22))
