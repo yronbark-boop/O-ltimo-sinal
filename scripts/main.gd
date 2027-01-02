@@ -220,6 +220,8 @@ func _surface_texture(kind: String) -> Texture2D:
 			elif kind == "concrete":
 				value += sin(float(x) * 0.19 + float(y) * 0.07) * 0.018
 				value += sin(float(y) * 0.31) * 0.012
+			elif kind == "fabric":
+				value += (0.035 if x % 6 == 0 or y % 6 == 0 else -0.008)
 			value = clampf(value, 0.68, 1.12)
 			image.set_pixel(x, y, Color(value, value, value, 1.0))
 	var texture := ImageTexture.create_from_image(image)
@@ -242,6 +244,12 @@ func _surface_normal_texture(kind: String) -> Texture2D:
 				value += (0.09 if x % 6 == 0 or y % 6 == 0 else -0.015)
 			elif kind == "plaster":
 				value += sin(float(x) * 0.055) * sin(float(y) * 0.065) * 0.08
+			elif kind == "tile":
+				value += (0.13 if x % 64 < 3 or y % 64 < 3 else -0.018)
+				value += sin(float(x) * 0.12) * sin(float(y) * 0.12) * 0.025
+			elif kind == "concrete":
+				value += sin(float(x) * 0.19 + float(y) * 0.07) * 0.07
+				value += sin(float(y) * 0.31) * 0.035
 			else:
 				value += sin(float(x) * 0.095 + sin(float(y) * 0.04)) * 0.07
 			value = clampf(value, 0.0, 1.0)
@@ -266,6 +274,8 @@ func _surface_roughness_texture(kind: String) -> Texture2D:
 				roughness += 0.08 if x % 6 == 0 or y % 6 == 0 else -0.025
 			elif kind == "stone":
 				roughness += sin(float(x) * 0.095 + float(y) * 0.04) * 0.055
+			elif kind == "plaster":
+				roughness += sin(float(x) * 0.055) * sin(float(y) * 0.065) * 0.06
 			elif kind == "tile":
 				roughness += 0.12 if x % 64 < 3 or y % 64 < 3 else -0.025
 			elif kind == "concrete":
