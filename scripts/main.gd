@@ -655,6 +655,14 @@ func _build_presentation_details() -> void:
 	_visual_box("DiningKnifeRight", Vector3(3.28, 0.91, -1.72), Vector3(0.025, 0.012, 0.24), Color(0.56, 0.57, 0.55))
 	_visual_box("DiningCenterBowl", Vector3(2.5, 0.90, -2.0), Vector3(0.30, 0.06, 0.30), Color(0.38, 0.40, 0.39))
 
+	# Small dining-table details: condiment set and folded place cards.
+	_visual_box("DiningSaltShaker", Vector3(2.38, 1.00, -2.0), Vector3(0.10, 0.18, 0.10), Color(0.78, 0.76, 0.69))
+	_visual_box("DiningSaltCap", Vector3(2.38, 1.10, -2.0), Vector3(0.11, 0.025, 0.11), dark_trim)
+	_visual_box("DiningPepperShaker", Vector3(2.58, 1.00, -2.0), Vector3(0.10, 0.18, 0.10), Color(0.30, 0.27, 0.23))
+	_visual_box("DiningPepperCap", Vector3(2.58, 1.10, -2.0), Vector3(0.11, 0.025, 0.11), brass)
+	_visual_box("DiningPlaceCardLeft", Vector3(1.55, 0.94, -2.34), Vector3(0.22, 0.012, 0.14), Color(0.78, 0.75, 0.67))
+	_visual_box("DiningPlaceCardRight", Vector3(3.45, 0.94, -2.34), Vector3(0.22, 0.012, 0.14), Color(0.78, 0.75, 0.67))
+
 	# Bathroom tile lines, towel rail and shower hardware.
 	for i in range(5):
 		var x := -8.35 + float(i) * 0.78
