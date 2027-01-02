@@ -80,8 +80,10 @@ func play(player_ref: CharacterBody3D) -> void:
 	await get_tree().create_timer(2.8).timeout
 	_show_dialogue("HELENA", "Você consegue me ouvir?", "helena_02")
 	await get_tree().create_timer(3.2).timeout
-	_show_dialogue("ERICK", "Helena? Onde você está?", "erick_01")
-	await get_tree().create_timer(2.8).timeout
+	_show_dialogue("HELENA", "Estação Vale Seco...", "")
+	await get_tree().create_timer(3.0).timeout
+	_show_dialogue("ERICK", "O que tem lá?", "")
+	await get_tree().create_timer(2.4).timeout
 	_show_dialogue("HELENA", "Não deixe o sinal desaparecer.", "helena_03")
 	await get_tree().create_timer(3.0).timeout
 	subtitle.text = ""
@@ -237,7 +239,7 @@ func _show_research_article() -> void:
 	masthead.add_theme_color_override("font_color", Color(0.20, 0.24, 0.27))
 	text_column.add_child(masthead)
 	var headline := Label.new()
-	headline.text = "DESAPARECIMENTO SEGUE SEM EXPLICAÇÃO"
+	headline.text = "MISTÉRIO NA ESTAÇÃO VALE SECO CONTINUA SEM EXPLICAÇÃO"
 	headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	headline.add_theme_font_size_override("font_size", 20)
 	headline.add_theme_color_override("font_color", Color(0.055, 0.065, 0.075))
@@ -248,7 +250,7 @@ func _show_research_article() -> void:
 	date.add_theme_color_override("font_color", Color(0.30, 0.33, 0.34))
 	text_column.add_child(date)
 	var body := Label.new()
-	body.text = "Uma ocorrência registrada na região continua levantando perguntas. Uma fotografia anexada ao caso mostra uma figura isolada ao fundo. A identidade não foi confirmada."
+	body.text = "Uma ocorrência registrada há quase um ano na antiga Estação Vale Seco continua sem explicação. Uma fotografia anexada à reportagem mostra uma figura isolada ao fundo. A identidade da pessoa não foi confirmada."
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_theme_font_size_override("font_size", 14)
 	body.add_theme_color_override("font_color", Color(0.12, 0.14, 0.15))
@@ -257,20 +259,25 @@ func _show_research_article() -> void:
 	photo.custom_minimum_size = Vector2(150, 160)
 	photo.color = Color(0.20, 0.23, 0.25)
 	content.add_child(photo)
-	var silhouette := ColorRect.new()
-	silhouette.color = Color(0.018, 0.022, 0.027)
-	silhouette.anchor_left = 0.38
-	silhouette.anchor_right = 0.62
-	silhouette.anchor_top = 0.22
-	silhouette.anchor_bottom = 0.91
-	photo.add_child(silhouette)
-	var head := ColorRect.new()
-	head.color = Color(0.018, 0.022, 0.027)
-	head.anchor_left = 0.40
-	head.anchor_right = 0.60
-	head.anchor_top = 0.08
-	head.anchor_bottom = 0.32
-	photo.add_child(head)
+	var silhouette_body := Polygon2D.new()
+	silhouette_body.color = Color(0.012, 0.016, 0.021)
+	silhouette_body.position = Vector2(75, 105)
+	silhouette_body.polygon = PackedVector2Array([
+		Vector2(-13, -58), Vector2(-25, -48), Vector2(-28, -18),
+		Vector2(-38, 8), Vector2(-34, 53), Vector2(-45, 76),
+		Vector2(45, 76), Vector2(34, 53), Vector2(38, 8),
+		Vector2(28, -18), Vector2(25, -48), Vector2(13, -58)
+	])
+	photo.add_child(silhouette_body)
+	var silhouette_head := Polygon2D.new()
+	silhouette_head.color = Color(0.012, 0.016, 0.021)
+	silhouette_head.position = Vector2(75, 43)
+	silhouette_head.polygon = PackedVector2Array([
+		Vector2(-12, -15), Vector2(-5, -21), Vector2(6, -20),
+		Vector2(13, -11), Vector2(12, 7), Vector2(5, 17),
+		Vector2(-6, 16), Vector2(-13, 6)
+	])
+	photo.add_child(silhouette_head)
 	overlay.add_child(article)
 	cutscene_ui = article
 
