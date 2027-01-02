@@ -18,6 +18,8 @@ Este roteiro organiza a evolução gráfica do jogo em etapas. As porcentagens s
 - Substituir o personagem procedural por personagem 3D com esqueleto e pesos de pele adequados.
 - Integrar animações mais naturais para caminhar, correr, parar, virar e interagir.
 - Implementar IK/encaixe das mãos para objetos e portas, com poses específicas por categoria de objeto.
+- Implementar física de roupa: camisa e jaqueta devem balançar e reagir naturalmente ao caminhar, correr, virar, parar, saltar e ao vento; mangas, bainha e partes soltas devem acompanhar o movimento do corpo sem atravessar o personagem.
+- Usar simulação de tecido ou bones secundários/ossos dinâmicos conforme o custo de desempenho; limitar e estabilizar a simulação para Android.
 - Melhorar cabelo e roupa com movimento controlado e adequado ao Android.
 - Refinar composição, iluminação e efeitos de ambiente sem prejudicar a legibilidade.
 
