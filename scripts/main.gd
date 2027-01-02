@@ -174,6 +174,7 @@ func _build_environment() -> void:
 	_build_exterior_view()
 	_build_quality_pass_60()
 	_build_quality_pass_61()
+	_build_quality_pass_62()
 
 	# Safe exterior landing and short walkway beyond the exit door.
 	# This prevents the player from stepping into empty space after leaving.
@@ -1109,3 +1110,54 @@ func _build_quality_pass_61() -> void:
 	_visual_box("BedroomWindowInnerStopBottom", Vector3(-6.1, 1.20, -6.735), Vector3(2.82, 0.035, 0.035), rail_metal)
 	_visual_box("LivingWindowInnerStopTop", Vector3(5.2, 2.74, 6.735), Vector3(2.98, 0.035, 0.035), rail_metal)
 	_visual_box("LivingWindowInnerStopBottom", Vector3(5.2, 1.25, 6.735), Vector3(2.98, 0.035, 0.035), rail_metal)
+
+
+func _build_quality_pass_62() -> void:
+	# Architectural finish pass: restrained skirting, door casing, switches,
+	# sockets and window mullions make the apartment feel less like a blockout.
+	var trim := Color(0.20, 0.19, 0.17)
+	var trim_highlight := Color(0.34, 0.30, 0.24)
+	var socket_dark := Color(0.075, 0.080, 0.085)
+	var socket_inner := Color(0.32, 0.32, 0.30)
+
+	# Window mullions add a clear frame rhythm to the bedroom and living room.
+	_visual_box("BedroomWindowMullionLeft", Vector3(-6.82, 1.96, -6.72), Vector3(0.035, 1.45, 0.035), trim)
+	_visual_box("BedroomWindowMullionRight", Vector3(-5.38, 1.96, -6.72), Vector3(0.035, 1.45, 0.035), trim)
+	_visual_box("BedroomWindowMullionCenter", Vector3(-6.10, 1.96, -6.72), Vector3(0.035, 1.45, 0.035), trim)
+	_visual_box("LivingWindowMullionLeft", Vector3(4.48, 1.99, 6.72), Vector3(0.035, 1.48, 0.035), trim)
+	_visual_box("LivingWindowMullionCenter", Vector3(5.20, 1.99, 6.72), Vector3(0.035, 1.48, 0.035), trim)
+	_visual_box("LivingWindowMullionRight", Vector3(5.92, 1.99, 6.72), Vector3(0.035, 1.48, 0.035), trim)
+
+	# Low skirting boards and a fine upper edge give the plaster walls scale.
+	_visual_box("BedroomSkirtingNorth", Vector3(-5.80, 0.13, -6.30), Vector3(7.30, 0.20, 0.055), trim)
+	_visual_box("BedroomSkirtingNorthEdge", Vector3(-5.80, 0.245, -6.30), Vector3(7.30, 0.025, 0.065), trim_highlight)
+	_visual_box("LivingSkirtingSouth", Vector3(4.90, 0.13, 6.30), Vector3(7.20, 0.20, 0.055), trim)
+	_visual_box("LivingSkirtingSouthEdge", Vector3(4.90, 0.245, 6.30), Vector3(7.20, 0.025, 0.065), trim_highlight)
+
+	# Wall switches and outlets are simple readable details, not interactive
+	# devices. Their placement stays above the floor and away from door swings.
+	for switch_index in range(2):
+		var sx := -3.05 + float(switch_index) * 0.42
+		_visual_box("BedroomSwitchPlate_%02d" % switch_index, Vector3(sx, 1.12, -6.37), Vector3(0.14, 0.20, 0.025), socket_dark)
+		_visual_box("BedroomSwitchKey_%02d" % switch_index, Vector3(sx, 1.12, -6.35), Vector3(0.045, 0.075, 0.012), socket_inner)
+	_visual_box("LivingSwitchPlate", Vector3(0.65, 1.12, 6.37), Vector3(0.14, 0.20, 0.025), socket_dark)
+	_visual_box("LivingSwitchKey", Vector3(0.65, 1.12, 6.35), Vector3(0.045, 0.075, 0.012), socket_inner)
+	_visual_box("BedroomOutletPlate", Vector3(-4.15, 0.34, -6.37), Vector3(0.18, 0.12, 0.025), socket_dark)
+	_visual_box("BedroomOutletInset", Vector3(-4.15, 0.34, -6.35), Vector3(0.12, 0.065, 0.012), socket_inner)
+	_visual_box("LivingOutletPlate", Vector3(7.10, 0.34, 6.37), Vector3(0.18, 0.12, 0.025), socket_dark)
+	_visual_box("LivingOutletInset", Vector3(7.10, 0.34, 6.35), Vector3(0.12, 0.065, 0.012), socket_inner)
+
+	# Subtle door casing and threshold strips improve the transition between rooms.
+	_visual_box("BedroomDoorCasingLeft", Vector3(-1.85, 1.40, -6.34), Vector3(0.11, 2.8, 0.09), trim)
+	_visual_box("BedroomDoorCasingRight", Vector3(0.15, 1.40, -6.34), Vector3(0.11, 2.8, 0.09), trim)
+	_visual_box("BedroomDoorCasingTop", Vector3(-0.85, 2.78, -6.34), Vector3(2.10, 0.11, 0.09), trim)
+	_visual_box("BedroomThreshold", Vector3(-0.85, 0.055, -6.30), Vector3(2.0, 0.07, 0.18), trim_highlight)
+	_visual_box("BathroomThresholdTrim", Vector3(-5.75, 0.06, 1.18), Vector3(1.75, 0.08, 0.16), trim_highlight)
+
+	# Cabinet and appliance detailing: thin seams and control knobs catch light.
+	_visual_box("OvenControlStrip", Vector3(3.20, 0.83, -5.235), Vector3(0.88, 0.12, 0.035), trim)
+	for knob_index in range(3):
+		var knob_x := 2.91 + float(knob_index) * 0.29
+		_visual_box("OvenControlKnob_%02d" % knob_index, Vector3(knob_x, 0.83, -5.205), Vector3(0.075, 0.075, 0.035), trim_highlight)
+	_visual_box("FridgeHandleUpper", Vector3(8.23, 1.78, -3.88), Vector3(0.045, 0.48, 0.055), trim_highlight)
+	_visual_box("FridgeHandleLower", Vector3(8.23, 0.78, -3.88), Vector3(0.045, 0.48, 0.055), trim_highlight)
