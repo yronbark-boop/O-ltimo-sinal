@@ -231,8 +231,11 @@ func _surface_texture(kind: String) -> Texture2D:
 				value -= (0.055 if x % 64 < 3 or y % 64 < 3 else 0.0)
 				value += sin(float(x) * 0.12) * sin(float(y) * 0.12) * 0.012
 			elif kind == "concrete":
-				value += sin(float(x) * 0.19 + float(y) * 0.07) * 0.018
-				value += sin(float(y) * 0.31) * 0.012
+				var aggregate := sin(float(x) * 0.19 + float(y) * 0.07 + sin(float(y) * 0.025))
+				var cloudy_patch := sin(float(x) * 0.043 + sin(float(y) * 0.037)) * sin(float(y) * 0.052)
+				var fine_sand := sin(float(x) * 0.77 + float(y) * 0.61) * 0.008
+				var pinholes := 0.014 if (x * 23 + y * 41) % 131 < 2 else -0.003
+				value += aggregate * 0.022 + cloudy_patch * 0.032 + fine_sand + pinholes
 			value = clampf(value, 0.68, 1.12)
 			image.set_pixel(x, y, Color(value, value, value, 1.0))
 	var texture := ImageTexture.create_from_image(image)
@@ -266,8 +269,11 @@ func _surface_normal_texture(kind: String) -> Texture2D:
 				value += (0.13 if x % 64 < 3 or y % 64 < 3 else -0.018)
 				value += sin(float(x) * 0.12) * sin(float(y) * 0.12) * 0.025
 			elif kind == "concrete":
-				value += sin(float(x) * 0.19 + float(y) * 0.07) * 0.07
-				value += sin(float(y) * 0.31) * 0.035
+				var aggregate_relief := sin(float(x) * 0.19 + float(y) * 0.07 + sin(float(y) * 0.025)) * 0.060
+				var cloudy_relief := sin(float(x) * 0.043 + sin(float(y) * 0.037)) * sin(float(y) * 0.052) * 0.055
+				var tiny_grit := sin(float(x) * 0.77 + float(y) * 0.61) * 0.018
+				var pinhole_relief := 0.026 if (x * 23 + y * 41) % 131 < 2 else -0.005
+				value += aggregate_relief + cloudy_relief + tiny_grit + pinhole_relief
 			elif kind == "stone":
 				var vein := sin(float(x) * 0.095 + sin(float(y) * 0.04) * 2.0 + sin(float(x + y) * 0.018)) * 0.075
 				value += vein + sin(float(x) * 0.031) * sin(float(y) * 0.047) * 0.035
@@ -307,7 +313,10 @@ func _surface_roughness_texture(kind: String) -> Texture2D:
 			elif kind == "tile":
 				roughness += 0.12 if x % 64 < 3 or y % 64 < 3 else -0.025
 			elif kind == "concrete":
-				roughness += sin(float(x) * 0.19 + float(y) * 0.07) * 0.04
+				var aggregate_roughness := sin(float(x) * 0.19 + float(y) * 0.07 + sin(float(y) * 0.025)) * 0.045
+				var cloudy_roughness := sin(float(x) * 0.043 + sin(float(y) * 0.037)) * sin(float(y) * 0.052) * 0.040
+				var grit_roughness := sin(float(x) * 0.77 + float(y) * 0.61) * 0.012
+				roughness += aggregate_roughness + cloudy_roughness + grit_roughness
 			roughness = clampf(roughness, 0.38, 0.98)
 			image.set_pixel(x, y, Color(roughness, roughness, roughness, 1.0))
 	var texture := ImageTexture.create_from_image(image)
