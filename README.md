@@ -18,6 +18,9 @@ Erick já não usa a cápsula como representação visual do corpo: o personagem
 - A animação de caminhada usa alvos de tornozelo e IK de dois segmentos para quadril/joelho, em vez de girar a perna inteira como uma peça rígida.
 - A interação da porta recalcula o braço enquanto a maçaneta se desloca.
 
+- O IK de caminhada agora consulta o chão com raycasts para ajustar a altura dos alvos dos pés; em superfícies sem colisão válida, mantém o alvo de animação original.
+- `apply_hand_contact_target(side, transform, grip_strength)` oferece uma entrada genérica para alinhar o pulso à pose de contato de um objeto e fechar os dedos; `release_hand_contact(side)` anima a soltura.
+
 ## Limitações importantes
 - O apartamento, o personagem e o novo IK ainda precisam de inspeção visual e refinamento dentro do Godot.
 - A silhueta de Helena é provisória; ela ainda não tem modelo final.
