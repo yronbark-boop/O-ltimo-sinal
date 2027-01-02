@@ -1,7 +1,7 @@
 extends CanvasLayer
 
 var move_vector := Vector2.ZERO
-var buttons := {}
+var held_directions: Dictionary = {}
 
 func _ready() -> void:
 	var root := Control.new()
@@ -33,11 +33,19 @@ func _add_direction_button(parent: Control, label: String, offset: Vector2, butt
 	parent.add_child(button)
 
 func _on_direction_down(vector: Vector2) -> void:
-	move_vector = vector
+	held_directions[vector] = true
+	_refresh_move_vector()
 
 func _on_direction_up(vector: Vector2) -> void:
-	if move_vector == vector:
-		move_vector = Vector2.ZERO
+	held_directions.erase(vector)
+	_refresh_move_vector()
+
+func _refresh_move_vector() -> void:
+	move_vector = Vector2.ZERO
+	for direction in held_directions:
+		move_vector += direction
+	if move_vector.length() > 1.0:
+		move_vector = move_vector.normalized()
 
 func get_move_vector() -> Vector2:
 	return move_vector
