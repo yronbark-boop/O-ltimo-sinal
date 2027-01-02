@@ -267,12 +267,18 @@ func play_door_reach_animation(handle_global_position: Vector3) -> void:
 	var reach_direction := reach_vector.normalized()
 	var reach_rotation := Quaternion(Vector3.DOWN, reach_direction).get_euler()
 	reach_rotation.z += deg_to_rad(-9.0)
+	# Move the wrist toward the actual handle point, with a conservative reach limit.
+	var wrist_target := right_arm.to_local(handle_global_position) + Vector3(0, 0.055, 0)
+	var wrist_offset := wrist_target - right_wrist.position if right_wrist else Vector3.ZERO
+	if wrist_offset.length() > 0.22:
+		wrist_target = right_wrist.position + wrist_offset.normalized() * 0.22
 	var reach := create_tween()
 	reach.set_parallel(true)
 	reach.set_trans(Tween.TRANS_CUBIC)
 	reach.set_ease(Tween.EASE_OUT)
 	reach.tween_property(right_arm, "rotation", reach_rotation, 0.46)
 	if right_wrist:
+		reach.tween_property(right_wrist, "position", wrist_target, 0.46)
 		reach.tween_property(right_wrist, "rotation", Vector3(deg_to_rad(-12.0), deg_to_rad(7.0), deg_to_rad(8.0)), 0.42)
 	for i in range(right_fingers.size()):
 		var finger := right_fingers[i]
@@ -314,6 +320,11 @@ func swing_door_while_gripping(door_pivot: Node3D, handle: Node3D) -> void:
 		desired_rotation.z += deg_to_rad(-9.0)
 		right_arm.rotation = right_arm.rotation.slerp(Quaternion.from_euler(desired_rotation), 0.28).get_euler()
 		if right_wrist:
+			var handle_in_arm_space := right_arm.to_local(handle.global_position) + Vector3(0, 0.055, 0)
+			var wrist_delta := handle_in_arm_space - right_wrist.position
+			if wrist_delta.length() > 0.22:
+				handle_in_arm_space = right_wrist.position + wrist_delta.normalized() * 0.22
+			right_wrist.position = right_wrist.position.lerp(handle_in_arm_space, 0.16)
 			var wrist_goal := Quaternion.from_euler(Vector3(deg_to_rad(-12.0), deg_to_rad(7.0), deg_to_rad(8.0)))
 			right_wrist.quaternion = right_wrist.quaternion.slerp(wrist_goal, 0.12)
 		await get_tree().process_frame
@@ -328,6 +339,7 @@ func finish_door_interaction() -> void:
 	release.set_ease(Tween.EASE_IN_OUT)
 	release.tween_property(right_arm, "rotation", Vector3.ZERO, 0.40)
 	if right_wrist:
+		release.tween_property(right_wrist, "position", Vector3(0, -0.70, 0), 0.40)
 		release.tween_property(right_wrist, "rotation", Vector3.ZERO, 0.36)
 	for finger in right_fingers:
 		release.tween_property(finger, "rotation:x", 0.0, 0.34)
