@@ -332,16 +332,38 @@ func _build_interactables() -> void:
 	key_area = Area3D.new()
 	key_area.name = "Keys"
 	key_area.position = Vector3(-4.2, 0.95, -1.0)
-	var key_mesh := MeshInstance3D.new()
-	var key_shape := SphereMesh.new()
-	key_shape.radius = 0.13
-	key_shape.height = 0.26
-	key_mesh.mesh = key_shape
 	var key_mat := StandardMaterial3D.new()
 	key_mat.albedo_color = Color(0.82, 0.66, 0.25)
-	key_mat.metallic = 0.75
-	key_mesh.material_override = key_mat
-	key_area.add_child(key_mesh)
+	key_mat.metallic = 0.82
+	key_mat.roughness = 0.24
+	var key_ring := MeshInstance3D.new()
+	key_ring.name = "KeyRing"
+	var ring_mesh := TorusMesh.new()
+	ring_mesh.inner_radius = 0.075
+	ring_mesh.outer_radius = 0.115
+	ring_mesh.rings = 24
+	ring_mesh.ring_segments = 10
+	key_ring.mesh = ring_mesh
+	key_ring.position = Vector3(-0.16, 0.0, 0.0)
+	key_ring.material_override = key_mat
+	key_area.add_child(key_ring)
+	var key_shaft := MeshInstance3D.new()
+	key_shaft.name = "KeyShaft"
+	var shaft_mesh := BoxMesh.new()
+	shaft_mesh.size = Vector3(0.42, 0.055, 0.055)
+	key_shaft.mesh = shaft_mesh
+	key_shaft.position = Vector3(0.12, 0.0, 0.0)
+	key_shaft.material_override = key_mat
+	key_area.add_child(key_shaft)
+	for tooth_index in range(2):
+		var tooth := MeshInstance3D.new()
+		tooth.name = "KeyTooth_%d" % tooth_index
+		var tooth_mesh := BoxMesh.new()
+		tooth_mesh.size = Vector3(0.055, 0.11, 0.055)
+		tooth.mesh = tooth_mesh
+		tooth.position = Vector3(0.22 + float(tooth_index) * 0.12, -0.065, 0.0)
+		tooth.material_override = key_mat
+		key_area.add_child(tooth)
 	var key_collision := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
 	sphere.radius = 1.0
