@@ -41,6 +41,14 @@ func _run() -> void:
 	check(not main.controls.visible, "controles escondidos no menu")
 	if menu:
 		menu.queue_free()
+	main.apply_quality(true)
+	main.start_new_game()
+	await _frames(120)
+	main.get_children().filter(func(n): return n.has_method("finish")).front().finish()
+	await _frames(10)
+	check(main.playing and root.scaling_3d_scale < 1.0, "abertura funciona no modo leve")
+	main.playing = false
+	main.apply_quality(false)
 	# pular a abertura já no sonho também deixa tudo no lugar
 	main.start_new_game()
 	await _frames(200)

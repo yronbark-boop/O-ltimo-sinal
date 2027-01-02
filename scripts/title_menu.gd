@@ -209,11 +209,18 @@ func _show_settings() -> void:
 		func(v: float): AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(v, 0.0001))))
 	_add_slider(panel, "Sensibilidade da câmera", 0.4, 2.0, game_root.player.look_sensitivity,
 		func(v: float): game_root.player.look_sensitivity = v)
+	var quality := _make_button("")
+	var caption := func(): quality.text = "GRÁFICOS: " + ("LEVE" if game_root.light_mode else "ALTOS")
+	caption.call()
+	quality.pressed.connect(func():
+		game_root.apply_quality(not game_root.light_mode)
+		caption.call())
+	panel.add_child(quality)
 	_add_back(panel)
 
 func _show_credits() -> void:
 	var panel := _open_panel("O ÚLTIMO SINAL")
 	var text := Label.new()
-	text.text = "Uma experiência original de terror e mistério.\nDesenvolvimento em andamento.\n\nCorpo base do personagem: MakeHuman (CC0).\nMotor: Godot Engine (licença MIT)."
+	text.text = "Uma experiência original de terror e mistério.\nDesenvolvimento em andamento.\n\nPersonagens: base MakeHuman (CC0). Vozes provisórias: Kokoro (Apache 2.0).\nMotor: Godot Engine (licença MIT)."
 	panel.add_child(text)
 	_add_back(panel)

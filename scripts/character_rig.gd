@@ -57,7 +57,7 @@ void fragment(){
 	NORMAL_MAP = texture(grain, vec2(x + z, y) * grain_scale).rgb;
 	NORMAL_MAP_DEPTH = depth;
 	// contorno frio discreto: a roupa preta não some no escuro
-	EMISSION = vec3(0.020, 0.025, 0.036) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	EMISSION = vec3(0.045, 0.055, 0.078) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 }"""
 
 const EYES := """shader_type spatial;
@@ -236,9 +236,9 @@ func _material(kind: String, eye: Vector2) -> Material:
 			var m := _flat(Color(0.022, 0.015, 0.012) if model == "erick" else Color(0.04, 0.022, 0.014), 1.0)
 			m.metallic_specular = 0.0
 			return m
-		"jacket": return _garment(Color(0.055, 0.050, 0.050), 0.40, 0.09, 9.0, 0.7, true)
-		"collar": return _garment(Color(0.075, 0.068, 0.068), 0.36, 0.09, 9.0, 0.7)
-		"pants": return _garment(Color(0.042, 0.043, 0.050), 0.88, 0.22, 11.0, 0.5)
+		"jacket": return _garment(Color(0.085, 0.076, 0.074), 0.38, 0.09, 9.0, 0.7, true)
+		"collar": return _garment(Color(0.105, 0.094, 0.090), 0.34, 0.09, 9.0, 0.7)
+		"pants": return _garment(Color(0.062, 0.064, 0.076), 0.88, 0.22, 11.0, 0.5)
 		"shoes": return _garment(Color(0.035, 0.030, 0.028), 0.30, 0.07, 10.0, 0.35)
 		"dress", "skirt": return _garment(Color(0.36, 0.40, 0.47), 0.80, 0.18, 7.0, 0.35)
 	return _flat(Color(0.1, 0.1, 0.1), 0.6)

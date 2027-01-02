@@ -3,12 +3,11 @@
 Jogo narrativo de suspense e sobrevivência em 3D, Android primeiro, feito em **Godot 4.3** (GL Compatibility).
 
 ## O que funciona
-- Menu principal: Continuar (só com salvamento válido), Novo jogo (confirma antes de substituir), Configurações e Créditos.
-- Abertura: sonho com Helena (legendado), despertar na cama de Erick.
-- Erick em terceira pessoa: corpo contínuo com esqueleto, roupa preta, animação de caminhada e corrida.
-- Apartamento: quarto, sala, cozinha e banheiro com colisões; chaves no criado-mudo; porta de saída.
+- Menu: Continuar (com salvamento válido), Novo jogo, Configurações (volume, câmera, gráficos altos/leves) e Créditos.
+- Abertura cinematográfica de cerca de 1 minuto, com botão **Pular**: sonho em vários planos (água com reflexo, porta, Helena) e despertar na cama. Vozes provisórias sintetizadas, legendas, trilha e efeitos originais.
+- Erick e Helena com rosto, piscar, boca sincronizada, cabelo com balanço e roupas.
+- Apartamento: quarto, sala, cozinha e banheiro com colisões, texturas PBR, sombras de contato, feixes de luz e poeira; chaves e porta de saída.
 - Salvamento automático versionado e pausa.
-- Sons sintetizados: ambiente, passos, chaves, porta e porta trancada.
 
 ## Controles (celular)
 - Lado esquerdo: analógico (empurrar até o fim corre).
@@ -28,13 +27,14 @@ Predefinição "Android" (arm64) em `export_presets.cfg`. Requer modelos de expo
 
 ## Pendente
 - **Teste em celular real** (desempenho, toque, tamanho da interface).
-- Rosto de Erick: provisório; falta uma foto de referência.
-- Vozes de Erick e Helena (os caminhos em `audio/dialogue/` já são aceitos).
-- Modelo de Helena: no sonho é só uma silhueta.
-- Documentos e pistas: o conteúdo ainda não foi definido.
-- Vale das Cinzas e o carro: sem mapa nem especificação; depois da porta não há mais jogo.
-- Personagens secundários: não criados.
-- Apartamento: mobília ainda é feita de formas simples.
+- Rostos provisórios: falta foto de referência para Erick; a aparência de Helena não foi definida.
+- Dublagem definitiva (as vozes atuais são sintéticas).
+- Limites da GL Compatibility no Godot 4.3: sem iluminação volumétrica real, SSAO ou reflexos de tela.
+- Documentos e pistas, Vale das Cinzas, carro e personagens secundários: sem especificação.
+- Móveis ainda são formas geométricas arredondadas, não modelos detalhados.
+
+## Gerar recursos
+`tools/build_characters.py`, `tools/build_textures.py` e `tools/build_audio.py`.
 
 ## Créditos de terceiros
-Corpo base do personagem: MakeHuman (CC0). Motor: Godot Engine (MIT).
+Corpos e expressões: MakeHuman (CC0). Vozes provisórias: Kokoro (Apache 2.0). Motor: Godot Engine (MIT).

@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const CONTROLS_SCRIPT = preload("res://scripts/mobile_controls.gd")
 const SAVE = preload("res://scripts/save_game.gd")
+const DECOR = preload("res://scripts/decor.gd")
 const SOUND_SCRIPT = preload("res://scripts/sound.gd")
 const KEY_POSITION := Vector3(-7.75, 1.02, -3.68)   # sobre o criado-mudo
 const DOOR_POSITION := Vector3(0, 0, -6.85)
@@ -17,6 +18,7 @@ var door_open := false
 var key_area: Area3D
 var door_pivot: Node3D
 var playing := false
+var light_mode := false
 var sound: Node
 var controls: CanvasLayer
 var hud: CanvasLayer
@@ -56,7 +58,7 @@ func _build_environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.48, 0.53, 0.58)
-	env.ambient_light_energy = 0.62
+	env.ambient_light_energy = 0.72
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	# Depth haze softens the distant city layers while keeping the apartment clear.
 	env.fog_enabled = true
@@ -93,8 +95,8 @@ func _build_environment() -> void:
 	# Main shell: 18 x 14 metres, including a closed ceiling.
 	_box("ApartmentCeiling", Vector3(0, 3.42, 0), Vector3(18, 0.24, 14), Color(0.24, 0.23, 0.21))
 	_box("Floor", Vector3(0, -0.16, 0), Vector3(18, 0.32, 14), Color(0.30, 0.27, 0.23))
-	var back := Color(0.34, 0.34, 0.35)
-	var front := Color(0.29, 0.30, 0.31)
+	var back := Color(0.36, 0.40, 0.37)
+	var front := Color(0.34, 0.38, 0.36)
 	# parede dos fundos: janela do quarto e vão exato da porta de saída
 	_wall(-9.0, -7.6, -7.0, 0.0, 3.3, back)
 	_wall(-7.6, -4.6, -7.0, 0.0, 1.175, back)
@@ -118,9 +120,9 @@ func _build_environment() -> void:
 	_box("FrontWallRightFarUpper", Vector3(7.9, 3.0125, 7), Vector3(2.2, 0.575, 0.25), Color(0.29, 0.30, 0.31))
 
 	# Bedroom partition, with a wide opening toward the living room.
-	_box("BedroomPartitionBack", Vector3(-2.0, 1.55, -4.6), Vector3(0.18, 3.1, 4.8), Color(0.38, 0.36, 0.33))
-	_box("BedroomPartitionFront", Vector3(-2.0, 1.55, 4.8), Vector3(0.18, 3.1, 4.4), Color(0.38, 0.36, 0.33))
-	_box("BedroomDoorHeader", Vector3(-2.0, 2.75, 0.2), Vector3(0.18, 0.7, 2.0), Color(0.38, 0.36, 0.33))
+	_box("BedroomPartitionBack", Vector3(-2.0, 1.55, -4.6), Vector3(0.18, 3.1, 4.8), Color(0.50, 0.43, 0.34))
+	_box("BedroomPartitionFront", Vector3(-2.0, 1.55, 4.8), Vector3(0.18, 3.1, 4.4), Color(0.50, 0.43, 0.34))
+	_box("BedroomDoorHeader", Vector3(-2.0, 2.75, 0.2), Vector3(0.18, 0.7, 2.0), Color(0.50, 0.43, 0.34))
 
 	# Fully enclosed bathroom. Its only entrance is the opening in the front wall.
 	# The missing left wall in the previous blockout made the bathroom spill into the bedroom.
@@ -133,10 +135,10 @@ func _build_environment() -> void:
 	# Bedroom: bed, headboard, pillows, nightstands and wardrobe.
 	_box("BedroomRug", Vector3(-5.7, 0.025, -2.3), Vector3(5.0, 0.05, 5.4), Color(0.34, 0.29, 0.26))
 	_box("BedBase", Vector3(-6.1, 0.34, -2.4), Vector3(2.8, 0.48, 3.6), Color(0.16, 0.13, 0.12))
-	_box("Mattress", Vector3(-6.1, 0.63, -2.4), Vector3(2.72, 0.20, 3.5), Color(0.70, 0.67, 0.61))
+	_box("Mattress", Vector3(-6.1, 0.63, -2.4), Vector3(2.72, 0.20, 3.5), Color(0.52, 0.50, 0.47))
 	_box("Headboard", Vector3(-6.1, 1.05, -4.18), Vector3(2.9, 1.0, 0.18), Color(0.22, 0.17, 0.14))
-	_box("PillowLeft", Vector3(-6.85, 0.80, -3.75), Vector3(1.0, 0.18, 0.62), Color(0.82, 0.79, 0.72))
-	_box("PillowRight", Vector3(-5.35, 0.80, -3.75), Vector3(1.0, 0.18, 0.62), Color(0.82, 0.79, 0.72))
+	_box("PillowLeft", Vector3(-6.85, 0.80, -3.75), Vector3(1.0, 0.18, 0.62), Color(0.60, 0.58, 0.54))
+	_box("PillowRight", Vector3(-5.35, 0.80, -3.75), Vector3(1.0, 0.18, 0.62), Color(0.60, 0.58, 0.54))
 	_box("Nightstand", Vector3(-8.0, 0.48, -4.0), Vector3(0.8, 0.9, 0.8), Color(0.24, 0.18, 0.14))
 	_box("NightstandTop", Vector3(-8.0, 0.95, -4.0), Vector3(0.86, 0.08, 0.86), Color(0.34, 0.25, 0.18))
 	# Wardrobe moved away from the bedroom doorway to leave a clear walking lane.
@@ -202,6 +204,7 @@ func _build_environment() -> void:
 	_build_presentation_details()
 	_build_cinematic_set_dressing()
 	_build_exterior_view()
+	_build_decor()
 	_blocker(Vector3(1.0, 0.48, 5.95), Vector3(1.6, 0.96, 0.46))      # aparador
 	for chair_x in [1.55, 3.45]:
 		_blocker(Vector3(chair_x, 0.55, -0.9), Vector3(0.72, 1.1, 0.72))
@@ -242,78 +245,15 @@ func _add_room_light(pos: Vector3, tint: Color, energy: float, range_value: floa
 
 var _surface_texture_cache: Dictionary = {}
 
-func _surface_texture(kind: String) -> Texture2D:
-	if _surface_texture_cache.has(kind):
-		return _surface_texture_cache[kind]
-	# Higher-resolution procedural maps keep close-up surfaces from looking flat.
-	var image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7319 + absi(kind.hash())
-	for y in range(256):
-		for x in range(256):
-			var noise := rng.randf_range(-0.055, 0.055)
-			var value := 0.92 + noise
-			if kind == "wood":
-				var grain := sin(float(y) * 0.17 + sin(float(x) * 0.027) * 2.4)
-				value += grain * 0.052 + sin(float(y) * 0.038 + float(x) * 0.009) * 0.028
-			elif kind == "fabric":
-				var weave := (0.032 if x % 6 == 0 else 0.0) + (0.026 if y % 6 == 0 else 0.0)
-				value += weave + sin(float(x + y) * 0.34) * 0.016
-			elif kind == "plaster":
-				value += sin(float(x) * 0.055) * sin(float(y) * 0.065) * 0.042
-			elif kind == "stone":
-				value += sin(float(x) * 0.095 + sin(float(y) * 0.04)) * 0.040
-			value = clampf(value, 0.68, 1.12)
-			image.set_pixel(x, y, Color(value, value, value, 1.0))
-	var texture := ImageTexture.create_from_image(image)
-	_surface_texture_cache[kind] = texture
-	return texture
-
-func _surface_normal_texture(kind: String) -> Texture2D:
-	var cache_key := "normal_" + kind
-	if _surface_texture_cache.has(cache_key):
-		return _surface_texture_cache[cache_key]
-	var height_image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 9127 + absi(kind.hash())
-	for y in range(256):
-		for x in range(256):
-			var value := 0.5 + rng.randf_range(-0.12, 0.12)
-			if kind == "wood":
-				value += sin(float(y) * 0.17 + sin(float(x) * 0.027) * 2.4) * 0.12
-			elif kind == "fabric":
-				value += (0.09 if x % 6 == 0 or y % 6 == 0 else -0.015)
-			elif kind == "plaster":
-				value += sin(float(x) * 0.055) * sin(float(y) * 0.065) * 0.08
-			else:
-				value += sin(float(x) * 0.095 + sin(float(y) * 0.04)) * 0.07
-			value = clampf(value, 0.0, 1.0)
-			height_image.set_pixel(x, y, Color(value, value, value, 1.0))
-	height_image.bump_map_to_normal_map(2.0)
-	var normal_texture := ImageTexture.create_from_image(height_image)
-	_surface_texture_cache[cache_key] = normal_texture
-	return normal_texture
-func _surface_roughness_texture(kind: String) -> Texture2D:
-	var cache_key := "roughness_" + kind
-	if _surface_texture_cache.has(cache_key):
-		return _surface_texture_cache[cache_key]
-	var image := Image.create(256, 256, false, Image.FORMAT_RGBA8)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 18421 + absi(kind.hash())
-	for y in range(256):
-		for x in range(256):
-			var roughness := 0.72 + rng.randf_range(-0.10, 0.10)
-			if kind == "wood":
-				roughness += sin(float(y) * 0.17 + sin(float(x) * 0.027) * 2.4) * 0.07
-			elif kind == "fabric":
-				roughness += 0.08 if x % 6 == 0 or y % 6 == 0 else -0.025
-			elif kind == "stone":
-				roughness += sin(float(x) * 0.095 + float(y) * 0.04) * 0.055
-			roughness = clampf(roughness, 0.38, 0.98)
-			image.set_pixel(x, y, Color(roughness, roughness, roughness, 1.0))
-	var texture := ImageTexture.create_from_image(image)
-	_surface_texture_cache[cache_key] = texture
-	return texture
+func _surface_texture(kind: String, channel: String) -> Texture2D:
+	var key := "%s_%s" % [kind, channel]
+	if not _surface_texture_cache.has(key):
+		var image: Image = (load("res://assets/textures/%s.png" % key) as Texture2D).get_image()
+		if image.is_compressed():
+			image.decompress()
+		image.generate_mipmaps()
+		_surface_texture_cache[key] = ImageTexture.create_from_image(image)
+	return _surface_texture_cache[key]
 
 func _make_surface_material(node_name: String, color: Color) -> StandardMaterial3D:
 	var material := _new_surface_material(node_name, color)
@@ -346,6 +286,11 @@ func _new_surface_material(node_name: String, color: Color) -> StandardMaterial3
 		material.metallic = 0.16
 		material.roughness = 0.16
 		texture_kind = "stone"
+	elif "partition" in key or "header" in key or "wall" in key or "ceiling" in key:
+		material.roughness = 0.9
+	elif "bathroom" in key and ("back" in key or "side" in key or "front" in key or "floor" in key):
+		material.roughness = 0.35
+		texture_kind = "tile"
 	elif "fabric" in key or "sofa" in key or "pillow" in key or "mattress" in key or "curtain" in key or "rug" in key or "towel" in key:
 		material.metallic = 0.0
 		material.roughness = 0.94
@@ -356,8 +301,8 @@ func _new_surface_material(node_name: String, color: Color) -> StandardMaterial3
 		texture_kind = "wood"
 	elif "floor" in key:
 		material.metallic = 0.0
-		material.roughness = 0.64
-		texture_kind = "wood"
+		material.roughness = 0.5
+		texture_kind = "floor"
 	# Emissive surfaces create readable practical light sources in the city and apartment.
 	# Keep the output restrained for mobile GL Compatibility rendering.
 	if "citywindow" in key:
@@ -373,15 +318,17 @@ func _new_surface_material(node_name: String, color: Color) -> StandardMaterial3
 		material.emission_enabled = true
 		material.emission = color
 		material.emission_energy_multiplier = 0.65
-	material.albedo_texture = _surface_texture(texture_kind)
+	material.albedo_texture = _surface_texture(texture_kind, "albedo")
 	# Per-pixel roughness variation breaks up the uniform plastic sheen of flat primitives.
-	material.roughness_texture = _surface_roughness_texture(texture_kind)
+	material.roughness_texture = _surface_texture(texture_kind, "rough")
+	material.roughness = minf(1.0, material.roughness * 1.25)
 	material.normal_enabled = true
-	material.normal_texture = _surface_normal_texture(texture_kind)
-	material.normal_scale = 0.32 if texture_kind == "fabric" else 0.22
+	material.normal_texture = _surface_texture(texture_kind, "normal")
+	material.normal_scale = 0.8
 	material.uv1_triplanar = true
 	material.uv1_triplanar_sharpness = 3.0
-	material.uv1_scale = Vector3(2.8, 2.8, 2.8)
+	var repeat: float = {"floor": 0.55, "wood": 0.9, "plaster": 0.6, "fabric": 2.2, "stone": 1.5, "tile": 1.1}[texture_kind]
+	material.uv1_scale = Vector3.ONE * repeat
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	material.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 	return material
@@ -562,16 +509,32 @@ func _take_key() -> void:
 	if is_instance_valid(key_area):
 		key_area.queue_free()
 
+## Modo leve: menos resolução 3D, sem suavização, menos sombras e partículas.
+func apply_quality(light: bool) -> void:
+	light_mode = light
+	var view := get_viewport()
+	view.scaling_3d_scale = 0.7 if light else 1.0
+	view.msaa_3d = Viewport.MSAA_DISABLED if light else Viewport.MSAA_2X
+	for node in find_children("*", "OmniLight3D", true, false):
+		if not node.has_meta("casts"):
+			node.set_meta("casts", node.shadow_enabled)
+		node.shadow_enabled = node.get_meta("casts") and not light
+	for node in find_children("Dust*", "CPUParticles3D", true, false):
+		node.visible = not light
+
 func save_settings() -> void:
 	var c := ConfigFile.new()
 	c.set_value("audio", "volume", db_to_linear(AudioServer.get_bus_volume_db(0)))
 	c.set_value("camera", "sensitivity", player.look_sensitivity)
+	c.set_value("video", "light_mode", light_mode)
 	c.save("user://settings.cfg")
 
 func _load_settings() -> void:
 	var c := ConfigFile.new()
 	if c.load("user://settings.cfg") != OK:
+		apply_quality(false)
 		return
+	apply_quality(bool(c.get_value("video", "light_mode", false)))
 	AudioServer.set_bus_volume_db(0, linear_to_db(clampf(float(c.get_value("audio", "volume", 1.0)), 0.0001, 1.0)))
 	player.look_sensitivity = clampf(float(c.get_value("camera", "sensitivity", 1.0)), 0.4, 2.0)
 
@@ -652,6 +615,41 @@ func _resume() -> void:
 	pause_panel = null
 	_set_playing(true)
 
+func _build_decor() -> void:
+	var cloth := _make_surface_material("DuvetFabric", Color(0.22, 0.27, 0.33))
+	add_child(DECOR.duvet(cloth))
+	DECOR.contact_shadows(self)
+	DECOR.light_shafts(self)
+	DECOR.dust(self)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 23
+	# estante com livros na parede da direita
+	var shelf := Color(0.20, 0.14, 0.10)
+	for y in [0.06, 0.52, 0.98, 1.44, 1.90]:
+		_visual_box("ShelfWood", Vector3(8.70, y, -0.6), Vector3(0.34, 0.05, 2.0), shelf)
+	for z in [-1.62, 0.42]:
+		_visual_box("ShelfSideWood", Vector3(8.70, 0.98, z), Vector3(0.34, 1.90, 0.05), shelf)
+	var spines := [Color(0.35, 0.12, 0.10), Color(0.12, 0.22, 0.30), Color(0.40, 0.34, 0.20), Color(0.16, 0.26, 0.18), Color(0.55, 0.50, 0.40), Color(0.10, 0.10, 0.11)]
+	for y in [0.085, 0.545, 1.005, 1.465]:
+		var z := -1.56
+		while z < 0.30:
+			var w := rng.randf_range(0.035, 0.075)
+			var h := rng.randf_range(0.24, 0.38)
+			if rng.randf() < 0.87:
+				_visual_box("Book", Vector3(8.68 + rng.randf_range(-0.02, 0.02), y + h / 2.0, z + w / 2.0),
+					Vector3(0.24, h, w - 0.004), spines[rng.randi() % spines.size()])
+			z += w
+	_blocker(Vector3(8.72, 1.0, -0.6), Vector3(0.4, 2.0, 2.1))
+	# sapatos perto da saída, caneca e papéis usados
+	for x in [1.35, 1.57]:
+		_visual_box("ShoeLeather", Vector3(x, 0.06, -6.55), Vector3(0.13, 0.11, 0.31), Color(0.07, 0.055, 0.05))
+	for at in [Vector3(4.25, 0.69, 3.35), Vector3(2.1, 0.92, -1.85)]:
+		_visual_box("SofaMug", at, Vector3(0.10, 0.12, 0.10), Color(0.55, 0.22, 0.16))
+	for i in 6:
+		_visual_box("Paper", Vector3(5.0 + rng.randf_range(-0.5, 0.6), 0.622 + i * 0.002, 3.2 + rng.randf_range(-0.3, 0.3)),
+			Vector3(0.21, 0.002, 0.29), Color(0.72, 0.70, 0.62))
+	_visual_box("RugFabric", Vector3(4.9, 0.03, 2.4), Vector3(4.6, 0.02, 3.4), Color(0.30, 0.13, 0.12))
+
 ## Junta as caixas estáticas por tipo de superfície e região (a cor vai por
 ## vértice): muito menos chamadas de desenho no celular.
 func _merge_static_meshes() -> void:
@@ -681,10 +679,10 @@ func _merge_static_meshes() -> void:
 		var at := mi.global_position
 		var key := [shared[kind], int(floor(at.x / 9.0)), int(floor(at.z / 7.5)), mi.cast_shadow]
 		if not batches.has(key):
-			batches[key] = [PackedVector3Array(), PackedVector3Array(), PackedFloat32Array(),
-				PackedVector2Array(), PackedColorArray(), PackedInt32Array()]
+			batches[key] = [PackedVector3Array(), PackedVector3Array(), null,
+				null, PackedColorArray(), PackedInt32Array()]
 		var batch: Array = batches[key]
-		var arrays: Array = (mi.mesh as BoxMesh).get_mesh_arrays()
+		var arrays: Array = _rounded_box((mi.mesh as BoxMesh).size, str(mi.name) + " " + str(mi.get_parent().name))
 		var xform := mi.global_transform
 		var normal_basis := xform.basis.inverse().transposed()
 		var base: int = batch[0].size()
@@ -693,11 +691,6 @@ func _merge_static_meshes() -> void:
 			batch[4].append(source.albedo_color)
 		for n in arrays[Mesh.ARRAY_NORMAL]:
 			batch[1].append((normal_basis * n).normalized())
-		var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
-		for i in range(0, tangents.size(), 4):
-			var t := (xform.basis * Vector3(tangents[i], tangents[i + 1], tangents[i + 2])).normalized()
-			batch[2].append_array(PackedFloat32Array([t.x, t.y, t.z, tangents[i + 3]]))
-		batch[3].append_array(arrays[Mesh.ARRAY_TEX_UV])
 		for i in arrays[Mesh.ARRAY_INDEX]:
 			batch[5].append(base + i)
 		mi.free()
@@ -707,8 +700,6 @@ func _merge_static_meshes() -> void:
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = data[0]
 		arrays[Mesh.ARRAY_NORMAL] = data[1]
-		arrays[Mesh.ARRAY_TANGENT] = data[2]
-		arrays[Mesh.ARRAY_TEX_UV] = data[3]
 		arrays[Mesh.ARRAY_COLOR] = data[4]
 		arrays[Mesh.ARRAY_INDEX] = data[5]
 		var mesh := ArrayMesh.new()
@@ -980,10 +971,6 @@ func _build_cinematic_set_dressing() -> void:
 	var linen := Color(0.58, 0.55, 0.50)
 
 	# Bedroom: a folded duvet, stitched seams, bedside objects and a soft lamp glow.
-	_visual_box("BedDuvet", Vector3(-6.1, 0.755, -1.65), Vector3(2.62, 0.12, 1.85), Color(0.43, 0.45, 0.46))
-	_visual_box("DuvetFold", Vector3(-6.1, 0.825, -2.42), Vector3(2.58, 0.045, 0.18), Color(0.51, 0.52, 0.51))
-	for seam_index in range(5):
-		_visual_box("DuvetStitch_%02d" % seam_index, Vector3(-7.18 + float(seam_index) * 0.54, 0.818, -1.72), Vector3(0.012, 0.012, 1.35), linen)
 	_visual_box("BedsidePhone", Vector3(-7.78, 1.025, -4.13), Vector3(0.13, 0.035, 0.24), dark_metal)
 	_visual_box("PhoneScreen", Vector3(-7.78, 1.046, -4.13), Vector3(0.105, 0.008, 0.19), Color(0.12, 0.20, 0.24))
 	_visual_box("BedsideClock", Vector3(-8.22, 1.10, -3.82), Vector3(0.25, 0.18, 0.12), dark_metal)
@@ -1038,3 +1025,61 @@ func _build_cinematic_set_dressing() -> void:
 	_visual_box("LivingWindowMullion", Vector3(5.2, 2.0, 6.80), Vector3(0.065, 1.52, 0.08), dark_metal)
 	_visual_box("BedroomWindowHandle", Vector3(-4.78, 1.95, -6.73), Vector3(0.045, 0.22, 0.045), warm_brass)
 	_visual_box("LivingWindowHandle", Vector3(6.68, 2.0, 6.73), Vector3(0.045, 0.22, 0.045), warm_brass)
+
+## Caixa com cantos suavizados. Peças macias (almofadas, colchão) ficam bem mais redondas.
+func _rounded_box(size: Vector3, label: String) -> Array:
+	var key := label.to_lower()
+	var soft := false
+	for word in ["pillow", "cushion", "mattress", "sofa", "mug", "shoe", "toilet", "sink"]:
+		soft = soft or word in key
+	var thin := minf(size.x, minf(size.y, size.z))
+	var radius := minf(0.10, thin * 0.45) if soft else minf(0.022, thin * 0.3)
+	if maxf(size.x, maxf(size.y, size.z)) > 6.0 or radius < 0.006:
+		radius = 0.0
+	var half := size / 2.0
+	var core := half - Vector3.ONE * radius
+	var stops := func(axis: int) -> PackedFloat32Array:
+		if radius == 0.0:
+			return PackedFloat32Array([-half[axis], half[axis]])
+		if soft:
+			return PackedFloat32Array([-half[axis], -half[axis] + radius * 0.45, -core[axis], core[axis], half[axis] - radius * 0.45, half[axis]])
+		return PackedFloat32Array([-half[axis], -core[axis], core[axis], half[axis]])
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var indices := PackedInt32Array()
+	for axis in 3:
+		for side in [-1.0, 1.0]:
+			var u: int = (axis + 1) % 3
+			var v: int = (axis + 2) % 3
+			var us: PackedFloat32Array = stops.call(u)
+			var vs: PackedFloat32Array = stops.call(v)
+			var base := verts.size()
+			for j in vs.size():
+				for i in us.size():
+					var p := Vector3.ZERO
+					p[axis] = half[axis] * side
+					p[u] = us[i]
+					p[v] = vs[j]
+					var n := Vector3.ZERO
+					n[axis] = side
+					if radius > 0.0:
+						var inner := p.clamp(-core, core)
+						n = (p - inner).normalized()
+						p = inner + n * radius
+					verts.append(p)
+					normals.append(n)
+			for j in vs.size() - 1:
+				for i in us.size() - 1:
+					var a: int = base + j * us.size() + i
+					var b: int = a + 1
+					var c: int = a + us.size()
+					var d: int = c + 1
+					# Godot considera frente o sentido horário
+					var tris: Array = [a, c, b, b, c, d] if side > 0.0 else [a, b, c, b, d, c]
+					indices.append_array(PackedInt32Array(tris))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = indices
+	return arrays

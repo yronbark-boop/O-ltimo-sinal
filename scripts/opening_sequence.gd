@@ -170,6 +170,8 @@ func _prop(mesh: Mesh, pos: Vector3, material: Material, rot := Vector3.ZERO) ->
 			mi.rotation.x = -rot.x
 			mi.rotation.z = -rot.z
 		dream.add_child(mi)
+		if main.light_mode:
+			break
 
 func _cylinder(bottom: float, top: float, height: float) -> CylinderMesh:
 	var c := CylinderMesh.new()
@@ -193,7 +195,7 @@ func _build_dream() -> void:
 	_dream_env.ambient_light_color = Color(0.20, 0.27, 0.42)
 	_dream_env.ambient_light_energy = 0.55
 	_dream_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	_dream_env.glow_enabled = true
+	_dream_env.glow_enabled = not main.light_mode
 	_dream_env.glow_intensity = 0.9
 	_dream_env.glow_bloom = 0.12
 	_dream_env.fog_enabled = true
@@ -332,7 +334,8 @@ void fragment(){
 
 func _actor(model: String, pos: Vector3, yaw: float) -> Node3D:
 	var pair: Array[Node3D] = []
-	for mirrored in [false, true]:
+	var copies := [false] if main.light_mode else [false, true]   # modo leve: sem reflexo
+	for mirrored in copies:
 		var rig: Node3D = RIG.new()
 		rig.model = model
 		rig.position = pos
@@ -341,12 +344,13 @@ func _actor(model: String, pos: Vector3, yaw: float) -> Node3D:
 			rig.scale = Vector3(1, -1, 1)
 		dream.add_child(rig)
 		pair.append(rig)
-	mirrors[pair[0]] = pair[1]
+	mirrors[pair[0]] = pair[-1]
 	return pair[0]
 
 ## Move um personagem do sonho (e o reflexo) e atualiza a animação.
 func _act(actor: Node3D, delta: float, pos: Vector3, yaw: float, speed := 0.0) -> void:
-	for rig in [actor, mirrors[actor]]:
+	var copies := [actor] if mirrors[actor] == actor else [actor, mirrors[actor]]
+	for rig in copies:
 		rig.position = pos
 		rig.rotation.y = yaw
 		rig.animate(delta, Vector3(0, 0, -speed))
