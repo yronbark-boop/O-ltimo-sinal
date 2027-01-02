@@ -713,6 +713,16 @@ func _build_presentation_details() -> void:
 	_visual_box("HallConsoleDrawer", Vector3(1.0, 0.66, 5.725), Vector3(1.18, 0.24, 0.025), oak)
 	_visual_box("HallConsolePull", Vector3(1.0, 0.68, 5.70), Vector3(0.22, 0.035, 0.035), brass)
 
+	# Kitchen counter: a kettle, fruit bowl and everyday cups.
+	_visual_box("KitchenKettleBase", Vector3(6.45, 1.08, -5.82), Vector3(0.34, 0.30, 0.30), Color(0.34, 0.37, 0.38))
+	_visual_box("KitchenKettleLid", Vector3(6.45, 1.245, -5.82), Vector3(0.24, 0.035, 0.24), brass)
+	_visual_box("KitchenKettleHandle", Vector3(6.45, 1.30, -5.82), Vector3(0.20, 0.045, 0.16), dark_trim)
+	_visual_box("KitchenFruitBowl", Vector3(5.35, 1.03, -5.82), Vector3(0.48, 0.12, 0.38), Color(0.32, 0.25, 0.18))
+	_visual_box("KitchenFruitApple", Vector3(5.23, 1.15, -5.82), Vector3(0.16, 0.16, 0.16), Color(0.55, 0.16, 0.12))
+	_visual_box("KitchenFruitOrange", Vector3(5.43, 1.14, -5.78), Vector3(0.16, 0.15, 0.16), Color(0.72, 0.36, 0.10))
+	_visual_box("KitchenCupA", Vector3(4.75, 1.05, -5.82), Vector3(0.16, 0.18, 0.16), warm_white)
+	_visual_box("KitchenCupB", Vector3(4.98, 1.05, -5.82), Vector3(0.16, 0.18, 0.16), Color(0.38, 0.42, 0.43))
+
 	# Living-room coffee table: everyday objects with restrained silhouettes.
 	_visual_box("CoffeeTableCoaster", Vector3(4.18, 0.635, 3.02), Vector3(0.34, 0.025, 0.34), Color(0.22, 0.19, 0.16))
 	_visual_box("CoffeeTableMugBody", Vector3(4.18, 0.72, 3.02), Vector3(0.20, 0.15, 0.20), Color(0.48, 0.45, 0.39))
