@@ -27,6 +27,13 @@ Este roteiro organiza a evolução gráfica do jogo em etapas. As porcentagens s
 - Sincronizar a roupa com as animações de interação: inclinar-se, agachar, abrir portas, pegar objetos e apoiar as mãos devem produzir movimentos coerentes.
 - Usar níveis de detalhe da física: simulação completa quando o personagem estiver perto da câmera, simplificada à distância e desativada quando não for perceptível.
 - Evitar tremores e explosões da simulação com limites de movimento, amortecimento e recuperação gradual para a pose de repouso.
+- Adicionar resposta à chuva: o tecido pode escurecer gradualmente, ganhar brilho sutil e ficar visualmente mais pesado; a mudança deve ser gradual e reversível quando secar.
+- Fazer pequenas partes soltas, como a barra da camiseta e as pontas da jaqueta, reagirem de modo diferente conforme o material e a intensidade do movimento.
+- Evitar que a roupa atravesse móveis e portas durante aproximações e interações; priorizar colisões estáveis nas áreas mais visíveis.
+- Criar transições suaves entre estados de roupa em repouso, caminhada, corrida, agachamento e interação, sem mudanças bruscas entre animações.
+- Preservar a silhueta e o caimento da roupa: a simulação não deve esticar o tecido de forma irreal nem alterar permanentemente o formato do corpo.
+- Prever uma opção de qualidade gráfica para a física do tecido, com níveis reduzido, equilibrado e alto, mantendo uma aparência coerente em aparelhos Android diferentes.
+- Testar cada conjunto de roupa em movimentos e ângulos variados, incluindo câmera próxima, para identificar atravessamentos, tremores e deformações visíveis.
 - Melhorar cabelo e roupa com movimento controlado e adequado ao Android.
 - Refinar composição, iluminação e efeitos de ambiente sem prejudicar a legibilidade.
 
