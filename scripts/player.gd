@@ -199,6 +199,13 @@ func _build_human_model() -> void:
 	humanoid_skeleton.set_script(preload("res://scripts/humanoid_skeleton.gd"))
 	character_visual.add_child(humanoid_skeleton)
 
+	# Replace the old unrigged primitive body with the bone-attached procedural model.
+	for visual_part in character_visual.get_children():
+		if visual_part != humanoid_skeleton and visual_part is Node3D:
+			visual_part.visible = false
+	var humanoid_model_builder = preload("res://scripts/procedural_humanoid_model.gd").new()
+	humanoid_model_builder.build(humanoid_skeleton)
+
 	var face_controller_script := preload("res://scripts/facial_expression_controller.gd")
 	var face_controller := Node.new()
 	face_controller.set_script(face_controller_script)
