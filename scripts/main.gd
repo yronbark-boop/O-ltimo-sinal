@@ -121,8 +121,8 @@ func _build_environment() -> void:
 
 	# Bathroom fixtures.
 	_box("BathroomFloor", Vector3(-6.8, 0.025, 3.0), Vector3(4.0, 0.05, 3.8), Color(0.48, 0.49, 0.47))
-	_box("BathroomVanity", Vector3(-8.0, 0.48, 2.2), Vector3(1.0, 0.95, 0.65), Color(0.76, 0.75, 0.69))
-	_box("BathroomSink", Vector3(-8.0, 1.0, 2.2), Vector3(1.05, 0.12, 0.7), Color(0.88, 0.87, 0.81))
+	_box("BathroomVanity", Vector3(-8.0, 0.48, 1.55), Vector3(1.0, 0.95, 0.65), Color(0.76, 0.75, 0.69))
+	_box("BathroomSink", Vector3(-8.0, 1.0, 1.55), Vector3(1.05, 0.12, 0.7), Color(0.88, 0.87, 0.81))
 	_box("BathroomMirror", Vector3(-8.0, 1.85, 1.12), Vector3(1.1, 1.2, 0.06), Color(0.35, 0.43, 0.46))
 	_box("ShowerBase", Vector3(-5.8, 0.12, 4.0), Vector3(1.7, 0.18, 1.5), Color(0.75, 0.75, 0.70))
 	_box("ToiletBase", Vector3(-7.0, 0.35, 4.0), Vector3(0.7, 0.7, 1.0), Color(0.82, 0.81, 0.76))
