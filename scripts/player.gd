@@ -328,6 +328,11 @@ func swing_door_while_gripping(door_pivot: Node3D, handle: Node3D) -> void:
 		var desired_rotation := Quaternion(Vector3.DOWN, reach_direction).get_euler()
 		desired_rotation.z += deg_to_rad(-9.0)
 		right_arm.rotation = right_arm.rotation.slerp(Quaternion.from_euler(desired_rotation), 0.28).get_euler()
+		if right_elbow:
+			# Subtle elbow flex changes with the handle's lateral travel instead of staying rigid.
+			var elbow_flex := deg_to_rad(clampf(10.0 + absf(reach_direction.x) * 18.0, 10.0, 28.0))
+			var elbow_goal := Vector3(elbow_flex, 0.0, deg_to_rad(-18.0))
+			right_elbow.rotation = right_elbow.rotation.lerp(elbow_goal, 0.18)
 		if right_wrist:
 			var handle_in_elbow_space := right_elbow.to_local(handle.global_position) + Vector3(0, 0.055, 0) if right_elbow else right_wrist.position
 			var wrist_delta := handle_in_elbow_space - right_wrist.position
@@ -357,7 +362,7 @@ func finish_door_interaction() -> void:
 		var middle_joint := finger.get_node_or_null("MiddleJoint") as Node3D
 		if middle_joint:
 			release.tween_property(middle_joint, "rotation:x", 0.0, 0.34)
-	var thumb_base := right_arm.get_node_or_null("ThumbBase") as Node3D
+	var thumb_base := right_wrist.get_node_or_null("ThumbBase") as Node3D if right_wrist else null
 	if thumb_base:
 		release.tween_property(thumb_base, "rotation", Vector3(0.0, 0.0, deg_to_rad(-38.0)), 0.34)
 		var thumb_tip := thumb_base.get_node_or_null("ThumbTip") as Node3D
