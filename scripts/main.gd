@@ -228,8 +228,14 @@ func _surface_texture(kind: String) -> Texture2D:
 				var mineral_grain := sin(float(x) * 0.63 + float(y) * 0.29) * 0.009
 				value += mineral_band * 0.040 + cloudy_variation + mineral_grain
 			elif kind == "tile":
-				value -= (0.055 if x % 64 < 3 or y % 64 < 3 else 0.0)
-				value += sin(float(x) * 0.12) * sin(float(y) * 0.12) * 0.012
+				var tile_x := x % 64
+				var tile_y := y % 64
+				var grout := 0.055 if tile_x < 3 or tile_y < 3 else 0.0
+				var ceramic_face := sin(float(x) * 0.12) * sin(float(y) * 0.12) * 0.012
+				var tile_shade := sin(float(x / 64) * 1.7 + float(y / 64) * 2.3) * 0.012
+				var ceramic_speckle := sin(float(x) * 0.73 + float(y) * 0.51) * 0.004
+				value -= grout
+				value += ceramic_face + tile_shade + ceramic_speckle
 			elif kind == "concrete":
 				var aggregate := sin(float(x) * 0.19 + float(y) * 0.07 + sin(float(y) * 0.025))
 				var cloudy_patch := sin(float(x) * 0.043 + sin(float(y) * 0.037)) * sin(float(y) * 0.052)
@@ -266,8 +272,13 @@ func _surface_normal_texture(kind: String) -> Texture2D:
 				var tiny_pores := 0.035 if (x * 17 + y * 29) % 97 < 3 else -0.006
 				value += plaster_relief + tiny_pores + sin(float(x + y) * 0.39) * 0.012
 			elif kind == "tile":
-				value += (0.13 if x % 64 < 3 or y % 64 < 3 else -0.018)
-				value += sin(float(x) * 0.12) * sin(float(y) * 0.12) * 0.025
+				var tile_x := x % 64
+				var tile_y := y % 64
+				var grout_ridge := 0.13 if tile_x < 3 or tile_y < 3 else -0.018
+				var bevel_x := 0.035 if tile_x == 3 or tile_x == 60 else 0.0
+				var bevel_y := 0.035 if tile_y == 3 or tile_y == 60 else 0.0
+				var ceramic_relief := sin(float(x) * 0.12) * sin(float(y) * 0.12) * 0.025
+				value += grout_ridge + bevel_x + bevel_y + ceramic_relief
 			elif kind == "concrete":
 				var aggregate_relief := sin(float(x) * 0.19 + float(y) * 0.07 + sin(float(y) * 0.025)) * 0.060
 				var cloudy_relief := sin(float(x) * 0.043 + sin(float(y) * 0.037)) * sin(float(y) * 0.052) * 0.055
@@ -311,7 +322,11 @@ func _surface_roughness_texture(kind: String) -> Texture2D:
 				var pore_roughness := 0.045 if (x * 17 + y * 29) % 97 < 3 else -0.008
 				roughness += plaster_variation + pore_roughness + sin(float(x + y) * 0.39) * 0.018
 			elif kind == "tile":
-				roughness += 0.12 if x % 64 < 3 or y % 64 < 3 else -0.025
+				var tile_x := x % 64
+				var tile_y := y % 64
+				var grout_roughness := 0.12 if tile_x < 3 or tile_y < 3 else -0.025
+				var ceramic_variation := sin(float(x) * 0.12) * sin(float(y) * 0.12) * 0.018
+				roughness += grout_roughness + ceramic_variation
 			elif kind == "concrete":
 				var aggregate_roughness := sin(float(x) * 0.19 + float(y) * 0.07 + sin(float(y) * 0.025)) * 0.045
 				var cloudy_roughness := sin(float(x) * 0.043 + sin(float(y) * 0.037)) * sin(float(y) * 0.052) * 0.040
