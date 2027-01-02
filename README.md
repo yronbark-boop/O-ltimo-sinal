@@ -1,6 +1,6 @@
 # O Último Sinal — protótipo Android (Godot 4)
 
-Protótipo Android-first em Godot 4. O projeto inclui o apartamento inicial de Erick, câmera em terceira pessoa, movimentação móvel, coleta das chaves, interação com a porta e uma sequência cinematográfica de sonho com Helena.
+Protótipo Android-first em Godot 4. O projeto inclui o apartamento inicial de Erick, câmera em terceira pessoa, movimentação móvel, interação com objetos e uma sequência cinematográfica de sonho com Helena.
 
 ## Abrir
 1. Instale Godot 4.3 ou superior.
@@ -8,17 +8,25 @@ Protótipo Android-first em Godot 4. O projeto inclui o apartamento inicial de E
 3. Abra `project.godot` e execute `scenes/main.tscn`.
 
 ## Estado atual
-O apartamento recebeu uma primeira camada de apresentação: iluminação ajustada, oclusão ambiente, acabamentos, cortinas, detalhes de cozinha e banheiro, piso com juntas e objetos decorativos. A abertura agora contém um sonho 3D estilizado com uma silhueta distante de Helena, câmera em aproximação, falas em texto e transição para o apartamento.
+O apartamento recebeu uma primeira camada de apresentação: iluminação ajustada, oclusão ambiente, acabamentos, cortinas, detalhes de cozinha e banheiro, piso com juntas e objetos decorativos. A abertura contém um sonho 3D estilizado com uma silhueta distante de Helena, câmera em aproximação, falas em texto e transição para o apartamento.
 
-**Limitações importantes:** o cenário ainda utiliza muitos volumes e materiais procedurais; Erick ainda usa uma cápsula como corpo provisório; Helena aparece como silhueta, não como modelo final; as falas ainda não têm dublagem. A cena precisa ser executada no Godot e testada em dispositivo Android antes de ser considerada validada ou pronta para apresentação.
+Erick já não usa a cápsula como representação visual do corpo: o personagem foi substituído por uma primeira montagem humanoide articulada, feita com meshes procedurais (cabeça, cabelo, tronco, braços, mãos, pernas e calçados), com balanço procedural de braços e pernas durante a caminhada. Esta é uma base inicial estilizada, não um modelo humano realista nem um rig/asset final.
+
+## Limitações importantes
+- O apartamento e o personagem ainda precisam de inspeção visual e refinamento dentro do Godot.
+- A silhueta de Helena é provisória; ela ainda não tem modelo final.
+- Os diálogos estão em texto/legendas; não há dublagem implementada.
+- A validação automatizada do GitHub Actions confirma importação/análise e inicialização headless da cena principal. Ela não comprova qualidade visual, jogabilidade completa, desempenho em celular ou exportação Android.
+- Ainda não há APK gerado nem teste em dispositivo Android.
 
 ## Controles
 - Botões direcionais na tela: movimentação.
-- INTERAGIR: pegar as chaves ou abrir a porta.
+- INTERAGIR: interagir com os objetos disponíveis.
 - No editor/PC, o script também aceita as ações `move_left/right/forward/back` quando configuradas no Input Map.
 
 ## Próximos passos
-- Validar abertura, transição de câmera, iluminação e execução no Godot.
-- Ajustar câmera e colisões após teste.
-- Adicionar modelos, animações, áudio e sequência de saída para o carro.
-- Configurar exportação Android e gerar APK somente após validação.
+- Inspecionar visualmente personagem, apartamento, câmera e colisões no Godot.
+- Refinar o modelo e as animações de Erick.
+- Substituir a silhueta de Helena por um modelo apropriado e adicionar áudio/dublagem.
+- Testar em dispositivo Android, ajustar desempenho e configurar a exportação.
+- Gerar e verificar o APK somente após essas etapas.
