@@ -140,10 +140,6 @@ func _build_human_model() -> void:
 	left_eye_visual = character_visual.get_node("LeftEye") as Node3D
 	right_eye_visual = character_visual.get_node("RightEye") as Node3D
 	mouth_visual = character_visual.get_node("Mouth") as Node3D
-	left_pupil_visual = character_visual.get_node("LeftPupil") as Node3D
-	right_pupil_visual = character_visual.get_node("RightPupil") as Node3D
-	left_lid_visual = character_visual.get_node("LeftUpperEyelid") as Node3D
-	right_lid_visual = character_visual.get_node("RightUpperEyelid") as Node3D
 	_add_sphere(character_visual, "LeftEyebrow", Vector3(-0.075, 1.745, 0.177), Vector3(0.052, 0.012, 0.012), hair)
 	_add_sphere(character_visual, "RightEyebrow", Vector3(0.075, 1.745, 0.177), Vector3(0.052, 0.012, 0.012), hair)
 	left_brow_visual = character_visual.get_node("LeftEyebrow") as Node3D
@@ -163,6 +159,11 @@ func _build_human_model() -> void:
 	_add_sphere(character_visual, "RightUpperEyelid", Vector3(0.075, 1.721, 0.174), Vector3(0.034, 0.008, 0.009), eyelid)
 	_add_sphere(character_visual, "LeftInnerEar", Vector3(-0.218, 1.69, 0.031), Vector3(0.012, 0.030, 0.009), eyelid)
 	_add_sphere(character_visual, "RightInnerEar", Vector3(0.218, 1.69, 0.031), Vector3(0.012, 0.030, 0.009), eyelid)
+	# Resolve optional facial parts only after every node has been created.
+	left_pupil_visual = character_visual.get_node("LeftPupil") as Node3D
+	right_pupil_visual = character_visual.get_node("RightPupil") as Node3D
+	left_lid_visual = character_visual.get_node("LeftUpperEyelid") as Node3D
+	right_lid_visual = character_visual.get_node("RightUpperEyelid") as Node3D
 
 	left_arm = _make_limb(character_visual, "LeftArm", Vector3(-0.29, 1.34, 0), skin, leather, true)
 	right_arm = _make_limb(character_visual, "RightArm", Vector3(0.29, 1.34, 0), skin, leather, true)
