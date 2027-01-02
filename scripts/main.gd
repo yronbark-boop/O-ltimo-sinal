@@ -217,6 +217,10 @@ func _surface_texture(kind: String) -> Texture2D:
 				var diagonal_weave := sin(float(x + y) * 0.52) * 0.012
 				var thread_variation := sin(float(x) * 0.11) * sin(float(y) * 0.09) * 0.010
 				value += thread_x + thread_y + diagonal_weave + thread_variation
+			elif kind == "paper":
+				var paper_fiber := sin(float(x) * 0.31 + float(y) * 0.07) * 0.010
+				var paper_cloud := sin(float(x) * 0.025) * sin(float(y) * 0.033) * 0.018
+				value += paper_fiber + paper_cloud
 			elif kind == "plaster":
 				var broad_mottle := sin(float(x) * 0.055 + sin(float(y) * 0.021)) * sin(float(y) * 0.065)
 				var fine_grain := sin(float(x) * 0.41 + float(y) * 0.27) * 0.010
@@ -267,6 +271,9 @@ func _surface_normal_texture(kind: String) -> Texture2D:
 				var thread_x := 0.085 if x % 6 == 0 else -0.012
 				var thread_y := 0.078 if y % 6 == 0 else -0.012
 				value += thread_x + thread_y + sin(float(x + y) * 0.52) * 0.018
+			elif kind == "paper":
+				value += sin(float(x) * 0.31 + float(y) * 0.07) * 0.018
+				value += sin(float(x) * 0.025) * sin(float(y) * 0.033) * 0.025
 			elif kind == "plaster":
 				var plaster_relief := sin(float(x) * 0.055 + sin(float(y) * 0.021)) * sin(float(y) * 0.065) * 0.075
 				var tiny_pores := 0.035 if (x * 17 + y * 29) % 97 < 3 else -0.006
@@ -317,6 +324,9 @@ func _surface_roughness_texture(kind: String) -> Texture2D:
 				var stone_vein := sin(float(x) * 0.095 + sin(float(y) * 0.04) * 2.0) * 0.055
 				var cloudy_roughness := sin(float(x) * 0.031) * sin(float(y) * 0.047) * 0.035
 				roughness += stone_vein + cloudy_roughness + sin(float(x) * 0.63 + float(y) * 0.29) * 0.014
+			elif kind == "paper":
+				roughness += sin(float(x) * 0.31 + float(y) * 0.07) * 0.025
+				roughness += sin(float(x) * 0.025) * sin(float(y) * 0.033) * 0.020
 			elif kind == "plaster":
 				var plaster_variation := sin(float(x) * 0.055 + sin(float(y) * 0.021)) * sin(float(y) * 0.065) * 0.065
 				var pore_roughness := 0.045 if (x * 17 + y * 29) % 97 < 3 else -0.008
@@ -347,7 +357,15 @@ func _make_surface_material(node_name: String, color: Color) -> StandardMaterial
 	material.roughness = 0.72
 	var key := node_name.to_lower()
 	var texture_kind := "plaster"
-	if "metal" in key or "handle" in key or "rail" in key or "pull" in key or "brass" in key:
+	if "paper" in key or "book" in key or "magazine" in key or "envelope" in key or "placemat" in key or "napkin" in key or "note" in key or "placecard" in key:
+		material.metallic = 0.0
+		material.roughness = 0.86
+		texture_kind = "paper"
+	elif "ceramic" in key or "plate" in key or "bowl" in key or "mug" in key or "cup" in key or "sink" in key or "toilet" in key:
+		material.metallic = 0.0
+		material.roughness = 0.30
+		texture_kind = "tile"
+	elif "metal" in key or "handle" in key or "rail" in key or "pull" in key or "brass" in key:
 		material.metallic = 0.72
 		material.roughness = 0.28
 		texture_kind = "stone"
@@ -423,6 +441,8 @@ func _make_surface_material(node_name: String, color: Color) -> StandardMaterial
 			projection_scale = 1.9
 		"stone":
 			projection_scale = 2.3
+		"paper":
+			projection_scale = 3.0
 		"concrete":
 			projection_scale = 2.6
 		"plaster":
