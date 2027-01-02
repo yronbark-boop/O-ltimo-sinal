@@ -66,6 +66,12 @@ func _build_human_model() -> void:
 	_add_sphere(character_visual, "Head", Vector3(0, 1.69, 0), Vector3(0.205, 0.255, 0.19), skin)
 	_add_sphere(character_visual, "MessyHair", Vector3(0, 1.86, -0.015), Vector3(0.215, 0.14, 0.205), hair)
 	_add_sphere(character_visual, "HairFringe", Vector3(0, 1.83, 0.15), Vector3(0.17, 0.085, 0.075), hair)
+	_add_sphere(character_visual, "LeftEar", Vector3(-0.205, 1.69, 0), Vector3(0.045, 0.065, 0.045), skin)
+	_add_sphere(character_visual, "RightEar", Vector3(0.205, 1.69, 0), Vector3(0.045, 0.065, 0.045), skin)
+	_add_sphere(character_visual, "LeftEye", Vector3(-0.075, 1.705, 0.174), Vector3(0.025, 0.018, 0.012), Color(0.12, 0.09, 0.075))
+	_add_sphere(character_visual, "RightEye", Vector3(0.075, 1.705, 0.174), Vector3(0.025, 0.018, 0.012), Color(0.12, 0.09, 0.075))
+	_add_sphere(character_visual, "Nose", Vector3(0, 1.665, 0.19), Vector3(0.035, 0.045, 0.035), skin)
+	_add_sphere(character_visual, "Mouth", Vector3(0, 1.615, 0.177), Vector3(0.045, 0.009, 0.008), Color(0.28, 0.12, 0.10))
 
 	left_arm = _make_limb(character_visual, "LeftArm", Vector3(-0.29, 1.34, 0), skin, dark_clothes, true)
 	right_arm = _make_limb(character_visual, "RightArm", Vector3(0.29, 1.34, 0), skin, dark_clothes, true)
