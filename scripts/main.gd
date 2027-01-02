@@ -379,11 +379,15 @@ func _make_surface_material(node_name: String, color: Color) -> StandardMaterial
 		material.metallic = 0.16
 		material.roughness = 0.16
 		texture_kind = "stone"
-	elif "fabric" in key or "sofa" in key or "pillow" in key or "mattress" in key or "curtain" in key or "rug" in key or "towel" in key:
+	elif "fabric" in key or "sofa" in key or "pillow" in key or "mattress" in key or "curtain" in key or "rug" in key or "towel" in key or "leaf" in key or "duvet" in key or "throw" in key or "mat" in key:
 		material.metallic = 0.0
 		material.roughness = 0.94
 		texture_kind = "fabric"
-	elif "wood" in key or "wardrobe" in key or "cabinet" in key or "table" in key or "shelf" in key or "bed" in key or "drawer" in key:
+	elif "countertop" in key or "sinkbasin" in key or "showerbase" in key:
+		material.metallic = 0.0
+		material.roughness = 0.42
+		texture_kind = "stone"
+	elif "wood" in key or "wardrobe" in key or "cabinet" in key or "table" in key or "shelf" in key or "bed" in key or "drawer" in key or "vanity" in key or "door" in key:
 		material.metallic = 0.0
 		material.roughness = 0.58
 		texture_kind = "wood"
