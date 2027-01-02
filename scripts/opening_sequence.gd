@@ -104,6 +104,14 @@ func play(player_ref: CharacterBody3D) -> void:
 	subtitle.text = "Um ano se passou desde o desaparecimento de Helena."
 	await get_tree().create_timer(3.0).timeout
 	subtitle.text = ""
+	var main_scene := get_tree().current_scene
+	if main_scene:
+		var controls := main_scene.get_node_or_null("MobileControls")
+		var hud := main_scene.get_node_or_null("HUD")
+		if controls:
+			controls.visible = true
+		if hud:
+			hud.visible = true
 	queue_free()
 
 func _build_dream_space() -> void:
