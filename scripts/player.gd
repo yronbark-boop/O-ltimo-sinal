@@ -276,8 +276,22 @@ func _update_procedural_walk(delta: float) -> void:
 	right_arm.rotation.x = lerpf(right_arm.rotation.x, -left_phase * arm_swing, blend)
 	left_arm.rotation.z = lerpf(left_arm.rotation.z, 0.035 + gait_strength * 0.025, blend)
 	right_arm.rotation.z = lerpf(right_arm.rotation.z, -0.035 - gait_strength * 0.025, blend)
-	# A small counter-rotation through shoulders and pelvis adds weight without exaggeration.
+	# Running adds a modest elbow bend and shoulder lift; cautious movement keeps arms close.
+	var elbow_bend := 0.0
+	var shoulder_tension := 0.0
+	if movement_mode == 3:
+		elbow_bend = 0.20 * gait_strength
+		shoulder_tension = 0.045 * gait_strength
+	elif movement_mode == 2:
+		elbow_bend = 0.10 * gait_strength
+		shoulder_tension = 0.018 * gait_strength
+	for arm in [left_arm, right_arm]:
+		var target_z := arm.rotation.z
+		arm.rotation.y = lerpf(arm.rotation.y, elbow_bend, blend)
+		arm.rotation.z = lerpf(target_z, signf(arm.position.x) * (0.035 + gait_strength * 0.025 + shoulder_tension), blend)
+	# Torso counter-rotation and shoulder sway make the upper body respond to each footfall.
 	var torso_lean := -0.035 * gait_strength
+	var shoulder_sway := sin(phase + PI * 0.5) * 0.018 * gait_strength
 	character_visual.rotation.x = lerpf(character_visual.rotation.x, torso_lean, blend)
 	character_visual.rotation.z = lerpf(character_visual.rotation.z, sin(phase * 0.5) * 0.012 * gait_strength, blend)
 	var step_bob := pow(absf(sin(phase)), 1.4) * 0.014 * gait_strength
@@ -285,9 +299,11 @@ func _update_procedural_walk(delta: float) -> void:
 	character_visual.scale.y = lerpf(character_visual.scale.y, 1.0 + idle_breath, blend)
 	character_visual.position.y = lerpf(character_visual.position.y, step_bob, blend)
 	if head_visual:
-		head_visual.rotation.x = lerpf(head_visual.rotation.x, -torso_lean * 0.3 + sin(phase * 0.5) * 0.008 * gait_strength, blend)
-		head_visual.rotation.y = lerpf(head_visual.rotation.y, sin(phase * 0.25) * 0.018 * gait_strength, blend)
-		head_visual.rotation.z = lerpf(head_visual.rotation.z, sin(phase * 0.5 + 0.6) * 0.012 * gait_strength, blend)
+		var head_counter := -torso_lean * 0.3
+		var head_turn := sin(phase * 0.25) * 0.018 * gait_strength
+		head_visual.rotation.x = lerpf(head_visual.rotation.x, head_counter + sin(phase * 0.5) * 0.008 * gait_strength, blend)
+		head_visual.rotation.y = lerpf(head_visual.rotation.y, head_turn, blend)
+		head_visual.rotation.z = lerpf(head_visual.rotation.z, -shoulder_sway * 0.45, blend)
 
 func _on_target_entered(body: Node3D) -> void:
 	if body.name == "ExitDoor":
