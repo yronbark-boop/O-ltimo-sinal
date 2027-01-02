@@ -159,29 +159,68 @@ func _add_room_light(pos: Vector3, tint: Color, energy: float, range_value: floa
 	light.shadow_enabled = true
 	add_child(light)
 
+var _surface_texture_cache: Dictionary = {}
+
+func _surface_texture(kind: String) -> Texture2D:
+	if _surface_texture_cache.has(kind):
+		return _surface_texture_cache[kind]
+	var image := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7319 + absi(kind.hash())
+	for y in range(128):
+		for x in range(128):
+			var noise := rng.randf_range(-0.075, 0.075)
+			var value := 0.92 + noise
+			if kind == "wood":
+				var grain := sin(float(y) * 0.34 + sin(float(x) * 0.055) * 2.4)
+				value += grain * 0.045 + sin(float(y) * 0.075 + float(x) * 0.018) * 0.025
+			elif kind == "fabric":
+				var weave := (0.035 if x % 4 == 0 else 0.0) + (0.025 if y % 4 == 0 else 0.0)
+				value += weave + sin(float(x + y) * 0.7) * 0.018
+			elif kind == "plaster":
+				value += sin(float(x) * 0.11) * sin(float(y) * 0.13) * 0.035
+			elif kind == "stone":
+				value += sin(float(x) * 0.19 + sin(float(y) * 0.08)) * 0.035
+			value = clampf(value, 0.68, 1.12)
+			image.set_pixel(x, y, Color(value, value, value, 1.0))
+	var texture := ImageTexture.create_from_image(image)
+	_surface_texture_cache[kind] = texture
+	return texture
+
 func _make_surface_material(node_name: String, color: Color) -> StandardMaterial3D:
-	# Material response is tuned by surface type instead of giving every prop
-	# the same flat roughness. This keeps the apartment lightweight on mobile.
+	# Small, generated surface maps add grain and subtle material variation
+	# without downloading assets or adding a heavy texture pack to the mobile build.
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	material.metallic = 0.02
 	material.roughness = 0.72
 	var key := node_name.to_lower()
+	var texture_kind := "plaster"
 	if "metal" in key or "handle" in key or "rail" in key or "pull" in key or "brass" in key:
 		material.metallic = 0.72
 		material.roughness = 0.28
+		texture_kind = "stone"
 	elif "glass" in key or "mirror" in key or "screen" in key or "television" in key:
 		material.metallic = 0.16
 		material.roughness = 0.16
+		texture_kind = "stone"
 	elif "fabric" in key or "sofa" in key or "pillow" in key or "mattress" in key or "curtain" in key or "rug" in key or "towel" in key:
 		material.metallic = 0.0
 		material.roughness = 0.94
-	elif "wood" in key or "wardrobe" in key or "cabinet" in key or "table" in key or "shelf" in key or "bed" in key:
+		texture_kind = "fabric"
+	elif "wood" in key or "wardrobe" in key or "cabinet" in key or "table" in key or "shelf" in key or "bed" in key or "drawer" in key:
 		material.metallic = 0.0
-		material.roughness = 0.52
+		material.roughness = 0.58
+		texture_kind = "wood"
 	elif "floor" in key:
 		material.metallic = 0.0
-		material.roughness = 0.62
+		material.roughness = 0.64
+		texture_kind = "wood"
+	material.albedo_texture = _surface_texture(texture_kind)
+	material.uv1_triplanar = true
+	material.uv1_triplanar_sharpness = 2.0
+	material.uv1_scale = Vector3(2.4, 2.4, 2.4)
+	material.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 	return material
 
 func _box(node_name: String, pos: Vector3, size: Vector3, color: Color) -> StaticBody3D:
