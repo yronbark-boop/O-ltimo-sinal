@@ -206,7 +206,11 @@ func _surface_texture(kind: String) -> Texture2D:
 			var value := 0.92 + noise
 			if kind == "wood":
 				var grain := sin(float(y) * 0.17 + sin(float(x) * 0.027) * 2.4)
+				var board_edge := 0.075 if x % 86 < 2 else 0.0
+				var knot := sin(float(x) * 0.20) * sin(float(y) * 0.13) * 0.018
 				value += grain * 0.052 + sin(float(y) * 0.038 + float(x) * 0.009) * 0.028
+				value -= board_edge
+				value += knot
 			elif kind == "fabric":
 				var weave := (0.032 if x % 6 == 0 else 0.0) + (0.026 if y % 6 == 0 else 0.0)
 				value += weave + sin(float(x + y) * 0.34) * 0.016
@@ -239,7 +243,10 @@ func _surface_normal_texture(kind: String) -> Texture2D:
 		for x in range(256):
 			var value := 0.5 + rng.randf_range(-0.12, 0.12)
 			if kind == "wood":
-				value += sin(float(y) * 0.17 + sin(float(x) * 0.027) * 2.4) * 0.12
+				var grain := sin(float(y) * 0.17 + sin(float(x) * 0.027) * 2.4)
+				value += grain * 0.12
+				value += (0.16 if x % 86 < 2 else -0.015)
+				value += sin(float(x) * 0.20) * sin(float(y) * 0.13) * 0.025
 			elif kind == "fabric":
 				value += (0.09 if x % 6 == 0 or y % 6 == 0 else -0.015)
 			elif kind == "plaster":
@@ -270,6 +277,7 @@ func _surface_roughness_texture(kind: String) -> Texture2D:
 			var roughness := 0.72 + rng.randf_range(-0.10, 0.10)
 			if kind == "wood":
 				roughness += sin(float(y) * 0.17 + sin(float(x) * 0.027) * 2.4) * 0.07
+				roughness += 0.14 if x % 86 < 2 else -0.015
 			elif kind == "fabric":
 				roughness += 0.08 if x % 6 == 0 or y % 6 == 0 else -0.025
 			elif kind == "stone":
