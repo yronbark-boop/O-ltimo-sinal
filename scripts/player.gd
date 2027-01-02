@@ -18,6 +18,15 @@ var left_knee: Node3D
 var right_knee: Node3D
 var character_visual: Node3D
 var head_visual: Node3D
+var left_eye_visual: Node3D
+var right_eye_visual: Node3D
+var left_brow_visual: Node3D
+var right_brow_visual: Node3D
+var mouth_visual: Node3D
+var facial_expression := "neutral"
+var facial_intensity := 0.0
+var blink_clock := 0.0
+var blink_phase := 0.0
 var skin_detail_texture: Texture2D
 var skin_normal_texture: Texture2D
 var skin_roughness_texture: Texture2D
@@ -118,8 +127,13 @@ func _build_human_model() -> void:
 	_add_sphere(character_visual, "RightEye", Vector3(0.075, 1.705, 0.174), Vector3(0.025, 0.018, 0.012), Color(0.12, 0.09, 0.075))
 	_add_sphere(character_visual, "Nose", Vector3(0, 1.665, 0.19), Vector3(0.035, 0.045, 0.035), skin)
 	_add_sphere(character_visual, "Mouth", Vector3(0, 1.615, 0.177), Vector3(0.045, 0.009, 0.008), Color(0.28, 0.12, 0.10))
+	left_eye_visual = character_visual.get_node("LeftEye") as Node3D
+	right_eye_visual = character_visual.get_node("RightEye") as Node3D
+	mouth_visual = character_visual.get_node("Mouth") as Node3D
 	_add_sphere(character_visual, "LeftEyebrow", Vector3(-0.075, 1.745, 0.177), Vector3(0.052, 0.012, 0.012), hair)
 	_add_sphere(character_visual, "RightEyebrow", Vector3(0.075, 1.745, 0.177), Vector3(0.052, 0.012, 0.012), hair)
+	left_brow_visual = character_visual.get_node("LeftEyebrow") as Node3D
+	right_brow_visual = character_visual.get_node("RightEyebrow") as Node3D
 	_add_sphere(character_visual, "NoseBridge", Vector3(0, 1.685, 0.178), Vector3(0.018, 0.038, 0.018), skin)
 	# Small facial layers add depth to the eyes and ears without changing the approved face proportions.
 	var iris := Color(0.20, 0.14, 0.10)
@@ -372,6 +386,67 @@ func _material(color: Color) -> StandardMaterial3D:
 		mat.anisotropy_enabled = true
 		mat.anisotropy = 0.18
 	return mat
+
+func set_facial_expression(expression_name: String, intensity: float = 1.0) -> void:
+	# Dialogue and story scripts can call this to change the face without rebuilding it.
+	var allowed := ["neutral", "concerned", "sad", "angry", "surprised", "relieved", "focused"]
+	facial_expression = expression_name if expression_name in allowed else "neutral"
+	facial_intensity = clampf(intensity, 0.0, 1.0)
+	_apply_facial_expression()
+
+func _apply_facial_expression() -> void:
+	if not left_brow_visual or not right_brow_visual or not mouth_visual:
+		return
+	var amount := facial_intensity
+	left_brow_visual.rotation.z = 0.0
+	right_brow_visual.rotation.z = 0.0
+	mouth_visual.scale.y = 0.018
+	mouth_visual.position.y = 1.615
+	match facial_expression:
+		"concerned":
+			left_brow_visual.rotation.z = -0.20 * amount
+			right_brow_visual.rotation.z = 0.20 * amount
+			mouth_visual.scale.y = 0.018 + 0.010 * amount
+		"sad":
+			left_brow_visual.rotation.z = 0.16 * amount
+			right_brow_visual.rotation.z = -0.16 * amount
+			mouth_visual.position.y = 1.610 - 0.006 * amount
+			mouth_visual.scale.y = 0.018 + 0.009 * amount
+		"angry":
+			left_brow_visual.rotation.z = 0.22 * amount
+			right_brow_visual.rotation.z = -0.22 * amount
+			mouth_visual.scale.y = 0.018 + 0.012 * amount
+		"surprised":
+			left_brow_visual.position.y = 1.745 + 0.012 * amount
+			right_brow_visual.position.y = 1.745 + 0.012 * amount
+			mouth_visual.scale.y = 0.018 + 0.040 * amount
+		"relieved":
+			left_brow_visual.rotation.z = -0.06 * amount
+			right_brow_visual.rotation.z = 0.06 * amount
+			mouth_visual.scale.y = 0.018 + 0.008 * amount
+		"focused":
+			left_brow_visual.rotation.z = 0.10 * amount
+			right_brow_visual.rotation.z = -0.10 * amount
+			mouth_visual.scale.y = 0.018
+	if facial_expression != "surprised":
+		left_brow_visual.position.y = 1.745
+		right_brow_visual.position.y = 1.745
+
+func _process(delta: float) -> void:
+	# Subtle autonomous blinking; expression changes remain available to story scripts.
+	blink_clock += delta
+	if blink_clock >= 3.2:
+		blink_clock = 0.0
+		blink_phase = 0.16
+	if blink_phase > 0.0:
+		blink_phase = maxf(0.0, blink_phase - delta)
+	var blink_amount := 0.0
+	if blink_phase > 0.0:
+		blink_amount = sin((0.16 - blink_phase) / 0.16 * PI)
+	var eye_scale := 1.0 - blink_amount * 0.88
+	if left_eye_visual and right_eye_visual:
+		left_eye_visual.scale.y = 0.036 * eye_scale
+		right_eye_visual.scale.y = 0.036 * eye_scale
 
 func _physics_process(delta: float) -> void:
 	var input_vector := Vector2.ZERO
