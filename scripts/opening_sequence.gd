@@ -166,8 +166,8 @@ func _cutscene_line(speaker: String, line: String, duration: float = 2.2) -> voi
 	await get_tree().create_timer(duration).timeout
 
 func play_face_wash(actor: CharacterBody3D) -> void:
-	_begin_actor_cutscene(actor, Vector3(-5.0, 2.15, 2.7))
 	actor.global_position = Vector3(-7.0, 0.05, 2.0)
+	_begin_actor_cutscene(actor, Vector3(-5.0, 2.15, 2.7))
 	actor.rotation.y = deg_to_rad(-90.0)
 	var visual := actor.get_node_or_null("ErickVisual") as Node3D
 	var left_arm := actor.get_node_or_null("ErickVisual/LeftArm") as Node3D
@@ -196,8 +196,8 @@ func play_face_wash(actor: CharacterBody3D) -> void:
 	_end_actor_cutscene()
 
 func play_research(actor: CharacterBody3D) -> void:
-	_begin_actor_cutscene(actor, Vector3(-3.1, 2.0, -2.0))
 	actor.global_position = Vector3(-1.05, 0.05, -4.35)
+	_begin_actor_cutscene(actor, Vector3(-3.1, 2.0, -2.0))
 	actor.rotation.y = deg_to_rad(180.0)
 	await get_tree().create_timer(0.8).timeout
 	_show_research_article()
