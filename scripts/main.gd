@@ -214,6 +214,12 @@ func _surface_texture(kind: String) -> Texture2D:
 				value += sin(float(x) * 0.055) * sin(float(y) * 0.065) * 0.042
 			elif kind == "stone":
 				value += sin(float(x) * 0.095 + sin(float(y) * 0.04)) * 0.040
+			elif kind == "tile":
+				value -= (0.055 if x % 64 < 3 or y % 64 < 3 else 0.0)
+				value += sin(float(x) * 0.12) * sin(float(y) * 0.12) * 0.012
+			elif kind == "concrete":
+				value += sin(float(x) * 0.19 + float(y) * 0.07) * 0.018
+				value += sin(float(y) * 0.31) * 0.012
 			value = clampf(value, 0.68, 1.12)
 			image.set_pixel(x, y, Color(value, value, value, 1.0))
 	var texture := ImageTexture.create_from_image(image)
@@ -260,6 +266,10 @@ func _surface_roughness_texture(kind: String) -> Texture2D:
 				roughness += 0.08 if x % 6 == 0 or y % 6 == 0 else -0.025
 			elif kind == "stone":
 				roughness += sin(float(x) * 0.095 + float(y) * 0.04) * 0.055
+			elif kind == "tile":
+				roughness += 0.12 if x % 64 < 3 or y % 64 < 3 else -0.025
+			elif kind == "concrete":
+				roughness += sin(float(x) * 0.19 + float(y) * 0.07) * 0.04
 			roughness = clampf(roughness, 0.38, 0.98)
 			image.set_pixel(x, y, Color(roughness, roughness, roughness, 1.0))
 	var texture := ImageTexture.create_from_image(image)
@@ -297,10 +307,18 @@ func _make_surface_material(node_name: String, color: Color) -> StandardMaterial
 		material.metallic = 0.0
 		material.roughness = 0.58
 		texture_kind = "wood"
-	elif "floor" in key:
+	elif "tile" in key or "bathroomfloor" in key or "backsplash" in key or "showerbase" in key:
 		material.metallic = 0.0
-		material.roughness = 0.64
+		material.roughness = 0.38
+		texture_kind = "tile"
+	elif "floor" in key or "landing" in key or "walkway" in key:
+		material.metallic = 0.0
+		material.roughness = 0.68
 		texture_kind = "wood"
+	elif "wall" in key or "ceiling" in key or "partition" in key:
+		material.metallic = 0.0
+		material.roughness = 0.88
+		texture_kind = "concrete"
 	# Emissive surfaces create readable practical light sources in the city and apartment.
 	# Keep the output restrained for mobile GL Compatibility rendering.
 	if "citywindow" in key:
