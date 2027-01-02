@@ -275,15 +275,17 @@ func play_door_reach_animation(handle_global_position: Vector3) -> void:
 	var reach_rotation := Quaternion(Vector3.DOWN, reach_direction).get_euler()
 	reach_rotation.z += deg_to_rad(-9.0)
 	# Move the wrist toward the actual handle point, with a conservative reach limit.
-	var wrist_target := right_arm.to_local(handle_global_position) + Vector3(0, 0.055, 0)
+	var wrist_target := right_elbow.to_local(handle_global_position) + Vector3(0, 0.055, 0) if right_elbow else Vector3(0, -0.32, 0)
 	var wrist_offset := wrist_target - right_wrist.position if right_wrist else Vector3.ZERO
-	if wrist_offset.length() > 0.22:
-		wrist_target = right_wrist.position + wrist_offset.normalized() * 0.22
+	if wrist_offset.length() > 0.20:
+		wrist_target = right_wrist.position + wrist_offset.normalized() * 0.20
 	var reach := create_tween()
 	reach.set_parallel(true)
 	reach.set_trans(Tween.TRANS_CUBIC)
 	reach.set_ease(Tween.EASE_OUT)
 	reach.tween_property(right_arm, "rotation", reach_rotation, 0.46)
+	if right_elbow:
+		reach.tween_property(right_elbow, "rotation:z", deg_to_rad(-18.0), 0.46)
 	if right_wrist:
 		reach.tween_property(right_wrist, "position", wrist_target, 0.46)
 		reach.tween_property(right_wrist, "rotation", Vector3(deg_to_rad(-12.0), deg_to_rad(7.0), deg_to_rad(8.0)), 0.42)
