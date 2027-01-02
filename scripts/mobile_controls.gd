@@ -3,9 +3,13 @@ extends CanvasLayer
 var move_vector := Vector2.ZERO
 var held_directions: Dictionary = {}
 var direction_buttons: Array[Button] = []
+var look_vector := Vector2.ZERO
+var _joy_a_was_pressed := false
+var _gamepad_move := Vector2.ZERO
 
 func _ready() -> void:
 	layer = 10
+	set_process(true)
 	var root := Control.new()
 	root.name = "TouchControls"
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -82,8 +86,28 @@ func _refresh_move_vector() -> void:
 	if move_vector.length() > 1.0:
 		move_vector = move_vector.normalized()
 
+func _process(_delta: float) -> void:
+	var pads := Input.get_connected_joypads()
+	look_vector = Vector2.ZERO
+	var a_pressed := false
+	if not pads.is_empty():
+		var pad := pads[0]
+		var stick_move := Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
+		_gamepad_move = Vector2.ZERO if stick_move.length() < 0.18 else stick_move.limit_length(1.0)
+		var stick_look := Vector2(Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X), Input.get_joy_axis(pad, JOY_AXIS_RIGHT_Y))
+		look_vector = Vector2.ZERO if stick_look.length() < 0.18 else stick_look.limit_length(1.0)
+		a_pressed = Input.is_joy_button_pressed(pad, JOY_BUTTON_A)
+	else:
+		_gamepad_move = Vector2.ZERO
+	if a_pressed and not _joy_a_was_pressed:
+		_interact()
+	_joy_a_was_pressed = a_pressed
+
 func get_move_vector() -> Vector2:
-	return move_vector
+	return (move_vector + _gamepad_move).limit_length(1.0)
+
+func get_look_vector() -> Vector2:
+	return look_vector
 
 func _interact() -> void:
 	var main := get_tree().current_scene
