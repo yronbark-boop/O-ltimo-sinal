@@ -14,6 +14,7 @@ Erick já não usa a cápsula como representação visual do corpo: o personagem
 
 ## Sistema procedural de IK (primeira etapa)
 - `scripts/procedural_ik_solver.gd` contém um solver analítico reutilizável de dois segmentos, com alvo limitado ao alcance físico e vetor de referência para escolher o plano de dobra.
+- `scripts/humanoid_skeleton.gd` cria uma hierarquia anatômica `Skeleton3D` com ossos de tronco, cabeça, braços, mãos, dedos, pernas e pés; ela já é instanciada no personagem.
 - Os braços usam o solver para calcular ombro, cotovelo e pulso; `apply_arm_ik_target("left" ou "right", posição_global)` expõe um ponto de entrada para futuras interações com as duas mãos.
 - A animação de caminhada usa alvos de tornozelo e IK de dois segmentos para quadril/joelho, em vez de girar a perna inteira como uma peça rígida.
 - A interação da porta recalcula o braço enquanto a maçaneta se desloca.
@@ -25,8 +26,8 @@ Erick já não usa a cápsula como representação visual do corpo: o personagem
 - O apartamento, o personagem e o novo IK ainda precisam de inspeção visual e refinamento dentro do Godot.
 - A silhueta de Helena é provisória; ela ainda não tem modelo final.
 - Os diálogos estão em texto/legendas; não há dublagem implementada.
-- A validação automatizada do GitHub Actions confirma importação/análise e inicialização headless da cena principal. Ela não comprova qualidade visual, jogabilidade completa, desempenho em celular ou exportação Android.
-- O personagem continua sendo uma montagem de meshes primitivas, não um rig humano com Skeleton3D, malha deformável e pesos de skinning. O IK atual é procedural e não garante sozinho contato perfeito da mão com cada objeto.
+- Existe um workflow de validação no GitHub Actions, mas a execução desta última alteração ainda não foi confirmada. Mesmo uma validação headless não comprova qualidade visual, jogabilidade completa, desempenho em celular ou exportação Android.
+- O personagem continua sendo uma montagem de meshes primitivas. O `Skeleton3D` anatômico já existe, mas as meshes ainda não estão vinculadas aos ossos: faltam malha humana deformável, pesos de skinning e animações importadas. O IK atual é procedural e não garante sozinho contato perfeito da mão com cada objeto.
 - Ainda não há validação de runtime desta alteração nem APK gerado/testado em dispositivo Android.
 
 ## Controles
