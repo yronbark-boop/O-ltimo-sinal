@@ -13,6 +13,7 @@ var right_arm: Node3D
 var left_leg: Node3D
 var right_leg: Node3D
 var character_visual: Node3D
+var head_visual: Node3D
 
 func _ready() -> void:
 	_ensure_input_actions()
@@ -73,6 +74,7 @@ func _build_human_model() -> void:
 	_add_box_mesh(character_visual, "JacketPocketRight", Vector3(0.17, 1.20, 0.22), Vector3(0.10, 0.012, 0.025), Color(0.018, 0.018, 0.022))
 	_add_capsule(character_visual, "Neck", 0.095, 0.18, Vector3(0, 1.52, 0), skin)
 	_add_sphere(character_visual, "Head", Vector3(0, 1.69, 0), Vector3(0.205, 0.255, 0.19), skin)
+	head_visual = character_visual.get_node("Head") as Node3D
 	_add_sphere(character_visual, "MessyLongHairTop", Vector3(0, 1.87, -0.015), Vector3(0.22, 0.15, 0.21), hair)
 	_add_sphere(character_visual, "LongHairBack", Vector3(0, 1.69, -0.105), Vector3(0.205, 0.29, 0.12), hair)
 	_add_capsule(character_visual, "LongHairLeft", 0.065, 0.48, Vector3(-0.17, 1.61, -0.025), hair)
@@ -172,13 +174,21 @@ func _physics_process(delta: float) -> void:
 	_update_procedural_walk(delta)
 
 func _update_procedural_walk(delta: float) -> void:
-	animation_clock += delta * (8.5 if moving_amount > 0.05 else 2.0)
+	animation_clock += delta * (8.5 if moving_amount > 0.05 else 1.8)
 	var swing := sin(animation_clock) * 0.48 * moving_amount
+	var counter_swing := sin(animation_clock + 0.18) * 0.42 * moving_amount
 	left_leg.rotation.x = swing
 	right_leg.rotation.x = -swing
-	left_arm.rotation.x = -swing * 0.72
-	right_arm.rotation.x = swing * 0.72
+	left_arm.rotation.x = -counter_swing * 0.82
+	right_arm.rotation.x = counter_swing * 0.82
+	# Subtle torso lean and breathing keep the character from feeling frozen.
+	character_visual.rotation.z = lerpf(character_visual.rotation.z, -swing * 0.055, minf(delta * 7.0, 1.0))
+	var idle_breath := sin(animation_clock * 1.15) * 0.004
+	character_visual.scale.y = 1.0 + idle_breath
 	character_visual.position.y = abs(sin(animation_clock * 2.0)) * 0.035 * moving_amount
+	if head_visual:
+		head_visual.rotation.x = sin(animation_clock * 0.72) * 0.025 * (1.0 - moving_amount)
+		head_visual.rotation.z = sin(animation_clock * 0.55) * 0.012 * (1.0 - moving_amount)
 
 func _on_target_entered(body: Node3D) -> void:
 	if body.name == "ExitDoor":
