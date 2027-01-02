@@ -308,7 +308,10 @@ func play_door_reach_animation(handle_global_position: Vector3) -> void:
 	var thumb_base := right_wrist.get_node_or_null("ThumbBase") as Node3D
 	var thumb_tip := thumb_base.get_node_or_null("ThumbTip") as Node3D if thumb_base else null
 	if thumb_base:
+		# Oppose the thumb across the palm as the fingers close around the handle.
+		reach.tween_property(thumb_base, "position", Vector3(-0.043, -0.083, 0.047), 0.38)
 		reach.tween_property(thumb_base, "rotation:x", deg_to_rad(-24.0), 0.36)
+		reach.tween_property(thumb_base, "rotation:y", deg_to_rad(-16.0), 0.36)
 		reach.tween_property(thumb_base, "rotation:z", deg_to_rad(18.0), 0.36)
 	if thumb_tip:
 		reach.tween_property(thumb_tip, "rotation:x", deg_to_rad(-38.0), 0.36)
@@ -375,6 +378,7 @@ func finish_door_interaction() -> void:
 				release.tween_property(tip_joint, "rotation:x", 0.0, 0.30)
 	var thumb_base := right_wrist.get_node_or_null("ThumbBase") as Node3D if right_wrist else null
 	if thumb_base:
+		release.tween_property(thumb_base, "position", Vector3(-0.052, -0.075, 0.020), 0.34)
 		release.tween_property(thumb_base, "rotation", Vector3(0.0, 0.0, deg_to_rad(-38.0)), 0.34)
 		var thumb_tip := thumb_base.get_node_or_null("ThumbTip") as Node3D
 		if thumb_tip:
